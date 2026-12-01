@@ -24,10 +24,10 @@ The app needs no Terraform, Dockerfiles, IAM roles, connection strings, migratio
 Look at the app root:
 
 - **`encore.app.json`:** a Cloud SDK app. These skills apply.
-- **`encore.app` (no `.json`), `encore.dev/api` imports, `//encore:api` comments or `encore.service.ts` files:** an Encore v1 app. These skills don't apply. Tell the person, and offer either the v1 skills (`npx skills add encoredev/skills-v1`) or a move to the Cloud SDK (`encore-migrate`). The Cloud SDK CLI still runs a v1 app: it hands the commands to a pinned v1 component.
+- **`encore.app` (no `.json`), `encore.dev/api` imports, `//encore:api` comments or `encore.service.ts` files:** an Encore v1 app. These skills don't apply. Tell the person, and offer either the v1 skills (`npx skills add encoredev/skills-v1`) or a move to the Cloud SDK (`encore-migrate`). The Encore CLI still runs a v1 app: it hands the commands to a pinned v1 component.
 - **Neither:** not an Encore app yet. Use `encore-create-app`.
 
-`encore version` prints `2.x` for the Cloud SDK CLI. During the beta, the Cloud SDK CLI installs as `encore-beta`, next to a v1 `encore`. If `encore version` prints `1.x` and `encore-beta` exists, run every command in these skills as `encore-beta`. Without either, use `encore-install`.
+`encore version` prints `2.x` for the Encore CLI that runs Cloud SDK apps. During the beta, the Encore CLI installs as `encore-beta`, next to a v1 `encore`. If `encore version` prints `1.x` and `encore-beta` exists, run every command in these skills as `encore-beta`. Without either, use `encore-install`.
 
 ## The app model
 

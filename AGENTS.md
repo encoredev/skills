@@ -37,18 +37,18 @@ Only `name` and `description` (the Agent Skills spec also allows `license`, `com
 - **Point at the environment** rather than copying it: `encore <command> --help`, the installed SDK's declarations, the rules file `encore app init` writes. Copy only what the agent can't find by looking.
 - **Cross-link skills by name** (`encore-gateway`), never by path.
 - Short sentences, plain words, imperative mood. No marketing.
-- Call the product the **Encore Cloud SDK** (its CLI: the Cloud SDK CLI). Never "Encore v2". The older version is "Encore v1".
+- Call the product the **Encore Cloud SDK** and its CLI the **Encore CLI**. Never "Encore v2" or "Cloud SDK CLI". The older version is "Encore v1".
 
 ## Accuracy
 
 Every API, manifest field, flag and command must exist in the current Cloud SDK. Sources, most authoritative first:
 
 1. The SDK and CLI source in `encoredev/v2-encore` (branch `v2`): `sdk/ts`, `sdk/go`, `sdk/py`, `sdk/rs`, `sdk/frontend`, and the `*_llm_instructions.txt` rules files at the repo root.
-2. `encore --help` and `encore <command> --help` from a Cloud SDK CLI.
+2. `encore --help` and `encore <command> --help` from the Encore CLI (2.x).
 3. The Cloud SDK docs in `encoredev/www` under `content/docs/` (not `content/docs/v1/`).
 
 When the docs disagree with the source or the CLI, follow the source and note the disagreement in the PR.
 
 ## CLI name
 
-Skills write `encore`, the name the Cloud SDK CLI has once it is released. During the beta it installs as `encore-beta` next to a v1 `encore`; only `encore-install` and `encore-getting-started` mention that.
+Skills write `encore`, the name the Encore CLI has once it is released. During the beta it installs as `encore-beta` next to a v1 `encore`; only `encore-install` and `encore-getting-started` mention that.
