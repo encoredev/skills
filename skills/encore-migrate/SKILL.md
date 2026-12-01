@@ -7,7 +7,34 @@ description: Move a backend onto the Encore Cloud SDK - adopt an Express, Fastif
 
 Encore runs ordinary framework apps, so a migration keeps the framework, routes and business logic. It changes three things: manifests, how the server starts, and how resources are declared. Work on a branch of its own.
 
-Pick the path:
+## First, ask how the person wants to migrate
+
+Before changing any code, give the person the choice:
+
+1. **The migration assistant in the development dashboard** (`encore migrate`). A guided, interactive flow: a coding agent the person picks analyzes the services and their infrastructure and proposes phases, and the person decides what moves and when. It fits a backend with several services, or a person who wants to review and commit each step themselves. See *The migration assistant* below.
+2. **In this conversation.** You do the work with the paths below, one resource at a time. It fits a single service, or a person who wants it done here.
+
+Then follow their choice. Don't run both on the same checkout at once: the assistant's agents and your edits would change the same files.
+
+## The migration assistant
+
+Needs: an Encore app (`encore.app.json`; run `encore app init` first), a git repository, and a coding agent that speaks ACP (Claude Code, Codex, Gemini CLI, ...) installed and signed in on this machine.
+
+Run `encore migrate`. It opens the Migration page of the development dashboard in the browser and prints its URL; give the person the URL. On that page the person:
+
+1. Picks the agent and starts. The agents run inside the Encore daemon, so the migration goes on when the page or terminal is closed.
+2. Reviews what the lead agent found (each service, its framework and its infrastructure, grouped into domains), and picks which services move first. The rest wait for later phases.
+3. Answers questions as they come, for example about a swap that would change what the code does.
+4. Follows each phase: every service in it moves in its own git worktree, one resource at a time, is verified under `encore run`, and is merged back into the checkout and verified together. Then the migration stops.
+5. Commits the phase (the page drafts a commit message; the agents never commit or push) and starts the next one.
+
+Progress is kept in `.encore/migration/`, so a migration can stop and pick up later. From the terminal, for scripts or without the dashboard: `encore migrate status`, `answer`, `pause`, `resume` and `complete`.
+
+While it runs, leave the code to the assistant. You can report progress with `encore migrate status`, and the person answers questions in the dashboard or with `encore migrate answer`. Done when every service the person picked has moved and `encore migrate complete` has run; then check the result as in A and B (`encore check`, `encore test`).
+
+## Pick the path
+
+When migrating in this conversation:
 
 | Starting point | Path |
 | --- | --- |
@@ -35,12 +62,6 @@ Notes:
 - **Scripts:** once a resource is Encore's, the project's own `npm test` or `pytest` that uses it only works under `encore test`. Tell the person, and suggest switching CI to `encore test`.
 - **Environment variables:** an existing `.env` keeps working. Encore reads `.env` files at the app root and beside each service manifest, for `encore run` and deploys. Replace secret values in it with `${secret:Name}` references (`encore-config`).
 - **Authentication:** keep the existing middleware, or move it to the gateway (`encore-gateway`).
-
-### The migration assistant
-
-`encore migrate` opens a migration view in the development dashboard. There, the person picks a coding agent that speaks ACP (Claude Code, Codex, Gemini CLI). The agent analyzes the services and infrastructure, proposes phases, migrates each service in its own git worktree, verifies it under `encore run`, and merges each phase back. Progress lives in `.encore/migration/`. From the terminal: `encore migrate status`, `encore migrate answer`, `encore migrate pause`, `encore migrate resume` and `encore migrate complete`. It needs an initialized app (`encore app init`) in a git repository.
-
-Offer it when the person wants a hands-off, phased migration. Do the work yourself, resource by resource, when they want it in this conversation.
 
 ## C. Encore v1 to the Cloud SDK
 
