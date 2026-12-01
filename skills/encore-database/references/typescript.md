@@ -97,7 +97,7 @@ Row type arguments describe results; they don't convert values.
 - `bytea` arrives as `ArrayBuffer`. Use `Buffer.from(row.data)` before `toString()` or Buffer APIs. Pass a `Buffer` to write one.
 - `int8` beyond ±(2^53 − 1) arrives as `bigint`; smaller values are `number`.
 - `numeric` arrives as `Decimal` (`@encore.dev/sdk/types`), `timestamp`/`timestamptz` as `Date`.
-- `interval` arrives as an ISO 8601 string. Parse with `Interval.parse(s)`; bind with `new Interval(months, days, microseconds)`.
+- `interval` arrives as an ISO 8601 string. Parse with `Interval.parse(s)` (`Interval` from `@encore.dev/sdk/storage/postgres`); bind with `new Interval(months, days, microseconds)`.
 - Types without a decoder (`money`, ranges, `tsvector`, extension types) arrive as text.
 
 ## ORMs and drivers

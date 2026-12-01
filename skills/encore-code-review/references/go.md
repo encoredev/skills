@@ -1,6 +1,6 @@
 # Code review in Go
 
-Parse the app first (`encore debug meta --format json`): the parser rejects most declaration mistakes with an `ENCxxxx` code, and `encore explain <code>` describes the fix. Then read the diff for what the parser can't see.
+Parse the app first (`encore debug meta --format json`): the parser rejects most declaration mistakes with an `ENCxxxx` code, and `encore explain <code> --lang go` describes the fix. Then read the diff for what the parser can't see.
 
 ## Imports and framework
 

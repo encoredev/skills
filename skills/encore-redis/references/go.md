@@ -60,9 +60,9 @@ A pipeline sends queued commands in one round trip. It is not atomic:
 
 ```go
 pipe := cache.Pipeline()
-pipe.String.Get("user:1")
-pipe.String.Get("user:2")
-replies, err := pipe.Exec(ctx) // replies in queue order; check each reply's error
+pipe.String.Get("page:home")
+pipe.String.Get("page:about")
+replies, err := pipe.Exec(ctx) // replies in queue order; err is the first command's error, and each reply has its own
 ```
 
 A transaction (MULTI/EXEC) runs atomically:

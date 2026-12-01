@@ -54,7 +54,7 @@ if (!stripeKey()) {
 
 In every other environment, reading an unset secret throws an `Error` naming it, and a deploy with missing secrets fails.
 
-To accept a specific secret in a helper, type the parameter `Secret<"StripeKey">`; for any secret, `AnySecret`. Both are type exports of `@encore.dev/sdk/config`.
+Call a secret where it is declared or imported. Passing the `Secret` itself to a helper fails to parse (ENC0034), so pass its value: `charge(stripeKey(), amount)`. The types `Secret<"StripeKey">` and `AnySecret` (from `@encore.dev/sdk/config`) are for declarations such as config fields.
 
 ## Local and test values
 

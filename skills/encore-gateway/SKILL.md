@@ -22,7 +22,7 @@ For middleware and Request Context code, read `references/<lang>.md` for the gat
 
 Put `encore.gateway.json` in a directory of its own (`gateway/`) or in a service's own directory, never in a directory inside or above a service's (ENC0020). Keys: `name`, `expose` (rules naming a `service`), `cors`, `tags`. Unknown keys are rejected, and the old `"default": true` is refused (ENC0025).
 
-Locally, every gateway is at `http://localhost:4000/<gateway>/<path>` and `http://<gateway>.localhost:4000/<path>`. When the app has one gateway, `encore check`, the MCP `call` tool and system tests use it. With several, name the one to call.
+Locally, every gateway is at `http://localhost:4000/<gateway>/<path>` and `http://<gateway>.localhost:4000/<path>`. When the app has one gateway, `encore check`, the MCP `call` tool and system tests use it. With several, `encore check` picks one of them, so test a particular gateway with `curl http://<gateway>.localhost:<port>/<path>` under `encore run`.
 
 ## Route to services
 
@@ -97,9 +97,9 @@ Request Context carries typed values, such as the authenticated user or tenant, 
 
 ```bash
 encore check <<'EOF'
-curl /api/orders --no-fail -w '%{http_code}\n'
-curl /api/orders -H 'Authorization: Bearer <test token>' -i
+curl /api/orders/1 --no-fail -w '%{http_code}\n'
+curl /api/orders/1 -H 'Authorization: Bearer <test token>' -i
 EOF
 ```
 
-The first request should be rejected (401) and the second should succeed. In `encore dashboard`, the trace shows the middleware span and the field on downstream spans when `trace` is on.
+The first request should be rejected (401) and the second should reach the service (no 401). If the app has other gateways too, run the same requests with `curl` against `http://edge.localhost:<port>` under `encore run`. In `encore dashboard`, the trace shows the middleware span and the field on downstream spans when `trace` is on.

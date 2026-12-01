@@ -31,6 +31,18 @@ claude plugin install encore-skills@encore-skills
 
 Restart your agent after installing.
 
+### Upgrading from the Encore v1 skills
+
+Before the Cloud SDK, this repository held the Encore v1 skills (`encore-go-api`, `encore-webhook`, ...). `npx skills update` replaces the skills that kept their names, but leaves the removed ones in place and doesn't add the new ones. Remove the old set and install again instead:
+
+```bash
+npx skills remove encoredev/skills                  # every skill installed from this repository
+npx skills add encoredev/skills --skill '*'          # Cloud SDK apps
+npx skills add encoredev/skills-v1 --skill '*'       # Encore v1 apps
+```
+
+Add `-g` to each command for skills installed globally. With the Claude Code plugin, run `claude plugin update encore-skills@encore-skills`, or install `encore-skills-v1` from `encoredev/skills-v1` to stay on Encore v1.
+
 ## How the skills are organized
 
 There is one skill per topic, not one per language. Each `SKILL.md` covers what every language shares: the concept, the manifest fields, the CLI and the rules. Code for each language lives in `references/typescript.md`, `go.md`, `python.md` and `rust.md`, and the agent reads only the file for your app's language.

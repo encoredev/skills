@@ -18,7 +18,7 @@ All options are literals:
 | `public` | Serve objects publicly through a CDN. The SDK's public-URL method returns an object's URL. Default `false`. |
 | `versioned` | Keep earlier versions on overwrite. Default `false`. |
 | Storage class | `standard`, `infrequent`, `cold` or `auto`. |
-| Lifecycle | Rules per prefix: move to colder classes or delete after N days, and handle noncurrent versions. |
+| Lifecycle | Rules per prefix: move to colder classes or delete after N days, and handle noncurrent versions. A rule can't delete objects sooner than the bucket's retention (ENC0056). |
 | Retention | A minimum retention for the whole bucket, or per-object `retainUntil` when object retention is enabled. |
 | `tags` | For policies. |
 

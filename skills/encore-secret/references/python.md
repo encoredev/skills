@@ -9,7 +9,7 @@ from encore.secrets import Secret
 Assign at module scope with the `[str]` type argument:
 
 ```python
-# billing/secrets.py
+# billing/keys.py  (not secrets.py: that name hides Python's own secrets module)
 from encore.secrets import Secret
 
 stripe_key = Secret[str](

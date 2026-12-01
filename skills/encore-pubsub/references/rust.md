@@ -109,7 +109,7 @@ Fields declared with `.pubsub()` (`encore-gateway`) travel on messages published
 
 ## Gotchas
 
-- Rust statics are lazy. A subscription in a library crate only registers if that crate is linked: reference the module from the binary (`use orders::subscriptions as _;`).
+- Rust statics are lazy. A subscription in a library crate only registers if that crate is linked: reference the module from the binary (`#[allow(unused_imports)] use orders::subscriptions as _;`).
 - `run_blocking()` is for a synchronous `main` only (`encore-service`).
 - Under `encore test`, subscriptions don't run; use `encore::testing::published` and `deliver` (`encore-testing`).
 - Database writes and publishes aren't transactional. If both must happen, write an outbox row in the transaction and publish from it.

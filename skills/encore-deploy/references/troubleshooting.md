@@ -4,7 +4,7 @@ Start from the failed step: `encore deploy wait <deploy> --logs` prints each sta
 
 ## Tests failed
 
-A build whose tests fail is not deployed. Run `encore test` locally, fix the failure, commit and push again. For TypeScript services, the build only runs tests if `package.json` has a `test` script. Skipping tests (`encore deploy new --skip-tests`) is the person's decision.
+A build whose tests fail is not deployed. Run `encore test` locally, fix the failure, commit and push again. For TypeScript services, the build only runs tests if `package.json` has a `test` script. Skipping tests (`encore deploy new --env <env> --branch <branch> --skip-tests`) is the person's decision.
 
 ## Missing secrets
 

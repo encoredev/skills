@@ -53,9 +53,9 @@ Enable an extension with `CREATE EXTENSION` in a migration. Locally, Encore runs
 | --- | --- |
 | List databases | `encore postgres list` |
 | psql shell | `encore postgres shell --database <db>` |
-| One query | `encore postgres query --database <db> "SELECT count(*) FROM orders"` |
+| One query | `encore postgres query --database <db> "SELECT count(*) FROM orders"` (SQL only; psql commands such as `\d` need `shell`) |
 | Connection string (for an ORM or GUI) | `encore postgres conn-uri --database <db>`. Add `--shadow` for an empty shadow database for Prisma Migrate. |
-| Migration state | `encore postgres version --database <db>`; `encore postgres migrate --database <db>` |
+| Migration state | `encore postgres version --database <db>`; apply pending ones with `encore postgres migrate --database <db> --up` |
 | Fix a dirty version | `encore postgres migrate --database <db> --set=<n>` after fixing the schema by hand |
 | Reset local data | `encore postgres reset --database <db>` (or `--all`) |
 | Several local data sets | `encore namespace fork <parent> <name>` (`encore-run`) |
@@ -63,6 +63,6 @@ Enable an extension with `CREATE EXTENSION` in a migration. Locally, Encore runs
 ## Verify
 
 1. `encore debug meta --format json` lists the database under its service.
-2. `encore run new`, then `encore postgres query --database <db> "\d <table>"` or the dashboard's database explorer shows the schema.
+2. `encore run new`, then `echo '\d <table>' | encore postgres shell --database <db>` or the dashboard's database explorer shows the schema.
 3. `encore check` exercises a route that writes and then reads. The trace shows each SQL query.
 4. `encore test` runs against a fresh, migrated test database.

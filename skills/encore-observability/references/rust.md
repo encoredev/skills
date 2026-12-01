@@ -14,7 +14,9 @@ use tracing_subscriber::prelude::*;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     encore::initialize();
-    let subscriber = tracing_subscriber::registry().with(encore::telemetry::tracing::layer());
+    // The level filter keeps library spans (h2, hyper) from each becoming a trace of their own.
+    let layer = encore::telemetry::tracing::layer().with_filter(tracing_subscriber::filter::LevelFilter::INFO);
+    let subscriber = tracing_subscriber::registry().with(layer);
     tracing::subscriber::set_global_default(subscriber)?;
     tracing_log::LogTracer::init()?; // optional: forward `log` crate records
     // ...

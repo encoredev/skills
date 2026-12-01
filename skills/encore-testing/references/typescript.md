@@ -25,7 +25,33 @@ export default defineConfig({
 { "scripts": { "test": "vitest run" } }
 ```
 
-`encore test` runs each service's `test` script (or the manifest's `test.script`/`test.cmd`). Running the runner directly (`npx vitest`, an editor's test button) also works: the adapter finds the app and the daemon. `ENCORE_TEST=0` turns test mode off.
+`encore test` runs each service's `test` script (or the manifest's `test.script`/`test.cmd`). Running the runner directly (`npx vitest`, an editor's test button) also works: the adapter finds the app and the daemon. `ENCORE_TEST=0` turns test mode off. During the beta, with a v1 `encore` also on the `PATH`, a runner started directly loads the v1 runtime and fails with a version mismatch; run it through `encore test` instead.
+
+### Reports for CI
+
+`encore test --report-dir <dir>` gives each service a directory in `ENCORE_TEST_REPORT_DIR` and sets `ENCORE_TEST_COVERAGE=1` with `--coverage`. The `test` script's runner writes the files, so configure Vitest to write them there:
+
+```ts
+// vitest.config.ts
+import { defineConfig } from "vitest/config";
+
+const reports = process.env.ENCORE_TEST_REPORT_DIR;
+
+export default defineConfig({
+  test: {
+    setupFiles: ["@encore.dev/sdk/testing/vitest"],
+    ...(reports && {
+      reporters: ["default", "junit"],
+      outputFile: { junit: `${reports}/junit.xml` },
+      coverage: {
+        enabled: process.env.ENCORE_TEST_COVERAGE === "1", // needs @vitest/coverage-v8
+        reporter: ["lcovonly"], // lcov.info
+        reportsDirectory: reports,
+      },
+    }),
+  },
+});
+```
 
 ## Isolation
 

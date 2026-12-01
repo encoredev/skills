@@ -51,7 +51,7 @@ func main() {
 
 - Listens on `ENCORE_LISTEN_ADDR` (outside Encore: `PORT`, else `:8080`), over HTTP/1.1 and h2c.
 - Calls `encore.Start()`, which starts the service's Pub/Sub subscriptions.
-- Wraps the handler in `tracing.Middleware`: one server span per request, named after the matched `ServeMux` pattern, with trace and Request Context in `r.Context()`.
+- Wraps the handler in `tracing.Middleware`: one server span per request, named after the route it matched (through a gateway, the gateway's route, such as `POST /orders/{*rest}`), with trace and Request Context in `r.Context()`.
 - On SIGTERM or SIGINT, drains in-flight requests, lets Encore close the infrastructure, and exits: 0 if the shutdown finished in time, else 1.
 
 `encore.Run` never returns, so deferred calls in `main` don't run. When `main` has work after the service stops, use `encore.Serve`, which returns `nil`, `shutdown.ErrTimeout` or `shutdown.ErrFailed`:

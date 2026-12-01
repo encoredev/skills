@@ -51,6 +51,7 @@ async fn fulfil(msg: Message<Order>) -> Result<(), encore::Error> {
 
 ```rust
 // src/bin/fulfillment_worker.rs
+#[allow(unused_imports)]
 use orders::subscriptions as _; // links the module so its registration is seen
 
 fn main() {

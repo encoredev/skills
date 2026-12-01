@@ -52,7 +52,7 @@ encore config unset orders.checkout max_items
 encore config link                                         # schema hints for editor completion
 ```
 
-`set` and `unset` take `--base`, `--env-type <type>` or `--env <name>` to write another layer, and keep the rest of the file's formatting.
+Keys are spelled as the config file spells the field: `max_items` for a Python field, `maxItems` for a TypeScript field `maxItems`. `set` and `unset` take `--base`, `--env-type <type>` or `--env <name>` to write another layer, and keep the rest of the file's formatting.
 
 ## Environment variables (`.env`)
 

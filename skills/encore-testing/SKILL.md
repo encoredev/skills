@@ -21,6 +21,8 @@ encore test --report-dir ./test-results --coverage   # JUnit XML, manifest.json 
 
 Without a command, each target runs its `test` strategy from `encore.service.json`, `encore.frontend.json` or `encore.systest.json`. The default is the language's runner: the `package.json` `test` script, `go test ./...`, `pytest` or `cargo test`. `encore test` sets `ENCORE_TEST`. In TypeScript, runners started directly (an editor's test button) also work once the runner adapter is configured.
 
+With `--report-dir`, Encore makes `go test` and pytest write JUnit and coverage. A `package.json` script's runner writes its own: configure it to write JUnit (and `lcov.info` when `ENCORE_TEST_COVERAGE` is `1`) into `$ENCORE_TEST_REPORT_DIR` (`references/typescript.md`).
+
 ## Service tests
 
 A test inside a service runs that service alone:

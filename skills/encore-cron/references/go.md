@@ -48,10 +48,14 @@ Building the route from `job.Path` keeps the route and the job in sync. Writing 
 func cleanupSessions(w http.ResponseWriter, r *http.Request) {
 	run := r.Header.Get(cron.IdempotencyKeyHeader) // same across retries of one run
 	trigger := r.Header.Get(cron.TriggerHeader)    // "scheduled" or "manual"
-	_, err := db.Exec(r.Context(),
+	res, err := db.Exec(r.Context(),
 		"INSERT INTO cron_runs (run_id, trigger) VALUES ($1, $2) ON CONFLICT DO NOTHING", run, trigger)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if res.RowsAffected() == 0 { // this run was already handled
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	if _, err := db.Exec(r.Context(), "DELETE FROM sessions WHERE expires_at < now() - interval '1 day'"); err != nil {

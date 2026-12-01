@@ -68,7 +68,9 @@ Tests read `secrets.test.toml` and `<name>.test.config.toml`. Override one test'
 
 ```go
 encoretest.SetSecret(t, stripeKey, "sk_test_123")
-encoretest.SetConfig(t, checkout, Checkout{MaxItems: 1})
+c := checkout.Get() // start from the current value: the override must pass the config's validation
+c.MaxItems = 1
+encoretest.SetConfig(t, checkout, c)
 ```
 
 Overrides last until the test ends. They are per test when the test called `Begin`; without `Begin` they are process-wide and can't be used in parallel tests.

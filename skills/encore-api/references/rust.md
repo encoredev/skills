@@ -112,7 +112,7 @@ Take the raw body as `Bytes`, verify the signature over those bytes, then parse.
 use axum::body::Bytes;
 use axum::http::{HeaderMap, StatusCode};
 use encore::secrets::Secret;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use sha2::Sha256;
 
 /// Signs GitHub webhook payloads. Set in the repository's webhook settings; rotate there.

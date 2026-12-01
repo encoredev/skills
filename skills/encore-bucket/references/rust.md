@@ -14,7 +14,7 @@ static AVATARS: Bucket = Bucket::new("avatars").public();
 static ARCHIVE: Bucket = Bucket::new("archive")
     .versioned()
     .storage_class(StorageClass::Infrequent)
-    .lifecycle(&[LifecycleRule::new().prefix("tmp/").delete_after_days(1)])
+    .lifecycle(&[LifecycleRule::new().prefix("exports/").move_to_cold_after_days(90)])
     .retention(Retention::days(2555))
     .object_retention();
 ```

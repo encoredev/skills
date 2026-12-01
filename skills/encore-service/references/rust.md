@@ -1,12 +1,12 @@
 # Services in Rust
 
 ```shell
-cargo add encore-dev
+cargo add encore-dev@=2.0.0-beta.17   # the version `encore version` prints
 cargo add tokio --features rt-multi-thread,macros,net
 cargo add axum serde --features serde/derive
 ```
 
-The Cargo package is `encore-dev`; its library is `encore`. Keep that library name: the SDK's macros (`#[encore::test]`, `#[encore::pubsub::register]`) refer to `encore`. `encore run`, `encore test` and `encore build` pin the dependency to the CLI's own version (`encore-dev = "=2.0.0-beta.17"`), and fail if it is newer than the CLI.
+Name the version: the newest stable `encore-dev` on crates.io is an old 0.1.0, and cargo skips pre-releases. The Cargo package is `encore-dev`; its library is `encore`. Keep that library name: the SDK's macros (`#[encore::test]`, `#[encore::pubsub::register]`) refer to `encore`. `encore run`, `encore test` and `encore build` pin the dependency to the CLI's own version (`encore-dev = "=2.0.0-beta.17"`), and fail if it is newer than the CLI.
 
 The SDK covers infrastructure only. Serve HTTP with the app's framework (axum, actix-web, hyper, ...). The examples here use axum.
 
