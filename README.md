@@ -1,6 +1,6 @@
 # Encore Skills
 
-Agent skills for building backends with the [Encore Cloud SDK](https://encore.dev/docs) (Encore v2), in TypeScript, Go, Python and Rust.
+Agent skills for building backends with the [Encore Cloud SDK](https://encore.dev/docs), in TypeScript, Go, Python and Rust.
 
 Encore runs the infrastructure your code declares. Your app keeps its own web framework (Express, Hono, Fastify, `net/http`, Chi, FastAPI, Django, Axum, ...), and the SDK adds Postgres, Pub/Sub, object storage, Redis, cron jobs, secrets and config. `encore run` starts all of it locally, and Encore Cloud provisions it in your own AWS or GCP account.
 

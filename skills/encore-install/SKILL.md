@@ -1,6 +1,6 @@
 ---
 name: encore-install
-description: Install, upgrade or locate the Encore CLI for the Cloud SDK (Encore v2), including the beta's `encore-beta` binary next to a v1 `encore`, and the language toolchains and optional components it uses. Use when `encore` is missing or reports 1.x, or the person wants the newest release.
+description: Install, upgrade or locate the Encore CLI for the Encore Cloud SDK, including the beta's `encore-beta` binary next to a v1 `encore`, and the language toolchains and optional components it uses. Use when `encore` is missing or reports 1.x, or the person wants the newest release.
 ---
 
 # Install the Encore CLI
@@ -9,11 +9,11 @@ description: Install, upgrade or locate the Encore CLI for the Cloud SDK (Encore
 
 ```bash
 encore version        # 2.x: the Cloud SDK CLI. 1.x: Encore v1.
-encore-beta version   # the v2 beta, if installed alongside v1
+encore-beta version   # the Cloud SDK CLI beta, if installed alongside v1
 ```
 
 - `2.x` from either command: use that binary. If it's `encore-beta`, run every `encore` command in these skills as `encore-beta`.
-- Only `1.x`: install the v2 CLI as below. The v2 CLI also runs v1 apps, by handing their commands to a pinned v1 component.
+- Only `1.x`: install the Cloud SDK CLI as below. It also runs v1 apps, by handing their commands to a pinned v1 component.
 - Neither: install it.
 
 To upgrade, run `encore version upgrade` (it upgrades on the installation's channel and restarts Encore's background daemon). Ask the person first.
@@ -30,7 +30,7 @@ Pick the line for the person's system:
 
 Ask the person before installing: these install outside the project.
 
-**During the beta**, the v2 CLI is published as `encore-beta` so that it doesn't shadow a v1 `encore`:
+**During the beta**, the Cloud SDK CLI is published as `encore-beta` so that it doesn't shadow a v1 `encore`:
 
 - Homebrew: `brew install encoredev/tap/encore-beta`
 - Otherwise: `curl -sS "https://encore.dev/api/releases/beta?os=<os>&arch=<arch>"`, with `<os>` one of `darwin`, `linux`, `windows` and `<arch>` one of `amd64`, `arm64`. The JSON response has a `url` to a `.tar.gz` and a `sha256_url` to its checksum. Verify the checksum, unpack the archive into a directory the person picks, and put its `bin/encore` on the `PATH` as `encore-beta`.

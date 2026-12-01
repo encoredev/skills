@@ -11,7 +11,7 @@
     {
       "name": "encore-skills",
       "source": "./plugins/encore-skills",
-      "description": "Skills for building backends with the Encore Cloud SDK (Encore v2) in TypeScript, Go, Python and Rust",
+      "description": "Skills for building backends with the Encore Cloud SDK in TypeScript, Go, Python and Rust",
       "skills": [
         "./skills/encore-api",
         "./skills/encore-architecture",

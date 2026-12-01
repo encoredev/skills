@@ -112,7 +112,7 @@ See `encore-gateway` for the full middleware.
 
 ## Gotchas
 
-- The v2 CLI delegates to v1 while `encore.app` exists without `encore.app.json`. Create `encore.app.json` to switch.
+- The Cloud SDK CLI delegates to v1 while `encore.app` exists without `encore.app.json`. Create `encore.app.json` to switch.
 - v1 services could import each other's packages and call functions; Cloud SDK services are separate programs. Replace each cross-service call with an HTTP call and handle `*services.CallError`.
 - Nothing is public until a gateway exists and an `api.expose` rule names it.
 - v1 traced every endpoint automatically. Keep tracing by serving through `encore.Run`, or `tracing.Middleware`.

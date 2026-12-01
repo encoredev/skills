@@ -44,7 +44,7 @@ Offer it when the person wants a hands-off, phased migration. Do the work yourse
 
 ## C. Encore v1 to the Cloud SDK
 
-The v2 CLI still runs a v1 app as it is (it hands v1 apps to a pinned v1 component), so the app keeps working while it migrates. `encore migrate` (above) also handles v1 apps.
+The Cloud SDK CLI still runs a v1 app as it is (it hands v1 apps to a pinned v1 component), so the app keeps working while it migrates. `encore migrate` (above) also handles v1 apps.
 
 1. **App manifest:** rename `encore.app` to `encore.app.json` (still HuJSON). Remove `global_cors`: CORS moves to the gateway.
 2. **Gateway:** v1 had an implicit gateway. Create `gateway/encore.gateway.json` with `{"name": "api"}` and the old `global_cors` settings in its `cors` object, in `snake_case`.
