@@ -21,7 +21,7 @@ A parse error or a failing test is the first finding.
 ## Checklist
 
 **Version**
-- No Encore v1 code in a Cloud SDK app: `encore.dev/api`, `api(...)`, `~encore/clients`, `encore.service.ts`, `//encore:api`, `encore.app` without `.json`, `SQLDatabase` from `encore.dev/storage/sqldb`, `CacheCluster`. Each needs the v2 equivalent (`encore-migrate`).
+- No Encore v1 code in a Cloud SDK app: `encore.dev/api`, `api(...)`, `~encore/clients`, `encore.service.ts`, `//encore:api`, `encore.app` without `.json`, `SQLDatabase` from `encore.dev/storage/sqldb`, `CacheCluster`. Each needs its Cloud SDK equivalent (`encore-migrate`).
 
 **Manifests**
 - `encore.service.json` is strict JSON, with a valid `name`, the right `lang`, and a start command that runs the real server.
