@@ -1,5 +1,5 @@
 {
   "name": "encore-skills",
-  "version": "1.7.0",
-  "description": "Skills for building backend applications with Encore (Go and TypeScript)"
+  "version": "2.0.0",
+  "description": "Skills for building backends with the Encore Cloud SDK (Encore v2) in TypeScript, Go, Python and Rust"
 }
