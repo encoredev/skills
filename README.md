@@ -1,129 +1,98 @@
 # Encore Skills
 
-Agent skills for building backend applications with [Encore](https://encore.dev), the backend framework for Go and TypeScript.
+Agent skills for building backends with the [Encore Cloud SDK](https://encore.dev/docs), in TypeScript, Go, Python and Rust.
 
-## What These Skills Do
+Encore runs the infrastructure your code declares. Your app keeps its own web framework (Express, Hono, Fastify, `net/http`, Chi, FastAPI, Django, Axum, ...), and the SDK adds Postgres, Pub/Sub, object storage, Redis, cron jobs, secrets and config. `encore run` starts all of it locally, and Encore Cloud provisions it in your own AWS or GCP account.
 
-Encore is a backend framework with built-in infrastructure. You declare what you need (databases, Pub/Sub, cron jobs, etc.) in code, and Encore understands how to run it.
+These skills teach a coding agent to set up Encore, build with each primitive in your language, verify changes end to end, and deploy. An agent with them installed can take an empty folder, or an existing backend, all the way to production.
 
-These skills help AI agents use Encore's declarative patterns correctly:
+> **On Encore v1?** If your app has an `encore.app` file (no `.json`), or uses `encore.dev/api` or `//encore:api`, it is an Encore v1 app. Install the [Encore v1 skills](https://github.com/encoredev/skills-v1) instead, or move to the Cloud SDK with the `encore-migrate` skill.
 
-- **Declarative infrastructure** - define resources in code
-- **Type-safe APIs** - request/response validation built-in
-- **Service-to-service calls** - automatic type safety across service boundaries
-- **Built-in observability** - tracing, metrics, and logging out of the box
-
-The setup skills take an agent from a machine without Encore to a running app: install the CLI, log in, create the app, and run it. An agent with these skills installed needs no other context to start using Encore.
-
-### How Infrastructure Works
-
-- **Local development** (`encore run`) - Encore provisions Docker containers automatically (Postgres, Redis, etc.)
-- **Production deployment** - Either use [Encore Cloud](https://encore.dev/cloud) to provision in your AWS/GCP account, or self-host using the generated infrastructure configuration
-
-## Installation
+## Install
 
 ```bash
 npx skills add encoredev/skills
 ```
 
-Works with Cursor, Claude Code, Codex, OpenCode, and 10+ other agents.
+Works with Claude Code, Cursor, Codex, OpenCode, GitHub Copilot and [many more agents](https://github.com/vercel-labs/skills). To install everything without prompts:
 
 ```bash
-# List available skills
-npx skills add encoredev/skills --list
-
-# Install specific skills
-npx skills add encoredev/skills --skill encore-getting-started --skill encore-api
-
-# Install to specific agents
-npx skills add encoredev/skills -a cursor -a claude-code
-
-# Global installation
-npx skills add encoredev/skills -g
+npx skills add encoredev/skills --skill '*' -a claude-code -y        # this project
+npx skills add encoredev/skills --skill '*' -a claude-code -g -y     # all your projects
+npx skills add encoredev/skills --list                               # see the skills first
 ```
 
-### Claude Code Marketplace
-
-If you prefer to use Claude Code directly:
+In Claude Code, you can install them as a plugin instead:
 
 ```bash
 claude plugin marketplace add encoredev/skills
 claude plugin install encore-skills@encore-skills
 ```
 
-### Manual Installation
+Restart your agent after installing.
 
-Copy the `SKILL.md` files from `encore/` to your agent's skills directory.
+### Upgrading from the Encore v1 skills
 
-## Available Skills
+Before the Cloud SDK, this repository held the Encore v1 skills (`encore-go-api`, `encore-webhook`, ...). `npx skills update` replaces the skills that kept their names, but leaves the removed ones in place and doesn't add the new ones. Remove the old set and install again instead:
 
-### Setup
+```bash
+npx skills remove encoredev/skills                  # every skill installed from this repository
+npx skills add encoredev/skills --skill '*'          # Cloud SDK apps
+npx skills add encoredev/skills-v1 --skill '*'       # Encore v1 apps
+```
 
-| Skill | Description |
-|-------|-------------|
-| `encore-install` | Install, update, and find the Encore CLI, plus Docker and Node.js for local development |
-| `encore-login` | Log in to Encore Cloud, including without a browser using an auth key |
-| `encore-link-app` | Link a local app to Encore Cloud, or register it as a new Encore Cloud app |
-| `encore-create-app` | Create an app with `encore app create` without prompts, or register or clone an existing one |
-| `encore-run` | Run an app locally, check it with `encore check`, and fix startup errors |
-| `encore-mcp` | Connect an AI tool to Encore's local MCP server and the Encore Cloud MCP server |
+Add `-g` to each command for skills installed globally. With the Claude Code plugin, run `claude plugin update encore-skills@encore-skills`, or install `encore-skills-v1` from `encoredev/skills-v1` to stay on Encore v1.
 
-### Architecture
+## How the skills are organized
 
-| Skill | Description |
-|-------|-------------|
-| `encore-architecture` | Design service boundaries, data ownership, and communication |
+There is one skill per topic, not one per language. Each `SKILL.md` covers what every language shares: the concept, the manifest fields, the CLI and the rules. Code for each language lives in `references/typescript.md`, `go.md`, `python.md` and `rust.md`, and the agent reads only the file for your app's language.
 
-### Deploying
+Start with `encore-getting-started`: it checks which Encore version the app uses, explains the app model, and points to the right skill for each task.
 
-| Skill | Description |
-|-------|-------------|
-| `encore-deploy` | Deploy to Encore Cloud from the Encore git remote or GitHub, deploy again, and fix failed deploys |
+## Skills
 
-### TypeScript
+### Setup and workflow
 
-| Skill | Description |
-|-------|-------------|
-| `encore-getting-started` | Set up Encore.ts from scratch: install, log in, create an app, run it, and connect MCP |
-| `encore-logging` | Add useful structured logging |
-| `encore-api` | Define typed API endpoints (`api(...)`) |
-| `encore-webhook` | Receive inbound webhooks via `api.raw(...)` |
-| `encore-auth` | Protect endpoints with authentication |
-| `encore-database` | Postgres queries, migrations, ORM integration |
-| `encore-pubsub` | Pub/Sub topics and subscriptions |
-| `encore-cron` | Scheduled / periodic jobs |
-| `encore-bucket` | Object storage (file uploads, images, blobs) |
-| `encore-cache` | Redis-backed caching with typed keyspaces |
-| `encore-secret` | API keys, credentials, signing secrets |
-| `encore-service` | Implement services and project layout |
-| `encore-testing` | Test APIs with Vitest |
-| `encore-frontend` | Connect React/Next.js apps |
-| `encore-code-review` | Review code for best practices |
-| `encore-migrate` | Migrate existing backends to Encore |
+| Skill | What it does |
+| --- | --- |
+| `encore-getting-started` | Read first: the app model, the version check, the work loop, and the path from an empty folder to your own cloud |
+| `encore-install` | Install or upgrade the CLI (including the `encore-beta` binary during the beta) |
+| `encore-create-app` | Create an app, or add Encore to an existing project without rewriting it |
+| `encore-run` | Run locally, check changes with `encore check`, read logs, traces and metrics |
+| `encore-deploy` | Log in, link the app, deploy, fix failed deploys, connect AWS or GCP, self-host |
+| `encore-mcp` | Connect the local and Cloud MCP servers to your agent |
+| `encore-migrate` | Adopt Encore in an existing backend, or upgrade an Encore v1 app |
 
-### Go
+### Building
 
-| Skill | Description |
-|-------|-------------|
-| `encore-go-getting-started` | Set up Encore Go from scratch: install, log in, create an app, run it, and connect MCP |
-| `encore-go-logging` | Add useful structured logging |
-| `encore-go-api` | Define typed API endpoints (`//encore:api`) |
-| `encore-go-webhook` | Receive inbound webhooks via `//encore:api raw` |
-| `encore-go-auth` | Protect endpoints with authentication |
-| `encore-go-database` | Postgres queries and migrations |
-| `encore-go-pubsub` | Pub/Sub topics and subscriptions |
-| `encore-go-cron` | Scheduled / periodic jobs |
-| `encore-go-bucket` | Object storage (file uploads, images, blobs) |
-| `encore-go-cache` | Redis-backed caching with typed keyspaces |
-| `encore-go-secret` | API keys, credentials, signing secrets |
-| `encore-go-service` | Implement services and project layout |
-| `encore-go-testing` | Test APIs and services |
-| `encore-go-code-review` | Review code for best practices |
+| Skill | What it does |
+| --- | --- |
+| `encore-service` | Service manifests, framework start-up, tracing, shutdown, calls between services |
+| `encore-api` | Expose routes on gateways, OpenAPI, gRPC, GraphQL, typed clients, webhooks |
+| `encore-gateway` | Gateways, CORS, auth middleware, Request Context |
+| `encore-database` | Postgres and ClickHouse, migrations, queries, transactions, ORMs |
+| `encore-pubsub` | Topics, subscriptions, ordered topics, filters, retries, dead letters |
+| `encore-cron` | Scheduled jobs |
+| `encore-bucket` | Object storage, uploads, public and signed URLs |
+| `encore-redis` | Caching, rate limits, counters and other Redis data structures |
+| `encore-secret` | API keys and credentials, per environment |
+| `encore-config` | Typed configuration per environment, app metadata |
+| `encore-worker` | Background processes that serve no HTTP |
+| `encore-observability` | Logs, metrics and custom spans |
+| `encore-testing` | Isolated per-test infrastructure, system tests, CI |
+| `encore-frontend` | Web frontends, generated gateway clients, CORS |
 
-## References
+### Design and review
 
-- [Encore.ts Documentation](https://encore.dev/docs)
-- [Encore GitHub](https://github.com/encoredev/encore)
+| Skill | What it does |
+| --- | --- |
+| `encore-architecture` | Service boundaries, data ownership, calls versus events |
+| `encore-policy` | Rules over the app model, checked against the code |
+| `encore-code-review` | Review an Encore change before merging |
+
+## Contributing
+
+See [AGENTS.md](AGENTS.md) for the layout, the frontmatter rules and how to check each skill against the SDK.
 
 ## License
 

@@ -1,126 +1,54 @@
-# Encore Skills - Agent Instructions
+# Encore skills: maintainer guide
 
-This repository contains skills for building backend applications with Encore.ts.
+This repository holds agent skills for the **Encore Cloud SDK**, for apps in TypeScript, Go, Python and Rust. Skills for Encore v1 (`encore.app` without `.json`, `encore.dev/api`, `//encore:api`) live in a separate repository and do not belong here.
 
-## What is Encore.ts?
+## Layout
 
-Encore.ts is a TypeScript backend framework where your code defines infrastructure. Write your application → Encore provisions databases, Pub/Sub, cron jobs, and more in your AWS/GCP account automatically.
-
-## When to Use These Skills
-
-### Shared Skills
-
-| Skill | Trigger Keywords |
-|-------|------------------|
-| `encore-install` | install Encore, encore: command not found, PATH, update CLI, encore version update, Docker not running |
-| `encore-login` | log in, sign up, encore auth login, not logged in, auth key, ENCORE_AUTH_KEY, CI login |
-| `encore-link-app` | link app, connect to Encore Cloud, register app, encore app link, encore app init, empty id, no encore remote, not linked |
-| `encore-create-app` | new app, encore app create, scaffold, template, --example, encore app init, encore app clone |
-| `encore-run` | run locally, encore run, encore check, localhost:4000, local dashboard, port in use, background run |
-| `encore-mcp` | MCP, encore mcp, local MCP, Cloud MCP, api.encore.dev/mcp, encore-local, encore-cloud, connect Claude Code or Cursor, API key |
-| `encore-architecture` | architecture, service boundaries, monolith vs microservices, split or merge, API vs Pub/Sub, data ownership |
-| `encore-deploy` | deploy, git push encore, GitHub deploy, Encore Cloud, staging, production, deploy again, redeploy, deploy failed, no encore remote, encore app clone |
-
-### TypeScript Skills
-
-| Skill | Trigger Keywords |
-|-------|------------------|
-| `encore-getting-started` | set up Encore, brand new, first time, get started, hello world, just starting out |
-| `encore-logging` | structured logging, log.info, log.error, log fields, log levels, noisy logs |
-| `encore-api` | typed endpoint, route, REST, GET/POST, request/response, validation |
-| `encore-webhook` | webhook, /webhooks/*, raw HTTP, api.raw, Stripe, GitHub, signature |
-| `encore-auth` | auth, login, bearer token, JWT, Authorization header, 401, 403 |
-| `encore-database` | postgres, table, sql, query, migration, drizzle, prisma, schema |
-| `encore-pubsub` | pub/sub, topic, subscription, broadcast, event, queue, fan out |
-| `encore-cron` | cron, schedule, daily, hourly, periodic, batch job, every N |
-| `encore-bucket` | bucket, object storage, S3, GCS, file upload, image upload, blob |
-| `encore-cache` | cache, redis, key-value, TTL, rate limit, leaderboard, expire |
-| `encore-secret` | secret, API key, credentials, signing key, encore secret set |
-| `encore-service` | add service, create service, microservice, encore.service.ts, service directory, lay out, systems folder, ~encore/clients |
-| `encore-testing` | test, vitest, unit test, integration, encore test, isolated database |
-| `encore-frontend` | frontend, client, react, nextjs, cors, fetch, generate client |
-| `encore-code-review` | review, audit, anti-pattern, best practices, before merge |
-| `encore-migrate` | migrate, convert, port, transition, express, fastify, hono |
-
-### Go Skills
-
-| Skill | Trigger Keywords |
-|-------|------------------|
-| `encore-go-getting-started` | set up Encore Go, brand new Go, first time, get started, hello world, just starting out |
-| `encore-go-logging` | go, structured logging, rlog.Info, rlog.Error, log fields, noisy logs |
-| `encore-go-api` | go, typed endpoint, //encore:api, route, REST, GET/POST, request/response |
-| `encore-go-webhook` | go, webhook, /webhooks/*, //encore:api raw, Stripe, GitHub, signature |
-| `encore-go-auth` | go, auth, login, bearer token, JWT, Authorization header, 401, 403 |
-| `encore-go-database` | go, postgres, table, sql, query, migration, sqldb |
-| `encore-go-pubsub` | go, pub/sub, topic, subscription, broadcast, event, queue, fan out |
-| `encore-go-cron` | go, cron, schedule, daily, hourly, periodic, batch job, every N |
-| `encore-go-bucket` | go, bucket, object storage, S3, GCS, file upload, image upload, blob |
-| `encore-go-cache` | go, cache, redis, key-value, TTL, rate limit, leaderboard, expire |
-| `encore-go-secret` | go, secret, API key, credentials, secrets struct, encore secret set |
-| `encore-go-service` | add Go service, create Go service, microservice, service package, project layout, internal package, cross-service call |
-| `encore-go-testing` | go, test, *_test.go, encore test, isolated database |
-| `encore-go-code-review` | go, review, audit, anti-pattern, best practices, before merge |
-| `encore-frontend` | frontend, client, react, nextjs, cors, fetch, generate client |
-
-## Key Patterns to Remember
-
-### Infrastructure is Declarative
-
-All infrastructure (databases, topics, cron jobs, buckets, secrets) must be declared at package level:
-
-```typescript
-// CORRECT: Package level
-const db = new SQLDatabase("mydb", { migrations: "./migrations" });
-
-// WRONG: Inside functions
-function setup() {
-  const db = new SQLDatabase("mydb", { migrations: "./migrations" });
-}
+```text
+skills/<name>/SKILL.md                 # what every language shares
+skills/<name>/references/<lang>.md     # code for one language: typescript, go, python, rust
+skills/<name>/references/<topic>.md    # a branch only some runs need
+plugins/encore-skills/skills -> ../../skills   # Claude Code plugin; keep the symlink
+.claude-plugin/marketplace.json        # lists every skill directory
 ```
 
-### APIs are Functions, Not Routes
+The directory name equals the skill's `name`, and every name starts with `encore-`. A new skill also goes into `marketplace.json` and the tables in `README.md`. Bump `plugins/encore-skills/.claude-plugin/plugin.json`'s `version` on every release.
 
-```typescript
-// CORRECT: Encore
-export const getUser = api(
-  { method: "GET", path: "/users/:id", expose: true },
-  async ({ id }) => findUser(id)
-);
+## Frontmatter
 
-// WRONG: Express-style routes
-app.get('/users/:id', handler);
+```yaml
+---
+name: encore-pubsub
+description: Encore Pub/Sub topics and subscriptions in TypeScript, Go, Python or Rust - publish events, subscribe, ordered topics, filters, retries and dead letters. Use for events, queues, fan-out and async work between services.
+---
 ```
 
-### Cross-Service Calls Use ~encore/clients
+Only `name` and `description` (the Agent Skills spec also allows `license`, `compatibility`, `metadata`, `allowed-tools`). The description is the only text an agent sees before it loads the skill, and the text `npx skills add` shows a person choosing what to install, so it carries both jobs in one or two sentences, under 400 characters:
 
-```typescript
-// CORRECT
-import { user } from "~encore/clients";
-await user.getUser({ id });
+1. What the skill covers, leading with the Encore concept (`Encore Pub/Sub ...`).
+2. `Use for ...` / `Use when ...`: one trigger per distinct case. Collapse synonyms.
 
-// WRONG: Direct imports across services
-import { getUser } from "../user/api";
-```
+## Body
 
-### Use ES6 Imports
+- **SKILL.md holds what every run needs**: the concept, the manifest fields, the CLI commands, the rules and the gotchas that apply in every language. Aim for 60-150 lines.
+- **Language code goes in `references/<lang>.md`**. SKILL.md says which file to read: ``Read `references/<lang>.md` for the app's language`` (`typescript`, `go`, `python`, `rust`), and keeps at most one short example inline.
+- **Steps end on something checkable**: a command whose output shows the work is done (`encore check`, `encore test`, `encore debug meta`), not "make sure it works".
+- **State the target behavior.** Write "Parameterize SQL with the driver's placeholders", not a list of things to avoid; keep a prohibition only for a hard guardrail and pair it with what to do.
+- **Point at the environment** rather than copying it: `encore <command> --help`, the installed SDK's declarations, the rules file `encore app init` writes. Copy only what the agent can't find by looking.
+- **Cross-link skills by name** (`encore-gateway`), never by path.
+- Short sentences, plain words, imperative mood. No marketing.
+- Call the product the **Encore Cloud SDK** and its CLI the **Encore CLI**. Never "Encore v2" or "Cloud SDK CLI". The older version is "Encore v1".
 
-```typescript
-// CORRECT
-import { api } from "encore.dev/api";
+## Accuracy
 
-// WRONG
-const { api } = require("encore.dev/api");
-```
+Every API, manifest field, flag and command must exist in the current Cloud SDK. Sources, most authoritative first:
 
-## Common Mistakes to Avoid
+1. The SDK and CLI source in `encoredev/v2-encore` (branch `v2`): `sdk/ts`, `sdk/go`, `sdk/py`, `sdk/rs`, `sdk/frontend`, and the `*_llm_instructions.txt` rules files at the repo root.
+2. `encore --help` and `encore <command> --help` from the Encore CLI (2.x).
+3. The Cloud SDK docs in `encoredev/www` under `content/docs/` (not `content/docs/v1/`).
 
-1. Declaring infrastructure inside functions
-2. Using `require()` instead of `import`
-3. Direct imports between services instead of `~encore/clients`
-4. String concatenation in SQL (use template literals)
-5. Returning error objects instead of throwing `APIError`
-6. Non-idempotent Pub/Sub subscription handlers
+When the docs disagree with the source or the CLI, follow the source and note the disagreement in the PR.
 
-## Skill Files Location
+## CLI name
 
-All skills are in `plugins/encore-skills/skills/*/SKILL.md`
+Skills write `encore`, the name the Encore CLI has once it is released. During the beta it installs as `encore-beta` next to a v1 `encore`; only `encore-install` and `encore-getting-started` mention that.
