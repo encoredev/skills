@@ -83,7 +83,7 @@ All values must be literals.
 | `ackDeadline` | `DurationString`, default `"30s"`, minimum `"1s"`. |
 | `messageRetention` | `DurationString`, default 7 days. Units go up to `h` only: write `"168h"`, not `"7d"`. |
 | `retryPolicy` | `{ minBackoff: "10s", maxBackoff: "10m", maxAttempts: 100 }`. `maxAttempts` counts deliveries, 1 (no retries) to 100. |
-| `filter` | Attribute filter string literal (expr subset), e.g. `` `attrs.region in ["eu-west-1"] and not (attrs.kind startsWith "test-")` `` |
+| `filter` | Attribute filter string literal (CEL subset), e.g. `` `attrs.region in ["eu-west-1"] && !attrs.kind.startsWith("test-")` `` |
 | `worker` | Name of a worker in this service that consumes the subscription (see `encore-worker`). |
 | `tags` | Policy tags. |
 

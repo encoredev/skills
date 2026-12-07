@@ -28,7 +28,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 | Ack deadline | 30s | Time before an unacknowledged message is redelivered. |
 | Message retention | 7d | Time before undelivered messages are purged. |
 | Retry policy | 10s to 10m backoff, 100 attempts | Max attempts (1 to 100) counts the first delivery, so 1 means no retries. GCP treats anything below 5 as 5. After the last attempt, the message goes to the subscription's dead-letter queue. |
-| Filter | none | An expression over attributes: `attrs.region in ["eu-west-1"] and not (attrs.kind startsWith "test-")`. Supports `==`, `!=`, `in`, `not in`, `startsWith`, `"key" in attrs`, `and`, `or`, `not`. A missing attribute makes a value check false. Validated against AWS and GCP limits. |
+| Filter | none | A CEL expression over attributes: `attrs.region in ["eu-west-1"] && !attrs.kind.startsWith("test-")`. Supports `==`, `!=`, `in [...]`, `.startsWith(...)`, `has(attrs.key)` or `"key" in attrs`, `&&`, `||`, `!`. The older `and`/`or`/`not` syntax is rejected with the CEL to write instead. A missing attribute fails a value check and passes its negation; `has(attrs.kind)` requires it. Validated against AWS and GCP limits. |
 | Worker | none | Consume the subscription in a named worker process instead of the main process (`encore-worker`). |
 | Tags | none | For policies. |
 

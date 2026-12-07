@@ -42,7 +42,7 @@ def created(order_id: int) -> None:
     log.info("order created", extra={"order_id": order_id})
 ```
 
-`StructuredLogHandler(stream=None, level=logging.NOTSET)` writes one JSON line per record with the current trace and span IDs, and ignores formatters. Encore's runtime logs under `encore.runtime` and follows your configuration.
+`StructuredLogHandler(stream=None, level=logging.NOTSET)` writes one JSON line per record with the current trace and span IDs, and ignores formatters. Encore's runtime logs under `encore.sdk` and follows your configuration.
 
 ## Metrics
 
@@ -77,7 +77,7 @@ def record(route: str, status: int, seconds: float) -> None:
 ```
 
 - `Counter` (`increment`, `add`), `UpDownCounter` (`increment`, `decrement`, `add`), `Gauge` (`set`), `Histogram` (`record`), and the group forms `CounterGroup`, `UpDownCounterGroup`, `GaugeGroup`, `HistogramGroup`.
-- Labels are a frozen dataclass or `TypedDict`, named directly in the subscript. Keys are `snake_case`; values are `str`, `int` or `bool`.
+- Labels are a dataclass or `TypedDict`, named directly in the subscript. Keys are `snake_case`; values are `str`, `int` or `bool`.
 - Name, `unit`, `description`, `buckets`, `scope` and `tags` are literals. Names start with a letter: letters, digits, `_ . - /`.
 - A service metric is exported as `<service>.<name>`. `scope="shared"` or `"global"` keeps the plain name; bind one declared elsewhere with `metrics.Counter.named("cache.hits")` or `metrics.CounterGroup[Labels].named(...)`.
 - Hand a metric to other code with `orders_placed.ref()`.

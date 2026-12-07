@@ -92,10 +92,10 @@ send_receipts = pubsub.Subscription[OrderPlaced](
 
 Options, all keyword-only and literal: `ack_deadline`, `message_retention`, `min_backoff`, `max_backoff` (duration strings such as `"30s"`, `"5m"`), `max_attempts` (1-100, counting the first delivery), `max_concurrency`, `filter`, `worker`, `tags`.
 
-Filters use `attrs.<name>` with `==`, `!=`, `in [...]`, `not in [...]`, `startsWith`, `"name" in attrs`, `and`, `or`, `not (...)`:
+Filters are CEL over `attrs.<name>`, with `==`, `!=`, `in [...]`, `.startsWith(...)`, `has(attrs.name)` or `"name" in attrs`, `&&`, `||`, `!`:
 
 ```python
-filter='attrs.region in ["eu-west-1", "eu-north-1"] and not (attrs.kind startsWith "test-")'
+filter='attrs.region in ["eu-west-1", "eu-north-1"] && !attrs.kind.startsWith("test-")'
 ```
 
 ## Sensitive payload fields

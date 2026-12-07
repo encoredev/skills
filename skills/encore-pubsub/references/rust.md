@@ -105,7 +105,7 @@ pub struct SignupEvent {
 
 ## Request Context
 
-Fields declared with `.pubsub()` (`encore-gateway`) travel on messages published while set; handlers read them with `FIELD.get()`. `encore-dev` strips the internal `encore-ctx-*` attributes from `msg.attributes` on delivery.
+Fields declared with `.pubsub()` (`encore-gateway`) travel on messages published while set; handlers read them with `FIELD.get()`. `encore-dev` strips the internal `encore_ctx_*` attributes from `msg.attributes` on delivery.
 
 ## Gotchas
 
