@@ -125,7 +125,6 @@ A `reqctx.Field` declared with `pubsub=True` travels on messages published while
 
 - Declare topics with their type argument (`Topic[OrderPlaced]`) so `encore.testing.published()` decodes the same way the subscription does.
 - Unions of models, models nested in plain JSON containers, string forward references and dataclasses are not supported payload types. Wrap them in one top-level model, or use `Subscription[bytes]` and decode yourself.
-- `max_attempts` replaces `max_retries` and `pubsub.NO_RETRIES` / `INFINITE_RETRIES`: `max_retries=4` is `max_attempts=5`. SDK releases up to `2.0.0-beta.17` only have `max_retries`; check the installed `Subscription` signature and use the keyword it takes.
 - Handlers run on the service's event loop. Keep them `async` and move blocking work to `asyncio.to_thread`.
 - A subscription runs on one event loop. `SubscriptionLoopError` means it is already running on another open loop.
 - Under `encore test`, messages are recorded, not delivered: see `encore-testing`.

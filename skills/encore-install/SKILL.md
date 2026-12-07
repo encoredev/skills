@@ -1,6 +1,6 @@
 ---
 name: encore-install
-description: Install, upgrade or locate the Encore CLI for the Encore Cloud SDK, including the beta's `encore-beta` binary next to a v1 `encore`, and the language toolchains and optional components it uses. Use when `encore` is missing or reports 1.x, or the person wants the newest release.
+description: Install, upgrade or locate the Encore CLI for the Encore Cloud SDK, and the language toolchains and optional components it uses. Use when `encore` is missing or reports 1.x, or the person wants the newest release.
 ---
 
 # Install the Encore CLI
@@ -8,13 +8,12 @@ description: Install, upgrade or locate the Encore CLI for the Encore Cloud SDK,
 ## Check what's installed
 
 ```bash
-encore version        # 2.x: the Encore CLI for the Cloud SDK. 1.x: Encore v1.
-encore-beta version   # the Encore CLI beta, if installed alongside v1
+encore version   # 2.x: the Encore CLI for the Cloud SDK. 1.x: Encore v1.
 ```
 
-- `2.x` from either command: use that binary. If it's `encore-beta`, run every `encore` command in these skills as `encore-beta`.
-- Only `1.x`: install the current Encore CLI as below. It also runs v1 apps, by handing their commands to a pinned v1 component.
-- Neither: install it.
+- `2.x`: it's installed.
+- `1.x`: install the current Encore CLI as below. It also runs v1 apps, by handing their commands to a pinned v1 component.
+- Not found: install it.
 
 To upgrade, run `encore version upgrade` (it upgrades on the installation's channel and restarts Encore's background daemon). Ask the person first.
 
@@ -30,14 +29,9 @@ Pick the line for the person's system:
 
 Ask the person before installing: these install outside the project.
 
-**During the beta**, the Encore CLI is published as `encore-beta` so that it doesn't shadow a v1 `encore`:
+Done when `encore version` prints `2.x`.
 
-- Homebrew: `brew install encoredev/tap/encore-beta`
-- Otherwise: `curl -sS "https://encore.dev/api/releases/beta?os=<os>&arch=<arch>"`, with `<os>` one of `darwin`, `linux`, `windows` and `<arch>` one of `amd64`, `arm64`. The JSON response has a `url` to a `.tar.gz` and a `sha256_url` to its checksum. Verify the checksum, unpack the archive into a directory the person picks, and put its `bin/encore` on the `PATH` as `encore-beta`.
-
-Done when `encore version` (or `encore-beta version`) prints `2.x`.
-
-During the beta, the SDK packages are prereleases too: install `@encore.dev/sdk@beta` with npm (the `latest` tag is a placeholder), and allow prereleases for `encore-dev` with uv or pip if a resolver refuses them. `encore run`, `encore test` and `encore build` pin the SDK to the CLI's version anyway.
+`encore run`, `encore test` and `encore build` pin the app's SDK package to the CLI's version.
 
 ## What else the app needs
 

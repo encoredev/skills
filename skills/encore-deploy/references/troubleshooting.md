@@ -1,6 +1,6 @@
 # Fix a failed deploy
 
-Start from the failed step: `encore deploy wait <deploy> --logs` prints each stage and its logs. The person can also open the deploy in the Cloud dashboard under **Deploys**.
+Start from the failed step: `encore deploy wait <deploy> --logs` prints each stage and its logs. The person can also open the deploy in the Platform Dashboard under **Deploys**.
 
 ## Tests failed
 
@@ -20,7 +20,7 @@ Every declared secret needs a value in the target environment. The person sets i
 encore.app.json not found in the repository root
 ```
 
-The error names the subfolder where it found one, such as `but found one in "backend/"`. The person sets that path under **Settings → General → Root Directory** in the Cloud dashboard.
+The error names the subfolder where it found one, such as `but found one in "backend/"`. The person sets that path under **Settings → General → Root Directory** in the Platform Dashboard.
 
 ## The push didn't start a deploy
 

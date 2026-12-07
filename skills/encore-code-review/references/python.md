@@ -9,7 +9,7 @@ Check each item against the diff. Run `encore check`, `encore test` and the proj
 - [ ] Generic declarations carry their type argument: `Secret[str](...)`, `Config[Settings](...)`, `pubsub.Topic[Order](...)`, `pubsub.Subscription[Order](...)`, `metrics.CounterGroup[Labels](...)`. An annotation alone (`key: Secret[str] = Secret("K")`) doesn't count.
 - [ ] Declarations sit in files inside the service directory that owns them. Shared library code outside services takes handles, not declarations.
 - [ ] Another service's resources are bound with `.named("...")` at module scope (`postgres.Database.named`, `pubsub.Topic.named`, `Secret[str].named`), not imported from that service's modules.
-- [ ] Subscriptions use `max_attempts`, not the removed `max_retries`.
+- [ ] Subscriptions set `max_attempts` (1-100) for the retry limit.
 
 ## Resource use
 

@@ -25,7 +25,7 @@ export default defineConfig({
 { "scripts": { "test": "vitest run" } }
 ```
 
-`encore test` runs each service's `test` script (or the manifest's `test.script`/`test.cmd`). Running the runner directly (`npx vitest`, an editor's test button) also works: the adapter finds the app and the daemon. `ENCORE_TEST=0` turns test mode off. During the beta, with a v1 `encore` also on the `PATH`, a runner started directly loads the v1 runtime and fails with a version mismatch; run it through `encore test` instead.
+`encore test` runs each service's `test` script (or the manifest's `test.script`/`test.cmd`). Running the runner directly (`npx vitest`, an editor's test button) also works: the adapter finds the app and the daemon. `ENCORE_TEST=0` turns test mode off.
 
 ### Reports for CI
 

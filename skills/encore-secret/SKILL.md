@@ -42,7 +42,7 @@ encore secret unset --type local SigningKey
 
 - Environment types are `production` (`prod`), `development` (`dev`), `preview` (`pr`) and `local`. The default `staging` environment is a development environment.
 - `--type local` values are synced to every developer's machine on `encore run`. `secrets.user.toml` overrides them on one machine.
-- Each type holds one value per secret. To give `local` its own value when a value already covers several types, the person edits that value in the Cloud dashboard (**Settings → Secrets**).
+- Each type holds one value per secret. To give `local` its own value when a value already covers several types, the person edits that value in the Platform Dashboard (**Settings → Secrets**).
 
 ## Files
 

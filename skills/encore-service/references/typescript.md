@@ -3,10 +3,10 @@
 ## Install
 
 ```shell
-npm install @encore.dev/sdk@beta
+npm install @encore.dev/sdk
 ```
 
-During the beta, the `latest` npm tag of `@encore.dev/sdk` is an empty placeholder, so install the `beta` tag (or pin the version the app already uses). Keep the project's package manager, lockfile and scripts. The SDK runs on Node.js 18+ or Bun.
+Keep the project's package manager, lockfile and scripts. The SDK runs on Node.js 18+ or Bun.
 
 ## Manifest fields TypeScript adds
 

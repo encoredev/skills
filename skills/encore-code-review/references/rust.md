@@ -7,7 +7,7 @@ Check each item against the diff. Most of these compile fine and fail only when 
 - [ ] Every resource (`Database`, `clickhouse::Database`, `Bucket`, `Topic`, `OrderedTopic`, `Subscription`, `redis::Database`, `Job`, `Secret`, `Config`, metrics, `reqctx::Field`, `redis::Script`) is a module-level `static` built by its `const` constructor. Not a `let`, not inside a function, not behind `LazyLock`, `OnceLock`, `cfg!` or a helper function.
 - [ ] Names, paths, schedules, filters, worker names and tags are literals written in the declaration. No `const` indirection, `concat!` or `format!`.
 - [ ] Options chain directly onto `new(..)`. `named(..)` bindings carry no options.
-- [ ] Subscription options use `Duration::from_secs(..)`/`from_millis(..)` and integer literals; `max_attempts` is 1-100 (on SDKs that have it; older ones use `max_retries`).
+- [ ] Subscription options use `Duration::from_secs(..)`/`from_millis(..)` and integer literals; `max_attempts` is 1-100.
 - [ ] `Config<T>`'s `T` derives `Deserialize` and `ConfigType`, and uses no `#[serde(untagged)]`, `deserialize_with`, tuples, `&str` or `std::time::Duration` (use `encore::config::Duration`).
 - [ ] Resources are used by calling methods on the `static`. Code that needs a resource elsewhere takes a handle: `DB.read()`/`write()`/`admin()`, `BUCKET.reference::<perms::...>()`, `TOPIC.reference::<perms::Publisher>()`, `REDIS.read()`/`write()`. No `&DB` passed to your own functions, no group stored in a variable (`let s = CACHE.string();`).
 - [ ] Each handle asks for the least access the code needs (a read-only report takes `DB.read()`).

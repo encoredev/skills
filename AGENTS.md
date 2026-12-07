@@ -38,6 +38,7 @@ Only `name` and `description` (the Agent Skills spec also allows `license`, `com
 - **Cross-link skills by name** (`encore-gateway`), never by path.
 - Short sentences, plain words, imperative mood. No marketing.
 - Call the product the **Encore Cloud SDK** and its CLI the **Encore CLI**. Never "Encore v2" or "Cloud SDK CLI". The older version is "Encore v1".
+- The web UI at `app.encore.dev` is the **Platform Dashboard**. The one `encore run` serves is the local development dashboard.
 
 ## Accuracy
 
@@ -51,4 +52,4 @@ When the docs disagree with the source or the CLI, follow the source and note th
 
 ## CLI name
 
-Skills write `encore`, the name the Encore CLI has once it is released. During the beta it installs as `encore-beta` next to a v1 `encore`; only `encore-install` and `encore-getting-started` mention that.
+Skills write `encore`. They ship with the general release of the Cloud SDK, so they describe only the released CLI and SDKs: no pre-release binary names, npm dist-tags, pre-release version numbers or notes about older SDK releases.

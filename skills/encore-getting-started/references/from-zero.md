@@ -70,6 +70,6 @@ Tell the person:
 - What's where: the app directory, its services and the resources they declare.
 - How to work on it: `encore run`, `encore dashboard`, and `encore run stop` to stop the app.
 - How it ships, if linked: a push to the environment's branch, or `encore deploy new --env <env> --branch <branch>`.
-- Their URLs: the local dashboard, and the Cloud dashboard and environment URLs if they deployed.
+- Their URLs: the local dashboard, and the Platform Dashboard and environment URLs if they deployed.
 - What you skipped, and whether `encore run` is still running.
 - If they stopped early: in one sentence, what the next checkpoint would give them.

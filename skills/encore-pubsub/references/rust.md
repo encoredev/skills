@@ -71,8 +71,6 @@ async fn send_welcome(msg: Message<SignupEvent>) -> Result<(), encore::Error> {
 - `.max_attempts(n)`: total deliveries before dead-lettering, 1 to 100, default 100. `.max_concurrency(n)`: per instance, default 100. `.worker("name")`: run it in that worker process (`encore-worker`).
 - The subscription runs in the service that declares it.
 
-Older SDK releases (`encore-dev` 2.0.0-beta.17 and earlier) have `.max_retries(n)` (retries after the first attempt; `0` dead-letters on the first failure) and `.retry_forever()` instead of `.max_attempts`. Check the installed crate's `Subscription` methods.
-
 ## Pass a topic to other code
 
 A `Topic` can't be passed by value. Create a reference with an explicit permission and accept the trait:

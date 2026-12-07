@@ -18,7 +18,7 @@ encore auth login      # run in the background
 
 `encore auth login` prints a pairing code and a URL, and opens a browser when it can. Give the person both, and ask them to check that the code matches and sign up or log in. They're done when the command prints `Logged in as …`.
 
-CI and machines without a browser use an auth key, created in the Cloud dashboard: `echo "$KEY" | encore auth login --auth-key`. Other commands also read `$ENCORE_AUTH_KEY` directly.
+CI and machines without a browser use an auth key, created in the Platform Dashboard: `echo "$KEY" | encore auth login --auth-key`. Other commands also read `$ENCORE_AUTH_KEY` directly.
 
 ## 2. Link the app
 
@@ -44,7 +44,7 @@ encore env list                                          # environment names
 - A push to `encore` that starts a deploy prints `remote: <branch>: triggered deploy https://app.encore.dev/...`. No such line means nothing deployed: see `references/troubleshooting.md`.
 - Use an environment's name exactly as `encore env list` or the person gives it. Never guess one: an app's primary environment is usually production.
 - Failing tests block the deploy. Run `encore test` before pushing.
-- After the deploy, call a route on the environment's URL (from its page in the Cloud dashboard) and compare it with the local result.
+- After the deploy, call a route on the environment's URL (from its page in the Platform Dashboard) and compare it with the local result.
 - `encore logs --env <env>` streams the environment's logs.
 
 ## Secrets per environment
@@ -63,7 +63,7 @@ The environment types are `local`, `development`, `preview` and `production`. Mo
 ## Environments and infrastructure
 
 - New apps get a `staging` development environment on Encore Cloud's free hosting.
-- The person creates more environments in the Cloud dashboard (**Environments → Create environment**): its type, cloud and region, which branch deploys to it, whether infrastructure changes need approval, and how services are grouped into processes.
+- The person creates more environments in the Platform Dashboard (**Environments → Create environment**): its type, cloud and region, which branch deploys to it, whether infrastructure changes need approval, and how services are grouped into processes.
 - Capacity, instance sizes, networking and backups are configured per environment in the dashboard, not in code.
 - With GitHub connected, each pull request can get a **preview environment**, with databases optionally branched from a seed environment (Neon).
 - When a deploy waits for infrastructure approval, give the person the link. They approve in the dashboard.

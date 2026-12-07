@@ -19,7 +19,7 @@ Add a service when one of these holds:
 
 Keep behavior together when most changes touch both sides, one transaction must cover the operation, or neither side can do useful work alone. Splitting `handlers`, `logic` and `database` into services only turns local calls into network calls.
 
-A service is a code and API boundary. Whether services run in one process or separately is **process allocation**, set per environment in the Cloud dashboard. Use it for isolation and independent scaling instead of adding services.
+A service is a code and API boundary. Whether services run in one process or separately is **process allocation**, set per environment in the Platform Dashboard. Use it for isolation and independent scaling instead of adding services.
 
 ## How services talk
 

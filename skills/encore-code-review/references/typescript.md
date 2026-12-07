@@ -6,7 +6,7 @@ Work through each section. Each item says what correct code looks like; flag cod
 
 - [ ] Encore code imports from `@encore.dev/sdk/...` (or `@encore.dev/framework` in `"type": "encore-api"` services). Any `encore.dev/...` or `~encore/...` import is v1 code (see `encore-migrate`).
 - [ ] The SDK is loaded with `import`, never `require()` (ENC0046). Files that use it are ES modules (`"type": "module"` or `.mjs`/`.mts`).
-- [ ] `package.json` pins a real SDK version (`2.0.0-beta.x` or later), not `latest`, which is a placeholder during the beta.
+- [ ] `package.json` pins `@encore.dev/sdk` to a version, not `latest` or `*`.
 - [ ] `@opentelemetry/api` is a dependency wherever code imports it; gRPC callers list `@bufbuild/protobuf`, `@connectrpc/connect` and `@connectrpc/connect-node`.
 
 ## Resource declarations

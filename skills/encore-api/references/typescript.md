@@ -95,7 +95,7 @@ With a fetch handler (Hono, Bun), read `new Uint8Array(await c.req.arrayBuffer()
 
 ## The API framework (`"type": "encore-api"`)
 
-A service whose manifest sets `"type": "encore-api"` declares endpoints with `api()` from `@encore.dev/framework` (install `@encore.dev/framework@beta` next to the SDK). Encore generates the service's entry and runs it with Bun, so it needs no `entry` and Bun must be installed.
+A service whose manifest sets `"type": "encore-api"` declares endpoints with `api()` from `@encore.dev/framework` (install `@encore.dev/framework` next to the SDK). Encore generates the service's entry and runs it with Bun, so it needs no `entry` and Bun must be installed.
 
 ```ts
 import { api, APIError, type Header, type Query, type Min, type MinLen, type IsEmail } from "@encore.dev/framework";

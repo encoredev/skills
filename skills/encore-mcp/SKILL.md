@@ -31,7 +31,7 @@ Agents load MCP servers when a session starts. To check a new server, start a fr
 claude mcp add --transport http encore-cloud https://api.encore.dev/mcp
 ```
 
-The first call opens a browser for OAuth: the person signs in. In Claude Code, they can also run `/mcp`, select `encore-cloud` and choose **Authenticate**. For CI, the person generates an API key in the Cloud dashboard (**Settings → API Keys**) and adds it as a header: `--header "Authorization: Bearer <key>"`. They paste the key themselves, and it stays out of source control.
+The first call opens a browser for OAuth: the person signs in. In Claude Code, they can also run `/mcp`, select `encore-cloud` and choose **Authenticate**. For CI, the person generates an API key in the Platform Dashboard (**Settings → API Keys**) and adds it as a header: `--header "Authorization: Bearer <key>"`. They paste the key themselves, and it stays out of source control.
 
 ## Local tools by task
 

@@ -45,8 +45,6 @@ Return `nil` to acknowledge. Return an error (or panic) to retry with backoff. A
 
 `SubscriptionConfig` fields and defaults: `AckDeadline` 30s, `MessageRetention` 7 days, `MinBackoff` 10s, `MaxBackoff` 10m, `MaxAttempts` 100, `MaxConcurrency` 100 per instance, `Filter`, `Worker`, `Tags`.
 
-SDK releases up to `2.0.0-beta.17` have `MaxRetries` (retries after the first delivery, with `pubsub.NoRetries` and `pubsub.InfiniteRetries`) instead of `MaxAttempts`. Check the installed module (`go doc sdk.encore.dev/v2/pubsub SubscriptionConfig`) and use the field it has.
-
 ## Filters
 
 ```go

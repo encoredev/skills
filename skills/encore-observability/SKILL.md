@@ -45,7 +45,7 @@ The SDK registers no OpenTelemetry globals. To get spans and metrics from the fr
 | Where | How |
 | --- | --- |
 | Locally | `encore logs` (`--errors`, `--svc <name>`, `--since 5m`), `encore trace list`, `encore trace get <id>`, `encore metrics list`, `encore metrics get <service>.<metric> --since 5m`, or `encore dashboard` |
-| Deployed | `encore logs --env <env>` streams logs. Traces and metrics are in the Cloud dashboard and the Cloud MCP server (`encore-mcp`). Metrics can be exported to Grafana, Datadog and others from the dashboard. |
+| Deployed | `encore logs --env <env>` streams logs. Traces and metrics are in the Platform Dashboard and the Cloud MCP server (`encore-mcp`). Metrics can be exported to Grafana, Datadog and others from the dashboard. |
 
 ## Verify
 

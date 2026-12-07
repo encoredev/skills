@@ -9,7 +9,7 @@ Before they start, tell the person:
 - AWS or GCP bills them for the resources.
 - Encore Cloud never deletes a database, bucket or queue on its own. Deleting unused infrastructure needs someone to approve it in the dashboard, including after an environment is deleted.
 
-## The person's steps, in the Cloud dashboard
+## The person's steps, in the Platform Dashboard
 
 1. **Connect the account:** on `app.encore.dev`, open the app and go to **App Settings → Integrations → Connect Cloud**.
    - **AWS:** create the IAM role the page describes, with **Require external ID** checked and the external ID the page shows. Then enter the role's ARN.

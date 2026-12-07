@@ -56,7 +56,7 @@ Start with `encore-getting-started`: it checks which Encore version the app uses
 | Skill | What it does |
 | --- | --- |
 | `encore-getting-started` | Read first: the app model, the version check, the work loop, and the path from an empty folder to your own cloud |
-| `encore-install` | Install or upgrade the CLI (including the `encore-beta` binary during the beta) |
+| `encore-install` | Install or upgrade the CLI |
 | `encore-create-app` | Create an app, or add Encore to an existing project without rewriting it |
 | `encore-run` | Run locally, check changes with `encore check`, read logs, traces and metrics |
 | `encore-deploy` | Log in, link the app, deploy, fix failed deploys, connect AWS or GCP, self-host |

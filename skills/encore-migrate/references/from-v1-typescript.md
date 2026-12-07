@@ -11,7 +11,7 @@ v1 code imports `encore.dev/...` and `~encore/...`, and its services are declare
 
 ### Keeping `api()`: `@encore.dev/framework`
 
-`npm install @encore.dev/framework@beta @encore.dev/sdk@beta`, then:
+`npm install @encore.dev/framework @encore.dev/sdk`, then:
 
 ```json
 // users/encore.service.json (replaces encore.service.ts)
@@ -84,7 +84,7 @@ v1 validated parameters from their types; the framework doesn't. Add explicit va
 | `const tx = await db.begin()` | `await using tx = await db.begin(); ...; await tx.commit();` |
 | `Topic`, `Subscription` from `encore.dev/pubsub` | Same names from `@encore.dev/sdk/pubsub`. The handler gets a `Message<T>`: read `msg.data`, not the event itself |
 | `orderingAttribute` on a topic | `OrderedTopic`, with the key as `publish(msg, key)`'s second argument |
-| `retryPolicy.maxRetries` | `maxAttempts` (deliveries including the first) on current SDKs; SDKs up to `2.0.0-beta.17` still say `maxRetries` |
+| `retryPolicy.maxRetries` | `maxAttempts`, which counts the first delivery: `maxRetries: 4` is `maxAttempts: 5` |
 | `new CronJob(id, { every, endpoint: fn })` | `new CronJob(id, { every, path: "/internal/x" })` from `@encore.dev/sdk/cron` plus a `POST /internal/x` route (or an `encore-api` endpoint at that path) |
 | `Bucket` from `encore.dev/storage/objects` | `Bucket` from `@encore.dev/sdk/storage/objects`. `download()` returns a `Download`: call `.bytes()` or `.stream()` |
 | `secret("Key")` from `encore.dev/config` | `secret("Key")` from `@encore.dev/sdk/config`, now service-scoped by default. A secret several services read needs `{ scope: "shared" }` (or `"global"`); values move to `[shared]` in `secrets.user.toml` |

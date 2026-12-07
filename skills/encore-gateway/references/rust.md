@@ -1,7 +1,7 @@
 # Gateways and middleware in Rust
 
 ```shell
-cargo add encore-dev@=2.0.0-beta.17 --features gateway   # in the service that hosts the gateway; the version `encore version` prints
+cargo add encore-dev@=<version> --features gateway   # in the service that hosts the gateway; the version `encore version` prints
 cargo add tokio --features rt-multi-thread,macros
 ```
 

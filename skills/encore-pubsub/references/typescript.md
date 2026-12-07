@@ -87,8 +87,6 @@ All values must be literals.
 | `worker` | Name of a worker in this service that consumes the subscription (see `encore-worker`). |
 | `tags` | Policy tags. |
 
-SDK releases up to `2.0.0-beta.17` call the retry limit `maxRetries` (with `NoRetries`/`InfiniteRetries` constants) instead of `maxAttempts`. Check the installed `@encore.dev/sdk/pubsub` declarations and use the name they export.
-
 ## Ordered topics
 
 ```ts
