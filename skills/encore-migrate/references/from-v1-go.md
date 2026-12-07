@@ -11,7 +11,7 @@ A v1 Go app has `encore.app` (no `.json`), imports `encore.dev/...`, and declare
 | Implicit gateway | `encore.gateway.json` with `{"name": "api"}`, plus `api.expose` rules |
 | `//encore:api public\|private\|auth` function | `net/http` handler served by `encore.Run(mux)`; exposure in `api.expose` |
 | `//encore:service` struct + `initService` | Build dependencies in `main` |
-| `//encore:authhandler`, `auth.UserID()`, `auth.Data()` | Service-hosted gateway middleware + `reqctx` field (`encore-gateway`) |
+| `//encore:authhandler`, `auth.UserID()`, `auth.Data()` | Service-hosted gateway middleware + `reqctx` field (`encore-auth`) |
 | `//encore:middleware` | `net/http` middleware around the mux, or gateway middleware |
 | Calling `users.Get(ctx, p)` across services | `services.NewClient("users")`, or generated clients via `"clients"` |
 | `encore.dev/beta/errs` | Status codes written by your handlers |

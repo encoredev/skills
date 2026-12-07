@@ -26,7 +26,7 @@ The entry point is `main.py`, or `app.py` when there is no `main.py`. Python-spe
 - `"test": {"cmd": ["uv", "run", "pytest", "-x"]}` replaces `pytest` for `encore test`.
 - `"build": {"docker": {"base_image": "python:3.12-slim"}}` picks the image's base. A `build` with a `cmd` also needs `start`.
 
-Commit the lockfile: the build recreates the environment from it.
+Commit the lockfile: `encore build` installs the dependencies from it into the built service, with the same package manager.
 
 ## Serve the app with `encore.run`
 

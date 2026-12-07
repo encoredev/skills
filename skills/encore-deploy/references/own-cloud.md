@@ -1,13 +1,13 @@
 # Deploy to the person's own AWS or GCP account
 
-The app becomes infrastructure in their own account: a VPC, managed databases, queues, buckets, IAM roles and compute. They own it, and Encore Cloud manages it.
+The app becomes infrastructure in their own account: a VPC, managed databases, queues, buckets, IAM roles and compute. They own it, and the Encore Platform manages it.
 
 Before they start, tell the person:
 
 - They need an AWS account or a GCP project with billing enabled, and permission to create an IAM role or grant a service account access.
-- Encore Cloud uses that access to create and change infrastructure. Each deployed service gets only the permissions its code uses.
+- The Encore Platform uses that access to create and change infrastructure. Each deployed service gets only the permissions its code uses.
 - AWS or GCP bills them for the resources.
-- Encore Cloud never deletes a database, bucket or queue on its own. Deleting unused infrastructure needs someone to approve it in the dashboard, including after an environment is deleted.
+- The Encore Platform never deletes a database, bucket or queue on its own. Deleting unused infrastructure needs someone to approve it in the dashboard, including after an environment is deleted.
 
 ## The person's steps, in the Platform Dashboard
 

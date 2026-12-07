@@ -15,7 +15,9 @@
       "skills": [
         "./skills/encore-api",
         "./skills/encore-architecture",
+        "./skills/encore-auth",
         "./skills/encore-bucket",
+        "./skills/encore-clickhouse",
         "./skills/encore-code-review",
         "./skills/encore-config",
         "./skills/encore-create-app",
@@ -34,6 +36,7 @@
         "./skills/encore-redis",
         "./skills/encore-run",
         "./skills/encore-secret",
+        "./skills/encore-self-host",
         "./skills/encore-service",
         "./skills/encore-testing",
         "./skills/encore-worker"

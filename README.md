@@ -58,9 +58,10 @@ Start with `encore-getting-started`: it checks which Encore version the app uses
 | `encore-getting-started` | Read first: the app model, the version check, the work loop, and the path from an empty folder to your own cloud |
 | `encore-install` | Install or upgrade the CLI |
 | `encore-create-app` | Create an app, or add Encore to an existing project without rewriting it |
-| `encore-run` | Run locally, check changes with `encore check`, read logs, traces and metrics |
-| `encore-deploy` | Log in, link the app, deploy, fix failed deploys, connect AWS or GCP, self-host |
-| `encore-mcp` | Connect the local and Cloud MCP servers to your agent |
+| `encore-run` | Run locally, check changes with `encore check`, read logs, traces and metrics, run a subset of services |
+| `encore-deploy` | Log in, link the app, deploy, fix failed deploys, connect AWS or GCP |
+| `encore-self-host` | Build Docker images, write the infra config, and run the app on your own infrastructure |
+| `encore-mcp` | Connect the local and Platform MCP tools to your agent |
 | `encore-migrate` | Adopt Encore in an existing backend, or upgrade an Encore v1 app |
 
 ### Building
@@ -69,8 +70,10 @@ Start with `encore-getting-started`: it checks which Encore version the app uses
 | --- | --- |
 | `encore-service` | Service manifests, framework start-up, tracing, shutdown, calls between services |
 | `encore-api` | Expose routes on gateways, OpenAPI, gRPC, GraphQL, typed clients, webhooks |
-| `encore-gateway` | Gateways, CORS, auth middleware, Request Context |
-| `encore-database` | Postgres and ClickHouse, migrations, queries, transactions, ORMs |
+| `encore-gateway` | Gateways, CORS, middleware, Request Context |
+| `encore-auth` | Sign-in in gateway middleware, JWTs, sessions, the user in services and tests |
+| `encore-database` | Postgres, migrations, queries, transactions, ORMs |
+| `encore-clickhouse` | ClickHouse analytics databases, migrations, parameterized queries, bulk inserts |
 | `encore-pubsub` | Topics, subscriptions, ordered topics, filters, retries, dead letters |
 | `encore-cron` | Scheduled jobs |
 | `encore-bucket` | Object storage, uploads, public and signed URLs |

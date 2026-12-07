@@ -12,7 +12,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 ## Rules
 
 - **Declare topics and subscriptions at module scope** with literal names and literal options. Encore's parser reads them without running the code, and the parser rejects options it can't read (in TypeScript, shorthand `{ handler }` and method syntax).
-- **Subscriptions start when the SDK starts, not when they're declared.** The module that declares them must be imported at startup. TypeScript starts them on load. Go starts them in `encore.Run`, `encore.Serve` or `encore.Start()`. Python starts them in `encore.run` or `await encore.start()`. Rust needs `#[encore::pubsub::register]` on the static, plus `encore::initialize()`.
+- **Subscriptions start when the SDK starts, not when they're declared.** The module that declares them must be imported at startup. TypeScript starts them on load. Go starts them in `encore.Run`, `encore.Serve`, `gateway.Serve` or `encore.Start()`. Python starts them in `encore.run` or `await encore.start()`. Rust needs `#[encore::pubsub::register]` on the static, plus `encore::initialize()`.
 - **Handlers must be idempotent.** Delivery is at least once by default, and a message can arrive more than once even on an exactly-once topic. Record what you've processed, for example by a unique key in the database, so a repeat does nothing.
 - **Validate the payload.** The handler gets a message wrapper (data, raw bytes, id, attributes, delivery attempt, publish time, ordering key), not the raw payload. Type annotations don't validate JSON: use the SDK's decode hook or an explicit decoder.
 - **Await the publish**, and treat a failed publish as a failed request.
@@ -28,7 +28,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 | Ack deadline | 30s | Time before an unacknowledged message is redelivered. |
 | Message retention | 7d | Time before undelivered messages are purged. |
 | Retry policy | 10s to 10m backoff, 100 attempts | Max attempts (1 to 100) counts the first delivery, so 1 means no retries. GCP treats anything below 5 as 5. After the last attempt, the message goes to the subscription's dead-letter queue. |
-| Filter | none | A CEL expression over attributes: `attrs.region in ["eu-west-1"] && !attrs.kind.startsWith("test-")`. Supports `==`, `!=`, `in [...]`, `.startsWith(...)`, `has(attrs.key)` or `"key" in attrs`, `&&`, `||`, `!`. The older `and`/`or`/`not` syntax is rejected with the CEL to write instead. A missing attribute fails a value check and passes its negation; `has(attrs.kind)` requires it. Validated against AWS and GCP limits. |
+| Filter | none | A CEL expression over attributes: `attrs.region in ["eu-west-1"] && !attrs.kind.startsWith("test-")`. Supports `==`, `!=`, `in [...]`, `.startsWith(...)`, `has(attrs.key)` or `"key" in attrs`, `&&`, `||`, `!`. Negate a list as `!(attrs.k in [...])`. The older `and`/`or`/`not` syntax is rejected with the CEL to write instead. A missing attribute fails a value check and passes its negation; `has(attrs.kind)` requires it. Validated against AWS and GCP limits. |
 | Worker | none | Consume the subscription in a named worker process instead of the main process (`encore-worker`). |
 | Tags | none | For policies. |
 

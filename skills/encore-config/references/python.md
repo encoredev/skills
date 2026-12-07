@@ -67,7 +67,7 @@ def check_cart(items: list) -> None:
 
 ## React to changes
 
-Values change without a restart when a file is edited under `encore run`, or when updated in Encore Cloud:
+Under `encore run`, values change without a restart when a file is edited. A deployed environment gets new values with its next deploy. Register a listener to react:
 
 ```python
 import logging

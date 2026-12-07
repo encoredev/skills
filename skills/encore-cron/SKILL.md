@@ -45,7 +45,7 @@ Keep long work out of the request: process in batches, or publish to Pub/Sub and
 | Preview environments | Not on schedule. |
 | Encore Cloud, free plan | At most hourly, at a randomized minute. |
 | Pro plan or own cloud | As scheduled. |
-| Self-hosted | Nothing triggers it: POST to the path from your own scheduler, and protect the path (`encore-deploy`). |
+| Self-hosted | Nothing triggers it: call it from your own scheduler (`encore-self-host`). |
 
 ## Trigger and verify
 

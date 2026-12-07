@@ -4,7 +4,7 @@ A guided path for a person adopting Encore. The folder can be empty or hold an e
 
 1. **Running locally:** the app answers a request under `encore run`, with its local infrastructure started.
 2. **The development dashboard:** the person sees their API in the local dashboard.
-3. **An Encore account** (optional): the person signs up, and the app is linked to Encore Cloud.
+3. **An Encore account** (optional): the person signs up, and the app is linked to the Encore Platform.
 4. **Deployed to Encore Cloud** (optional): a push builds, tests and deploys to a free development environment.
 5. **Their own cloud** (optional): they connect AWS or GCP, and the same app deploys there.
 
@@ -41,15 +41,15 @@ Follow `encore-install`. The language's own toolchain may be needed too (Node.js
 ## Checkpoint 1: running locally
 
 1. Check a route with `encore check 'curl /hello -i'`, and read the status and body.
-2. Start `encore run` in the background. It prints the gateway's URL (`http://api.localhost:4000` by default). Call the same route there with `curl`.
+2. Start `encore run` in the background. It prints the gateway's URL (`http://api.localhost:4000` for the main checkout; a worktree gets the next free port). Call the same route there with `curl`.
 3. If the app has tests, run `encore test`.
-4. Commit the files you created or changed. Check `git status` first: never commit `.env` files or `secrets.user.toml`.
+4. Commit the files you created or changed. Check `git status` first: never commit `secrets.user.toml`, `.env.local`, or a `.env` file that holds credentials.
 
 ## Checkpoint 2: the development dashboard
 
-Run `encore dashboard`. It opens the dashboard and prints its URL: give the URL to the person too. Point them to the API explorer, the trace of the request you just made, the service catalog and architecture diagram drawn from the code, and the database explorer once there is a database.
+Run `encore dashboard`. It opens the dashboard and prints its URL: give the URL to the person too. Point them to the trace of the request you just made, the architecture diagram drawn from the code (on the Overview), the service catalog with its API explorer, and the database explorer once there is a database.
 
-Offer to connect Encore's local MCP server (`encore-mcp`).
+Offer to connect Encore's MCP server (`encore-mcp`).
 
 **Pause.** Ask what they want next: explore on their own, build something with you, move the project's existing infrastructure to Encore (`encore-migrate`), deploy (checkpoint 3, needs a free Encore account), or stop here.
 

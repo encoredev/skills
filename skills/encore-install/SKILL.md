@@ -12,7 +12,7 @@ encore version   # 2.x: the Encore CLI for the Cloud SDK. 1.x: Encore v1.
 ```
 
 - `2.x`: it's installed.
-- `1.x`: install the current Encore CLI as below. It also runs v1 apps, by handing their commands to a pinned v1 component.
+- `1.x`: install the current Encore CLI as below. It also runs v1 apps, by handing their commands to a pinned v1 component. For v1 commands outside a v1 app, such as `encore v1 app clone`, prefix them with `encore v1`.
 - Not found: install it.
 
 To upgrade, run `encore version upgrade` (it upgrades on the installation's channel and restarts Encore's background daemon). Ask the person first.

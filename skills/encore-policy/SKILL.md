@@ -61,10 +61,10 @@ The last one belongs in an `encore.domain.json`, where `domain` is that domain.
 ## Check
 
 ```bash
-encore policy list           # active policies
+encore policy list           # active policies, where each is declared, how many things break it
 encore policy check          # every finding; non-zero exit on a deny violation or an unreadable policy
 encore policy eval 'self.effective_tags' --subject service:billing
 encore policy eval 'self.access' --subject 'resource_link:reports->postgres_database:ledger'
 ```
 
-Add `encore policy check` to CI next to `encore test`. Done when it exits 0, and each new rule has been seen to fire on a deliberate violation.
+`check`, `list` and `eval` take `--json` for machine-readable output. Add `encore policy check` to CI next to `encore test`. Done when it exits 0, and each new rule has been seen to fire on a deliberate violation.

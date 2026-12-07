@@ -91,12 +91,13 @@ await avatars.remove("u1.png");                  // { version } for one version
 
 ## Conditional writes
 
-Pass any `ObjectAttrs` (from `attrs`, `upload` or `updateAttrs`) as the revision:
+Pass a download's `revision`, or any `ObjectAttrs` (from `attrs`, `upload` or `updateAttrs`), as the revision:
 
 ```ts
-const current = await avatars.attrs("config.json");
-await avatars.uploadIfMatch("config.json", updated, current); // PreconditionFailed if it changed
-await avatars.removeIfMatch("config.json", current);
+const current = await avatars.download("config.json");
+const next = update(await current.bytes());
+await avatars.uploadIfMatch("config.json", next, current.revision); // PreconditionFailed if it changed
+await avatars.removeIfMatch("config.json", await avatars.attrs("config.json"));
 ```
 
 ## Public and signed URLs

@@ -11,7 +11,8 @@ Review the diff against the rules below, then read `references/<lang>.md` for ea
 
 ```bash
 encore debug meta --format json   # parses? The services, routes and resources you expect?
-encore test
+encore test -s '::<changed service>'   # the changed service and everything that calls it
+encore check 'curl /<changed route> -i'
 encore policy check               # if the app has policies
 encore config validate            # if the diff touches config
 ```
@@ -24,7 +25,8 @@ A parse error or a failing test is the first finding.
 - No Encore v1 code in a Cloud SDK app: `encore.dev/api`, `api(...)`, `~encore/clients`, `encore.service.ts`, `//encore:api`, `encore.app` without `.json`, `SQLDatabase` from `encore.dev/storage/sqldb`, `CacheCluster`. Each needs its Cloud SDK equivalent (`encore-migrate`).
 
 **Manifests**
-- `encore.service.json` is strict JSON, with a valid `name`, the right `lang`, and a start command that runs the real server.
+- `encore.service.json` is strict JSON, with the right `lang` and a start command that runs the real server. Service, gateway and frontend names are DNS labels (no `_`, no `--`, at most 63 characters) and aren't `all` or `shared`.
+- No leftover `features` in `encore.app.json`: it has no effect and warns (ENC0047).
 - Gateway files sit outside every other service's directory tree (ENC0020).
 - Every route that should be public has an `expose` rule naming a declared gateway. Nothing internal (`/internal/*`, cron paths, admin routes) is exposed by a broad `/{*rest}` rule.
 - `clients` lists the services the code calls through generated clients.
@@ -33,7 +35,7 @@ A parse error or a failing test is the first finding.
 - Exposure is not authorization. A handler that changes or reveals user data checks the Request Context user, or is behind gateway auth middleware that fails closed.
 - Authorization happens in the service that owns the data, not only at the gateway.
 - SQL is parameterized everywhere. No string building from input.
-- No secret values in code, logs, config files, `secrets.test.toml` or commits. `secrets.user.toml` and `*.user.config.*` stay gitignored.
+- No secret values in code, logs, config files, `secrets.test.toml` or commits. A committed `.env` reaches deployed environments: credentials in it are written as `${secret:Name}`. `secrets.user.toml`, `.env.local` and `*.user.config.*` stay gitignored.
 - Webhooks verify signatures on the raw body.
 - Credentialed CORS origins are explicit. No bare `*`.
 - Request Context fields marked for tracing hold no secrets.

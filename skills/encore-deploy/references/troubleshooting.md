@@ -14,6 +14,8 @@ secret key(s) not defined: MySecret
 
 Every declared secret needs a value in the target environment. The person sets it with `encore secret set --env <env> MySecret`, or for every environment of a type with `--type development,preview` or `--type production`. A service-scoped secret is written `<service>.<Name>`. Then redeploy the same commit: `encore deploy new --env <env> --redeploy --wait`.
 
+If the secret was set and the deploy still reports it missing, the app probably stages secret changes: the value is a draft until the person commits it in the Platform Dashboard under **Config → Pending changes**. Redeploy after the commit.
+
 ## `encore.app.json` isn't in the repository root
 
 ```
@@ -32,10 +34,11 @@ A push to `encore` that deploys prints `remote: <branch>: triggered deploy https
 ## `git push encore` fails
 
 - **`could not get Encore auth token: not logged in`:** run `encore auth login`, then push again.
-- **`'encore' does not appear to be a git repository`:** the remote is missing. Run `encore cloud link --attach`, which reads the ID from `encore.app.json`, or add the remote with `git remote add encore encore://<app-id>`.
-- **The push hangs or times out:** `git push encore` uses SSH to `git.encore.dev` on port 22, which some networks block. Try another network, or connect GitHub (`encore cloud link --github`) and push there.
+- **`'encore' does not appear to be a git repository`:** the remote is missing. Run `encore platform link --attach`, which reads the ID from `encore.app.json`, or add the remote with `git remote add encore encore://<app-id>`.
+- **The push hangs or times out:** `git push encore` uses SSH to `git.encore.dev` on port 22, which some networks block. Try another network, or connect GitHub (`encore platform link --github`) and push there.
 
 ## Build or startup failures
 
 - **A build step fails:** reproduce it locally with `encore build docker --tag test-{name}` or `encore build dist --output dist`. Private npm packages or Go modules need a credential the person adds in the dashboard (**Settings → Builds → Private packages**).
+- **A container fails at startup naming a secret:** the secret reads from an external vault, and the service account can't fetch it, or the version doesn't exist. The person fixes the vault reference or its permissions, then redeploy.
 - **The service builds but never becomes healthy:** the server must listen on `ENCORE_LISTEN_ADDR`, and a service whose build is a custom command needs a `start` command in `encore.service.json` (`encore-service`). Check the deploy logs and `encore logs --env <env>`.

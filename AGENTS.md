@@ -38,7 +38,7 @@ Only `name` and `description` (the Agent Skills spec also allows `license`, `com
 - **Cross-link skills by name** (`encore-gateway`), never by path.
 - Short sentences, plain words, imperative mood. No marketing.
 - Call the product the **Encore Cloud SDK** and its CLI the **Encore CLI**. Never "Encore v2" or "Cloud SDK CLI". The older version is "Encore v1".
-- The web UI at `app.encore.dev` is the **Platform Dashboard**. The one `encore run` serves is the local development dashboard.
+- The service that links apps, deploys them and runs their environments is the **Encore Platform**, and its web UI at `app.encore.dev` is the **Platform Dashboard**. **Encore Cloud** means only Encore-hosted environments, next to the person's own AWS or GCP. The dashboard `encore run` serves is the local development dashboard.
 
 ## Accuracy
 

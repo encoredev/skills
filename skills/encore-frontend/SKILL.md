@@ -8,7 +8,7 @@ description: Connect a web frontend to an Encore Cloud SDK backend - declare a s
 A frontend is a component of the app, beside services and gateways. It comes in two kinds:
 
 - **Static frontend:** code that runs only in the browser (a Vite SPA, Astro static output, ...). It is a directory with `encore.frontend.json`.
-- **Service-hosted frontend:** a frontend with server-side code, such as Next.js rendering on the server. It is a service whose `encore.service.json` has a `frontend` section, and it builds, runs and deploys as a service (`encore-service`). The `typescript-nextjs` template shows one: `encore service new web --template typescript-nextjs --ui plain`.
+- **Service-hosted frontend:** a frontend with server-side code, such as Next.js rendering on the server. It is a service whose `encore.service.json` has a `frontend` section listing the gateways it calls (`"frontend": {"gateways": ["api"]}`), and it builds, runs and deploys as a service (`encore-service`). Its server-side code looks up gateway URLs with the SDK (`url("api")` from `@encore.dev/sdk/gateways` in TypeScript). The `typescript-nextjs` template shows one: `encore service new web --template typescript-nextjs --ui plain`.
 
 Frontends, services and gateways share one namespace of names: lowercase letters, digits and hyphens.
 
@@ -28,19 +28,24 @@ Frontends, services and gateways share one namespace of names: lowercase letters
 | --- | --- |
 | `gateways` | The gateways it calls. Each gets a generated client in the frontend, its URL in the frontend's environment, and the frontend's origins allowed with credentials in the gateway's CORS. |
 | `dev` | How `encore run` starts its dev server: the `dev` package script by default, `{"script": "..."}`, or `{"cmd": [...]}`. `before` and `after` take shell hooks. |
-| `build` | How `encore build` builds it: the `build` script by default, or `cmd`. `output` is the build's output directory (default `dist`), and `exclude` takes globs of files not to deliver. |
-| `test` | How `encore test` tests it: the `test` script if there is one, or `cmd`. |
-| `not_found`, `trailing_slash`, `redirects`, `rewrites`, `headers`, `content_security_policy`, `files` | Serving rules, recorded with the build output for whatever serves the files. |
+| `build` | How `encore build` builds it: the `build` script by default, or `cmd`. Packages are installed first unless `"install": false` or a custom `install` command. `output` is the build's output directory (default `dist`). `exclude` takes `/`-rooted globs of files not to deliver (`!` re-includes; dotfiles other than `/.well-known/**` are left out by default). Go, Python and Rust frontends set `cmd`. |
+| `test` | How `encore test` tests it: the `test` script if there is one, or `cmd`. `encore test -s 'kind(frontend)'` tests only frontends. |
+| `tags` | Key/value labels that policies can inspect (`encore-policy`). |
+| `not_found`, `trailing_slash`, `redirects`, `rewrites`, `headers`, `content_security_policy`, `files` | Serving rules for the built files, applied in order: redirects, files, rewrites, then `not_found` (SPA fallback to `index.html` by default). A rewrite can proxy to a listed gateway (`"dst": {"gateway": "api", "path": "/users/{id}"}`), and the CSP takes `encore://gateways/<name>` placeholders. Under `encore run` the dev server serves the frontend, so these rules don't apply. |
 
 Unknown keys are refused with a suggestion. Older keys (`run`, `build.type`, `cors.allow_frontends` on the gateway) are refused with a message naming their replacement.
 
 Under `encore run`, the frontend's dev server starts on demand when its URL is first opened: `http://localhost:4000/web/` or `http://web.localhost:4000/`.
 
-Encore Cloud doesn't serve static frontends yet. Build them with `encore build dist --output out` (files land in `out/frontends/<name>/`), and host them on a CDN, a bucket, Vercel, Netlify or similar. Pass `--gateway-url-template 'https://{gateway}.example.com'` or `--gateway-url api=https://api.example.com` so the build bakes in the deployed gateway URLs.
+A deploy to Encore Cloud builds and serves the static frontends with the rest of the app. `encore env list` prints each environment's frontend URLs.
+
+To host them yourself (a CDN, a bucket, Vercel, Netlify), build them with `encore build dist` (files land in `dist/frontends/<name>/`; `--output` moves `dist`) or `encore build oci --frontends-out <dir>`. Pass `--gateway-url-template 'https://{gateway}.example.com'`, and `--gateway-url api=https://api.example.com` for a gateway with its own domain, so the build bakes in the deployed gateway URLs.
+
+The app root's `.env` and `.env.local` reach a static frontend's dev server, except variables that reference a secret: a frontend gets no secrets.
 
 ## Calling the backend
 
-A frontend that lists a gateway gets a generated client in `encore_gen/gateway/<gateway>.ts`, covering the endpoints that gateway routes to, at their public paths. Its runtime is `@encore.dev/frontend`: install the version that matches `encore version`.
+A frontend that lists a gateway gets a generated client in `encore_gen/gateway/<gateway>.ts`, covering the endpoints that gateway routes to, at their public paths. `encore run`, `encore build` and `encore test` keep it current; `encore gen clients` regenerates it on demand. Its runtime is `@encore.dev/frontend`: install the version that matches `encore version`.
 
 ```bash
 npm install @encore.dev/frontend@<encore version>
@@ -54,7 +59,7 @@ export const client = new Client({ baseURL: import.meta.env.VITE_ENCORE_GATEWAY_
 
 Encore sets each listed gateway's URL as `ENCORE_GATEWAY_URL_<NAME>` (the name uppercased, `-` as `_`) and under each common bundler prefix: `VITE_`, `NEXT_PUBLIC_`, `PUBLIC_` (Astro, SvelteKit, Rsbuild), `NUXT_PUBLIC_` and `VUE_APP_`. Under `encore run` the value is the local gateway URL, such as `http://api.localhost:4000`. `baseURL` is required: check a variable typed `string | undefined` (Next.js's `process.env`) before passing it.
 
-The client throws `APIError` for error responses, and supports Server-Sent Events and GraphQL subscriptions. Endpoints only appear in the client when the gateway exposes them (`encore-api`). A rewrite rule Encore can't run backwards leaves its endpoint out, with a warning.
+The client throws `APIError` for error responses (`GraphQLRequestError` and `GraphQLSubscriptionError` for GraphQL), and supports Server-Sent Events and GraphQL subscriptions. An empty `baseURL` throws when the client is built. Endpoints only appear in the client when the gateway exposes them (`encore-api`). A rewrite rule Encore can't run backwards leaves its endpoint out, with a warning.
 
 Service code builds links to a frontend with the SDK's frontend URL lookup (`url("web")` from `@encore.dev/sdk/frontends` in TypeScript): see `encore-service`.
 
@@ -66,7 +71,7 @@ CORS is configured per gateway, in `encore.gateway.json` (`encore-gateway`). Def
 - Requests with credentials (cookies, `Authorization`) are allowed only from origins in `cors.allow_origins_with_credentials`, and from frontends that list the gateway.
 - Locally, loopback origins and the app's frontends are allowed automatically.
 
-A CORS error from a deployed frontend usually means the frontend's origin isn't listed. Add it to `allow_origins_with_credentials` (one `*` wildcard per entry is allowed, such as `https://*.example.com`), or declare the frontend in the app with the gateway in its `gateways`.
+To debug a CORS error locally, the MCP `cors_check` tool simulates the browser's request for a given origin and explains a rejection (`encore-mcp`). A CORS error from a deployed frontend usually means the frontend's origin isn't listed. Add it to `allow_origins_with_credentials` (one `*` wildcard per entry is allowed, such as `https://*.example.com`), or declare the frontend in the app with the gateway in its `gateways`.
 
 ## Done when
 

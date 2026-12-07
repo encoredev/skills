@@ -19,19 +19,20 @@ encore service new hello --template typescript-hello-world --ui plain
 - `--llm-rules` writes the rules file for your agent: `claudecode` (`.claude/CLAUDE.md`), `cursor`, `vscode`, `zed` or `agentsmd` (`AGENTS.md`). Read the file it writes before writing code.
 - Start from `<lang>-hello-world` unless a template already does what the person asked for. `--describe "stripe checkout"` matches templates to a description. Templates cover frameworks (FastAPI, Django, Flask, Fastify, Next.js, Prisma, Axum), integrations (Stripe, Clerk, Resend, Slack, Sentry) and demos of each primitive.
 - `encore app new` inside an existing git repository adds the app as a subdirectory.
+- To link the app to an app that already exists on the Encore Platform, pass `--attach <app-id-or-slug>` to `encore app new` or `encore app init`.
 
-Then add the gateway (below).
+Templates add a service with no gateway. Until you add one (below), call the service directly on the local app port: `http://localhost:4000/<service>/<route>`.
 
 ## An existing project
 
 The goal is only to get the project starting under `encore run`, with as few changes as possible. Keep its framework, routes, dependencies, scripts and infrastructure as they are. Moving its database or queues to Encore comes later, and only if the person wants it (`encore-migrate`).
 
 1. `git status`. If there are uncommitted changes, ask the person what to do with them. Then branch: `git switch -c encore`.
-2. At the repository root: `encore app init --llm-rules <tool>`. It writes `encore.app.json`, adds `/.encore`, `/dist`, `secrets.user.toml`, `secrets.test.user.toml` and `*.user.config.*` to `.gitignore`, runs `git init` if needed, and leaves the code alone.
+2. At the repository root, or at the backend's own directory in a larger monorepo (such as `apps/backend/`): `encore app init --llm-rules <tool>`. It writes `encore.app.json`, adds `/.encore`, `/dist`, `secrets.user.toml`, `secrets.test.user.toml` and `*.user.config.*` to `.gitignore`, runs `git init` if needed, and leaves the code alone.
 3. Find each backend that runs on its own: how it starts, and which port it listens on. Each becomes a service. Tell the person in a few lines what you found.
-4. Add `encore.service.json` to each service's directory, and make the server listen on `ENCORE_LISTEN_ADDR` (`encore-service`). To see a working manifest for the language, create a template service in a scratch app and read it.
+4. Add `encore.service.json` to each service's directory, and make the server listen on `ENCORE_LISTEN_ADDR` (`encore-service`). Name each service with a DNS label: lowercase letters, digits and single hyphens, starting with a letter, at most 63 characters, and not `all` or `shared`. Keep the project's package manager and workspace files: a TypeScript service uses the nearest `package.json`, and Go services can share one `go.mod`. To see a working manifest for the language, create a template service in a scratch app and read it.
 5. Add the gateway and expose the routes that were public before (below).
-6. `encore run` (in the background), and iterate until it starts. Read each error, adjust the manifest or the startup, and try again. If the project needs something to start, such as a database from its Compose file or variables from its `.env`, provide it the way the project already does.
+6. `encore run` (in the background), and iterate until it starts. Read each error, adjust the manifest or the startup, and try again. Encore reads `.env` and `.env.local` at the app root and beside each `encore.service.json`, so variables in those files reach the services. If the project needs something else to start, such as a database from its Compose file, provide it the way the project already does.
 
 ## The gateway
 
@@ -58,7 +59,7 @@ A gateway file sits in its own directory or in a service's own directory, never 
 - `encore check 'curl /<a route> -i'` returns the expected status and body through the gateway.
 - `encore test` passes, if the project has tests.
 
-Commit the new and changed files. Check `git status` first: never commit `.env` files or `secrets.user.toml`.
+Commit the new and changed files. Check `git status` first: never commit `secrets.user.toml`, `.env.local`, or a `.env` file that holds credentials. A committed `.env` also reaches deployed environments, so it holds only defaults that are safe to share.
 
 ## Rules files for an existing app
 

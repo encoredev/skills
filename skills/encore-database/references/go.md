@@ -132,55 +132,20 @@ func pgxPool(ctx context.Context) (*pgxpool.Pool, error) {
 }
 ```
 
-For `database/sql`, import `_ "github.com/jackc/pgx/v5/stdlib"` and `sql.Open("pgx", dsn)`. A read handle's `ConnectionString()` connects read-only. Keep schema changes in Encore's migration files, not in the ORM's auto-migrate.
+For `database/sql`, import `_ "github.com/jackc/pgx/v5/stdlib"` and `sql.Open("pgx", dsn)`. A read handle's `ConnectionString()` connects read-only. Under `encore test`, `ConnectionString()` called from a test returns that test's database; a pool opened at package init shares one database across the package's tests.
 
-## ClickHouse
+Keep schema changes in Encore's migration files, not in GORM's `AutoMigrate`. The files use golang-migrate's naming, so tools that write it fit:
 
-```go
-import "sdk.encore.dev/v2/storage/clickhouse"
+- sqlc reads the schema straight from the directory (`schema: migrations` in `sqlc.yaml`) and skips down files. Give the generated package a `pgxpool.Pool` opened on the DSN.
+- Atlas generates a migration from a desired schema, planning against the shadow database:
 
-var events = clickhouse.NewDatabase("events", clickhouse.DatabaseConfig{
-	Migrations: "./migrations",
-})
-
-type View struct {
-	UserID uint64    `ch:"user_id"`
-	Path   string    `ch:"path"`
-	At     time.Time `ch:"at"`
-}
-
-func record(ctx context.Context, views []View) error {
-	_, err := events.Insert(ctx, "views", views) // slice of structs or []map[string]any
-	return err
-}
-
-func topPaths(ctx context.Context, user uint64) (map[string]uint64, error) {
-	rows, err := events.Read().Query(ctx,
-		"SELECT path, count() FROM views WHERE user_id = {user:UInt64} GROUP BY path",
-		clickhouse.Param("user", user),
-		clickhouse.Settings{"max_execution_time": 10})
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := map[string]uint64{}
-	for rows.Next() {
-		var path string
-		var n uint64
-		if err := rows.Scan(&path, &n); err != nil {
-			return nil, err
-		}
-		out[path] = n
-	}
-	return out, rows.Err()
-}
+```bash
+atlas migrate hash --dir "file://migrations?format=golang-migrate"   # once
+atlas migrate diff add_created_at --dir "file://migrations?format=golang-migrate" \
+  --to file://schema.sql --dev-url "$(encore postgres conn-uri --database orders --shadow)"
 ```
 
-- Parameters are named and typed in the SQL (`{user:UInt64}`) and passed with `clickhouse.Param`, never by position.
-- `QueryRow(...).Scan` returns `clickhouse.ErrNoRows` for no row and an error of kind `TooManyRows` for more than one.
-- Match server errors with `errors.Is(err, &clickhouse.Error{Kind: clickhouse.Server, Name: "UNKNOWN_TABLE"})`.
-- No transactions and no session state: pass `clickhouse.Settings` per call. A failed migration leaves its version dirty.
-- Handles: `Read()`, `Write()`, `Admin()` (`clickhouse.DatabaseRef`). DDL at runtime needs `Admin()`.
+Encore applies a new migration on the next `encore run`, or with `encore postgres migrate --database orders --up` while the app runs. It ignores `atlas.sum`.
 
 ## Gotchas
 

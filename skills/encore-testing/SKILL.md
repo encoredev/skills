@@ -43,6 +43,7 @@ A system test runs against the whole app. It lives in a directory with `encore.s
 - Each test still gets isolated data: a test id travels with calls and messages. Background loops outside requests see shared data unless the suite sets `"data": "shared"`.
 - The SDK's system helpers wait for in-flight requests and deliveries to settle, give gateway and frontend URLs and the headers for your own HTTP client, and return the test's recorded spans and logs for assertions.
 - Browser tests use a headless Chromium that Encore manages, with Playwright or Puppeteer adapters. A failing test saves an HTML replay.
+- To debug a failing system test from the terminal, `encore traces list --test` and `encore traces get --test <trace-id>` read the system test session's traces.
 
 ## What to test
 
@@ -53,7 +54,7 @@ A system test runs against the whole app. It lives in a directory with `encore.s
 
 ## CI and deploys
 
-Encore Cloud runs the tests on every deploy, and failing tests block it. For TypeScript, the build runs tests only if `package.json` has a `test` script. In other CI, run `encore test` (with `ENCORE_AUTH_KEY` when the app needs cloud access) and keep `--report-dir` output as artifacts. Once a resource is Encore's, the project's bare `npm test` or `pytest` may no longer work outside Encore: switch CI to `encore test`.
+The Encore Platform runs the tests on every deploy, and failing tests block it. For TypeScript, the build runs tests only if `package.json` has a `test` script. Locally, `encore test` fails when no selected target has a test command; `--pass-with-no-tests` makes that a pass. In other CI, run `encore test` (with `ENCORE_AUTH_KEY` when the app needs cloud access) and keep `--report-dir` output as artifacts. Once a resource is Encore's, the project's bare `npm test` or `pytest` may no longer work outside Encore: switch CI to `encore test`.
 
 ## Verify
 

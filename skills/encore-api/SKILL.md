@@ -20,7 +20,7 @@ A second spec of the same type in one service needs its own `name`. Specs feed t
 
 ## Expose: what gateways route here
 
-Routes are internal by default. Other services, and the local app port at `http://localhost:4000/<service>/<path>`, still reach them. Each `expose` rule names its gateway (there is no default gateway, and the gateway must be declared, see `encore-gateway`) and has one of three forms:
+Routes are internal by default: a request from outside the app gets 404. Other services, cron jobs, Pub/Sub deliveries and the local service proxy at `http://localhost:4000/<service>/<path>` still reach them. The proxy reaches the service as another service's call would, so gateway middleware doesn't run. Each `expose` rule names its gateway (there is no default gateway, and the gateway must be declared, see `encore-gateway`) and has one of three forms:
 
 ```json
 "expose": [
@@ -36,7 +36,7 @@ Routes are internal by default. Other services, and the local app port at `http:
 
 A gateway routes every HTTP method of an exposed path. The service decides which methods it answers. A gateway can also hold rules in its own `encore.gateway.json` `expose` list, naming `service` instead of `gateway`.
 
-**Exposure is routing, not authorization.** Authenticate in gateway middleware or in the handler (`encore-gateway`).
+**Exposure is routing, not authorization.** Authenticate in gateway middleware or in the handler (`encore-auth`).
 
 ### Route conflicts (ENC0029)
 

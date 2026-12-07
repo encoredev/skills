@@ -1,6 +1,6 @@
 ---
 name: encore-observability
-description: Logging, metrics and tracing in Encore Cloud SDK apps - structured logs, levels, counters, gauges, histograms, custom spans, what Encore traces on its own, OpenTelemetry interop, and reading telemetry locally and in deployed environments, in TypeScript, Go, Python or Rust. Use to add logs or metrics, fix noisy logs, trace a slow request, or export telemetry.
+description: Logging, metrics and tracing in Encore Cloud SDK apps - structured logs, levels, counters, gauges, histograms, custom spans, what Encore traces on its own, OpenTelemetry interop, reading telemetry locally and deployed, and exporting it to Datadog, Grafana or any OTLP tool, in TypeScript, Go, Python or Rust. Use to add logs or metrics, fix noisy logs, trace a slow request, or export telemetry.
 ---
 
 # Logs, metrics and traces
@@ -11,7 +11,9 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 
 ## What Encore records on its own
 
-Postgres and ClickHouse queries and transactions, Redis commands, object storage operations, calls between services through the SDK, Pub/Sub publishes, and deliveries linked to their publish. Each is a child of the span active when the call was made. Logs written during a request are attached to its trace.
+Requests through the gateway, Postgres and ClickHouse queries and transactions, Redis commands, object storage operations, calls between services through the SDK, Pub/Sub publishes, and deliveries linked to their publish. Each is a child of the span active when the call was made. Logs written during a request are attached to its trace. Traces use OpenTelemetry and W3C Trace Context, so they join traces from other OpenTelemetry-instrumented systems.
+
+Deployed traces record request and response payloads. Mark sensitive endpoints and fields in the API spec so the gateway redacts them (`encore-api`); `encore run --redact` and `encore test --redact` apply the same redaction locally.
 
 Don't log what the trace already shows: queries, calls, function entry and exit, or every successful step.
 
@@ -44,8 +46,16 @@ The SDK registers no OpenTelemetry globals. To get spans and metrics from the fr
 
 | Where | How |
 | --- | --- |
-| Locally | `encore logs` (`--errors`, `--svc <name>`, `--since 5m`), `encore trace list`, `encore trace get <id>`, `encore metrics list`, `encore metrics get <service>.<metric> --since 5m`, or `encore dashboard` |
-| Deployed | `encore logs --env <env>` streams logs. Traces and metrics are in the Platform Dashboard and the Cloud MCP server (`encore-mcp`). Metrics can be exported to Grafana, Datadog and others from the dashboard. |
+| Locally | `encore logs` (`--errors`, `--svc <name>`, `--since 5m`), `encore traces list`, `encore traces get <id>` (`--include-internal` adds Encore's runtime spans), `encore metrics list`, `encore metrics get <service>.<metric> --since 5m`, or `encore dashboard` |
+| Deployed | `encore logs --env <env>` streams logs. Traces and metrics are in the Platform Dashboard and the Encore Platform MCP server (`encore-mcp`). |
+| Self-hosted | Wherever the infra config's OTLP destinations point (`encore-self-host`) |
+
+## Export and sampling on the Encore Platform
+
+These are the person's settings in the Platform Dashboard. The app needs no exporter code.
+
+- **Export:** add a destination once per app under **Settings → Integrations → OpenTelemetry**: Datadog, Grafana, ClickHouse Observability, Dash0, Axiom, or **Custom OTLP** (HTTP or gRPC, for Honeycomb, New Relic or a collector), or the cloud's own (CloudWatch and X-Ray, or Cloud Monitoring, Logging and Trace). Then, per environment, **Configuration → Observability** picks which signals (traces, logs, metrics) go to each destination. It applies on the next deploy. Datadog needs **Delta** metrics temporality.
+- **Sampling and budgets** (**Settings → Telemetry**): head sampling decides which traces are recorded, per environment and endpoint, and applies to exports too. Tail sampling decides which recorded traces Encore stores (a random share, every error, everything slower than a threshold). Daily and monthly ingestion budgets stop ingestion when reached. Tail sampling and budgets don't affect exports.
 
 ## Verify
 

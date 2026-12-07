@@ -14,13 +14,13 @@ The SDK covers infrastructure only. Serve HTTP with the app's framework (axum, a
 
 | Field | Meaning |
 | --- | --- |
-| `bin` | The `[[bin]]` that runs as the service. Defaults to the binary `cargo run` would pick: the only one, or `default-run`. |
+| `bin` | The `[[bin]]` that runs as the service. Without it, `encore run` runs the binary `cargo run` would pick (the only one, or `default-run`), and `encore build` takes the one binary no worker names as its `bin`. |
 | `args` | Arguments appended to the derived command. |
 | `dev.cmd`, `build.cmd`, `test.cmd` | Replace `cargo build`/run, `cargo build --release`, `cargo test`. Encore adds no features to a custom `cmd`. |
 
 Encore enables `encore-dev`'s provider features (`local` for `encore run`/`encore test`, `aws`/`gcp` for `encore build`) through the name your `Cargo.toml` gives the dependency. Depend on `encore-dev` directly or through `workspace = true`. Don't enable `aws` or `gcp` yourself. Enable `protobuf`, `gateway` or `chromiumoxide` only when you use them.
 
-A service with several binaries (workers, tools) sets `bin` or `default-run`. Put one-off programs in `examples/` and run them with `encore exec cargo run --example seed`.
+When more than one binary is left after the workers' (tools, a second server), set `bin`: `encore build` ignores `default-run`. Put one-off programs in `examples/` and run them with `encore exec cargo run --example seed`.
 
 ## Start-up
 

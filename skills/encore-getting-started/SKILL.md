@@ -13,7 +13,7 @@ Encore runs the infrastructure an app declares in its code. The app keeps its ow
 | Pub/Sub topic | Local broker | SNS + SQS | Pub/Sub |
 | Object storage bucket | Local emulator | S3 | Cloud Storage |
 | Redis database | Redis, run by Encore | ElastiCache | Memorystore |
-| Cron job | Triggered by hand | Encore Cloud | Encore Cloud |
+| Cron job | By hand, or on schedule if the job opts in | Encore Cloud | Encore Cloud |
 | Secret | `secrets.user.toml` | Secrets Manager | Secret Manager |
 | Service | Local process | Fargate or EKS | Cloud Run or GKE |
 
@@ -53,9 +53,9 @@ my-app/
 
 1. Change the code.
 2. Check that the app still parses: `encore debug meta --format json` shows the services, endpoints and resources Encore found.
-3. Exercise the change against a fresh instance with `encore check 'curl /path -i'`. Read the status and the body, not just the exit code.
+3. Exercise the change with `encore check 'curl /path -i'`: a throwaway instance on its own ports, with the checkout's local data. Read the status and the body, not just the exit code.
 4. Run `encore test`.
-5. For a person watching: run `encore run` in the background and `encore dashboard` for traces, the API explorer and the database explorer.
+5. For a person watching: run `encore run` in the background and `encore dashboard` for traces, the API explorer, the architecture diagram and the database explorer.
 
 When the CLI prints an error code such as `ENC0020`, run `encore explain ENC0020`. For any flag, run `encore <command> --help`. The installed SDK and CLI take precedence over anything remembered about Encore, and over anything remembered about Encore v1 in particular.
 
@@ -65,11 +65,13 @@ When the CLI prints an error code such as `ENC0020`, run `encore explain ENC0020
 | --- | --- |
 | Install or upgrade the CLI | `encore-install` |
 | New app, or add Encore to an existing project | `encore-create-app` |
-| Run locally, check, logs, traces, dashboard | `encore-run` |
+| Run locally, check, logs, traces, dashboard, worktrees, `--services` expressions | `encore-run` |
 | Service manifest, framework startup, calling another service | `encore-service` |
 | Expose routes, OpenAPI, gRPC, GraphQL, webhooks, typed clients | `encore-api` |
-| CORS, authentication, middleware, Request Context | `encore-gateway` |
-| Postgres, ClickHouse, migrations | `encore-database` |
+| Gateways, CORS, middleware, Request Context | `encore-gateway` |
+| Sign-in, tokens, sessions, who the user is | `encore-auth` |
+| Postgres, migrations, ORMs | `encore-database` |
+| ClickHouse analytics tables | `encore-clickhouse` |
 | Events and queues | `encore-pubsub` |
 | Scheduled jobs | `encore-cron` |
 | Files and blobs | `encore-bucket` |
@@ -82,7 +84,8 @@ When the CLI prints an error code such as `ENC0020`, run `encore explain ENC0020
 | Access rules checked against the code | `encore-policy` |
 | Web frontend calling the backend | `encore-frontend` |
 | Service boundaries and data ownership | `encore-architecture` |
-| Deploy to Encore Cloud, AWS, GCP, or self-host | `encore-deploy` |
+| Deploy through the Encore Platform to Encore Cloud, AWS or GCP | `encore-deploy` |
+| Run it on your own infrastructure, without the Encore Platform | `encore-self-host` |
 | Agent access to the app and to deployed environments | `encore-mcp` |
 | Move a backend or an Encore v1 app onto the Cloud SDK | `encore-migrate` |
 | Review an Encore change | `encore-code-review` |

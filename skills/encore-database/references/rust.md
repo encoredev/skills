@@ -108,48 +108,21 @@ async fn register(email: &str) -> Result<i64, encore::Error> {
 
 ## sqlx, Diesel, SeaORM
 
-`DB.connection_string()?` returns a read-write connection string (through Encore's local proxy); `DB.read().connection_string()?` a read-only one. Under `encore test` it points at the test's own database. Keep schema changes in Encore's migration files, not the ORM's migrator.
+`DB.connection_string()?` returns a read-write connection string (through Encore's local proxy); `DB.read().connection_string()?` a read-only one. Under `encore test` it points at the test's own database.
+
+On Unix the string reaches a socket: its host is empty and a `host=` parameter names the socket directory (`postgresql://encore:password@/todo?host=/tmp/…`). sqlx and SeaORM reject an empty host, so put any host there; the `host` parameter still decides where they connect:
 
 ```rust
-let pool = sqlx::postgres::PgPool::connect(&DB.connection_string()?).await?;
+let url = DB.connection_string()?.replacen("@/", "@localhost/", 1);
+let pool = sqlx::postgres::PgPool::connect(&url).await?;           // build once, share it
+let orm = sea_orm::Database::connect(url).await?;                   // features sqlx-postgres, runtime-tokio
 ```
 
-## ClickHouse
+Keep schema changes in Encore's migration files, not the ORM's migrator:
 
-No feature flag is needed.
-
-```rust
-use encore::storage::clickhouse::{self, Database};
-
-static EVENTS: Database = Database::new("events").migrations("./migrations");
-
-#[derive(serde::Serialize, serde::Deserialize)]
-struct Event {
-    id: u64,
-    kind: String,
-    at: chrono::DateTime<chrono::Utc>, // not NaiveDateTime
-}
-
-async fn record(events: &[Event]) -> Result<(), clickhouse::Error> {
-    EVENTS.insert("events", events).await?;
-    Ok(())
-}
-
-async fn of_kind(kind: &str) -> Result<Vec<Event>, clickhouse::Error> {
-    EVENTS
-        .read()
-        .query("SELECT id, kind, at FROM events WHERE kind = {kind:String} ORDER BY at")
-        .param("kind", kind)
-        .fetch_all()
-        .await
-}
-```
-
-- Parameters bind on the server: name the type in SQL (`{id:UInt64}`), give the value with `.param`.
-- `fetch_all`, `fetch_one`, `fetch_optional`, `fetch` (a stream). Rows deserialize by column name (struct), position (tuple) or as one value (`u64` for `count()`).
-- `EVENTS.exec(sql).param(..).await` runs statements. No transactions and no session state: pass settings per call with `.setting("max_execution_time", "30")`.
-- `read()`, `write()`, `admin()` return a `DatabaseRef`; calls on `EVENTS` itself are write.
-- `clickhouse::Error` (`Server { code, name, .. }`, `NoRows`, ...) doesn't convert into `encore::Error`.
+- `sqlx migrate add -r --source src/migrations <name>` writes a pair Encore applies. Never also run `sqlx::migrate!` or `sqlx migrate run`: sqlx tracks its own table and would apply the files again.
+- `query!` macros need query data at compile time, and `encore run` builds without a database. Run `DATABASE_URL=$(encore postgres conn-uri --database todo) cargo sqlx prepare` and commit `.sqlx`.
+- SeaORM entities: `sea-orm-cli generate entity -o src/entities --ignore-tables schema_migrations -u "$(encore postgres conn-uri --database todo)"`.
 
 ## Gotchas
 

@@ -22,6 +22,7 @@ Commands are grouped by data type: generic (keys, TTL, scan, del), string (get, 
 
 - Call a command directly on its group, in one expression (`cache.string.get(key)` in TypeScript). Encore reads the command name statically to grant permissions. Storing a group in a variable is reported as an error.
 - Missing keys read as null, None or an empty option.
+- A read handle refuses writes and reads from a replica when one is configured. Use the SDK's read-primary handle when a read must see a write just made.
 - Blocking commands (`blpop`, `bzpopmin`, `xread` with block) use a dedicated connection and return empty on timeout.
 - For a command the groups don't cover, use the SDK's raw command with a literal name, marking each key argument so that the key prefix applies. Commands that change connection or server state (`FLUSHALL`, `MULTI`, `SUBSCRIBE`, `EVAL`, `SCAN` through the raw API) are refused: use the dedicated APIs.
 - Pipelines batch commands into one round trip without atomicity. Transactions (`MULTI`/`EXEC`) are atomic, and optimistic transactions (`WATCH`) retry on conflict. Lua scripts have their own API.

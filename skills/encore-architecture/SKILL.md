@@ -51,14 +51,25 @@ my-app/
     └── users/encore.service.json
 ```
 
-- Services can't nest: each directory belongs to at most one service.
-- Service names use lowercase letters, digits and hyphens, start with a letter, and are unique across services, gateways and frontends.
-- Grouping directories change neither APIs nor deployment. `encore.domain.json` declares a domain over what's below it, for policies and tags (`encore-policy`).
-- Each service has its own toolchain files (`package.json`, `go.mod`, `pyproject.toml`, `Cargo.toml`), so a TypeScript and a Go service can sit side by side.
+- Services can't nest: each directory belongs to at most one service (ENC0020).
+- Services, gateways and frontends share one namespace of names. A name becomes a local hostname (`orders.localhost`) and the base of cloud resource names, so it is a DNS label: lowercase letters, digits and hyphens, starting with a letter, not ending with a hyphen, no `--`, at most 63 characters. `all` and `shared` are reserved. `encore explain` covers the error codes a bad name gets.
+- Grouping directories change neither APIs nor deployment. `encore.domain.json` declares a domain over what's below it, for policies and tags (`encore-policy`). The architecture diagram draws each service inside its domain.
+- `encore.app.json` doesn't have to be at the repository root: the app can sit in a subdirectory of a larger monorepo.
+
+## Languages and workspaces
+
+Each language keeps its own package manager and workspace files, so a TypeScript and a Go service can sit side by side:
+
+- **TypeScript:** a service uses the nearest `package.json` at or above its directory within the app. npm, pnpm, Yarn and Bun workspaces work; `encore run` installs a service's missing packages from the workspace root.
+- **Go:** services share one `go.mod` at the app root or have one each. A `go.work` applies.
+- **Python:** give each service its own project and lockfile (`uv.lock`, `poetry.lock`, `Pipfile.lock`, `pdm.lock`). A uv workspace member without its own lockfile needs `dev`, `test` and `build` commands that go through `uv`.
+- **Rust:** each service is its own Cargo package; the packages can share a Cargo workspace.
+
+Shared code outside a service, such as a workspace package or a path dependency, is part of each service that imports it: changing it rebuilds them. Use it for types and helpers, not to share a database or bypass a service's API.
 
 ## The external interface
 
-A service's routes are internal by default. `api.expose` rules publish routes on a gateway (`encore-api`). CORS and authentication run at the gateway (`encore-gateway`), which can set typed Request Context that follows the request into downstream calls. Exposure decides what a gateway routes, not who may call: other services can reach unexposed routes, so the service that owns a record still checks who may act on it.
+A service's routes are internal by default. `api.expose` rules publish routes on a gateway (`encore-api`). CORS and authentication run at the gateway (`encore-gateway`, `encore-auth`), which can set typed Request Context that follows the request into downstream calls. Exposure decides what a gateway routes, not who may call: other services can reach unexposed routes, so the service that owns a record still checks who may act on it.
 
 Public paths don't have to change when the implementation moves to another service. A gateway rewrite rule maps the old path.
 
@@ -70,4 +81,4 @@ Public paths don't have to change when the implementation moves to another servi
 - Would most changes still touch both services?
 - Could process allocation meet the scaling or isolation need without a new service?
 
-To split a service, move the operations and their data together, replace direct calls across the new boundary with service calls or events, and decide data access during the transition. Then check the result in the architecture diagram (`encore dashboard`), and test the calls that now cross the boundary.
+To split a service, move the operations and their data together, replace direct calls across the new boundary with service calls or events, and decide data access during the transition. Then check the result in the architecture diagram (`encore dashboard`: on the Overview and in the Service Catalog), which draws the calls between services and the routes each gateway serves. Test the calls that now cross the boundary: `encore test -s '::<service>'` tests a service and every service that calls it (`encore-run` covers the expressions).

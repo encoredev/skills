@@ -1,9 +1,9 @@
 ---
 name: encore-gateway
-description: Encore Cloud SDK gateways - declare the public entry point (`encore.gateway.json`), route requests to services, configure CORS, and write authentication, authorization or rate-limit middleware in a service-hosted gateway that passes the user downstream as Request Context, in TypeScript, Go, Python or Rust. Use for auth, login, JWT or API-key checks, 401/403, CORS errors, or edge middleware.
+description: Encore Cloud SDK gateways - declare the public entry point (`encore.gateway.json`), route requests to services, configure CORS, and write middleware in a service-hosted gateway (matching, hooks, error policy, rate limits, header edits, metering) that passes values downstream as Request Context, in TypeScript, Go, Python or Rust. Use for exposing routes, CORS errors, or edge middleware.
 ---
 
-# Gateways, middleware and auth
+# Gateways and middleware
 
 A gateway is a named entry point. Only routes exposed on a gateway are reachable from outside the app, and an app has only the gateways it declares. Gateway names follow the service-name rule and are unique across services, gateways and frontends.
 
@@ -57,8 +57,10 @@ CORS lives on the gateway, under `cors`, in `snake_case`:
 - A bare `"*"` is refused for credentialed origins. One `*` inside an entry is allowed.
 - Headers declared by exposed OpenAPI endpoints are allowed and exposed automatically (`auto_allow_headers`, `auto_expose_headers`).
 - Locally, loopback origins are allowed. `cors.local` holds overrides that apply only under `encore run`.
-- `"cors": false` turns gateway CORS off, and preflights reach the service.
-- `"debug": true` logs why each CORS decision was made.
+- `"cors": false` turns gateway CORS off, and preflights reach the service. `"cors": true` is refused: leave `cors` out or give `{}` for the default.
+- WebSocket upgrades are checked against the same policy: a cross-origin handshake with cookies or `Authorization` needs an origin allowed with credentials. With `"cors": false`, the service checks the `Origin` itself.
+
+To diagnose a CORS refusal, call the MCP `cors_check` tool under `encore run`: it shows each gateway's effective policy and where each rule comes from, and with an `origin` it simulates the browser request and explains a block. A refused request's gateway span records the reason as `encore.cors.refusal`. For logs, run with `ENCORE_GATEWAY_LOG=encore_gateway::cors=debug`.
 
 ## Middleware in a service-hosted gateway
 
@@ -91,15 +93,14 @@ Request Context carries typed values, such as the authenticated user or tenant, 
 - Each field encodes to at most 4 KiB (1 KiB on Pub/Sub), and all fields on a request together to at most 8 KiB. Store an id and a few claims, not whole profiles.
 - A service receives the fields only when its HTTP server is wrapped with the SDK's tracing instrumentation (`encore-service`).
 
-**Authorization stays with the owner of the data:** the gateway authenticates and sets the user, and the service that owns a record decides who may act on it. Unexposed routes are reachable by other services, so a handler that must be protected checks the Request Context itself.
+## Authentication
+
+To authenticate users, verify their tokens or sessions in this middleware and pass them to services as Request Context: see `encore-auth`.
 
 ## Verify
 
 ```bash
-encore check <<'EOF'
-curl /api/orders/1 --no-fail -w '%{http_code}\n'
-curl /api/orders/1 -H 'Authorization: Bearer <test token>' -i
-EOF
+encore check 'curl /api/orders/1 -i'
 ```
 
-The first request should be rejected (401) and the second should reach the service (no 401). If the app has other gateways too, run the same requests with `curl` against `http://edge.localhost:<port>` under `encore run`. In `encore dashboard`, the trace shows the middleware span and the field on downstream spans when `trace` is on.
+The request goes through the gateway and reaches the service, with any headers the middleware sets in on-response. With several gateways, `encore check` picks one, so run the same request with `curl -i http://edge.localhost:<port>/api/orders/1` under `encore run`. The service proxy at `http://localhost:4000/<service>/<path>` skips gateway middleware: test middleware through the gateway. In `encore dashboard`, the trace shows the middleware span and, with `trace` on, Request Context fields on downstream spans.

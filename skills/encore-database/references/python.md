@@ -123,27 +123,29 @@ DATABASES = {"default": database(db.admin(), CONN_MAX_AGE=0)}
 
 Use `db.admin()` when Django's migrations create tables, `db.write()` otherwise. Run management commands through Encore: `encore exec -- uv run python manage.py migrate`.
 
-SQLAlchemy and others: build the engine from `db.write().connection_string`, swapping the scheme for the driver (`postgresql+psycopg://`).
-
-## ClickHouse
+SQLAlchemy (psycopg 3): read the connection string when each connection opens, not at import, so the engine follows each test's database:
 
 ```python
-from encore.storage import clickhouse
+import psycopg
+from sqlalchemy import create_engine
+from sqlalchemy.ext.asyncio import create_async_engine
 
-events = clickhouse.Database("events", migrations="./migrations")
-
-
-async def for_user(user_id: int) -> list[dict]:
-    return await events.query(
-        "SELECT * FROM events WHERE user_id = {id:UInt64}", {"id": user_id}
-    ).all()
+db = postgres.Database("inventory")  # Alembic owns the schema
 
 
-async def record(user_id: int) -> None:
-    await events.insert("events", [{"user_id": user_id, "name": "signup"}])
+def connect():
+    return psycopg.connect(db.admin().connection_string)
+
+
+async def connect_async():
+    return await psycopg.AsyncConnection.connect(db.admin().connection_string)
+
+
+engine = create_engine("postgresql+psycopg://", creator=connect)
+async_engine = create_async_engine("postgresql+psycopg://", async_creator=connect_async)
 ```
 
-Parameters are named and typed in the SQL and passed as a dict. Pass `settings={...}` per call; there are no transactions. `.read()` refuses writes; schema changes go in migrations or `.admin()`. Wrap a dict for a JSON column in `clickhouse.Typed(value, "JSON")`. Errors raise `clickhouse.DatabaseError` with `.kind`, `.code` and `.name`.
+Alembic: point `alembic/env.py`'s `run_migrations_online` at this `engine` and `Base.metadata`. Encore doesn't run Alembic, so the service runs `command.upgrade(Config("alembic.ini"), "head")` before `encore.run(app)`. Generate revisions with `encore exec -- uv run alembic revision --autogenerate -m "add sku"`. Under `encore test`, upgrade in a function-scoped fixture and create the engines with `poolclass=NullPool`, so no pooled connection carries one test's database into the next.
 
 ## Gotchas
 

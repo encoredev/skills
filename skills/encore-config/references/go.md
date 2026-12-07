@@ -63,7 +63,7 @@ func init() {
 }
 ```
 
-`Get()` returns the current value and never fails at runtime. Values change while the process runs (an edited file under `encore run`, or a deployed update), so call `Get()` where you need the value. `OnChange` callbacks run one at a time on their own goroutine, with rapid updates coalesced.
+`Get()` returns the current value and never fails at runtime. Values change while the process runs (an edited file under `encore run`), so call `Get()` where you need the value. `OnChange` callbacks run one at a time on their own goroutine, with rapid updates coalesced.
 
 ## App metadata
 

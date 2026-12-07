@@ -72,9 +72,15 @@ The service receives the full request path, prefix included. `encore run`, `enco
 Use the SDK, not a plain HTTP client, so traces and Request Context propagate:
 
 - **Generated clients:** list the callee in `"clients"`. Encore generates a typed client per API spec of the callee (OpenAPI, gRPC, GraphQL) into the caller's `encore_gen/clients/` (in Rust, `src/encore_gen/`). `encore gen clients` regenerates them, and `encore run` keeps them current. Don't edit `encore_gen/` or `.encore/` by hand.
-- **Service client by name:** the SDK's `services` module makes HTTP requests to a service by name, for routes without a typed spec.
+- **Service client by name:** the SDK's `services` module makes HTTP requests to a service by name, for routes without a typed spec. For another HTTP library, wrap its transport with the SDK's helper or build URLs from the SDK's base-URL lookup.
 
-A service can reach another service's routes whether or not they are exposed on a gateway. Exposure doesn't authorize anything: a handler that needs authentication checks it itself (`encore-gateway`).
+Pass the service name as a string literal, directly to the SDK function, from code inside a service (ENC0038). Encore reads these calls into the app model, where policies see them as `service_link`s (`encore-policy`).
+
+A generated client fails with one error type, `CallError`, carrying an Encore error code (`not_found`, `unavailable`, ...). The callee's code is not passed on to your own caller: translate the codes you expect into your own response.
+
+A service can reach another service's routes whether or not they are exposed on a gateway. Calls go straight to the callee: gateway middleware and CORS don't run, and the user the gateway verified travels as Request Context (`encore-gateway`). Calls between containers are signed, and the container hosting a gateway treats an unsigned call as public. Exposure doesn't authorize anything: a handler that needs authentication checks the Request Context itself.
+
+When the caller doesn't need the answer, publish an event instead of calling (`encore-pubsub`). Work that outlives the request must keep the request's context, or its calls lose the trace and Request Context: the language reference shows how.
 
 To build external links in code, such as webhook callbacks and password-reset links, use the SDK's gateway and frontend URL lookups, never a hardcoded host.
 
@@ -82,6 +88,8 @@ To build external links in code, such as webhook callbacks and password-reset li
 
 1. `encore debug meta --format json` lists the service and its routes.
 2. `encore check 'curl /orders -i'` returns the expected response through the gateway. Locally, `http://localhost:4000/<service>/<path>` reaches the service directly, exposed or not.
-3. In `encore dashboard`, a call between services shows as one trace across both.
+3. In `encore dashboard`, a call between services shows as one trace across both. Under `encore run`, the MCP `propagation` tool lists calls that lost their trace or Request Context, with the caller and a fix.
+
+Under `encore test`, a service runs alone and its calls to other services answer `501 Not Implemented`: mock them, or write a system test (`encore-testing`).
 
 If the service never becomes ready, check that it listens on `ENCORE_LISTEN_ADDR` and that `dev` starts the right command. `encore logs --svc <name>` shows its output.

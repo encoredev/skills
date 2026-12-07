@@ -128,7 +128,7 @@ Use `psubscribe` for glob patterns. Redis channels are fire-and-forget and separ
 
 ## Handles
 
-Pass handles, not the declaration: `cache.read()` returns a `ReadOnlyDatabaseRef` (write commands are rejected), `cache.write()` a `DatabaseRef`. Store a family in a variable only from a handle (`strings = cache.read().string`).
+Pass handles, not the declaration: `cache.read()` returns a `ReadOnlyDatabaseRef` that reads from a replica when one is configured and rejects write commands; `cache.read(primary=True)` reads only from the primary; `cache.write()` returns a `DatabaseRef`. Store a family in a variable only from a handle (`strings = cache.read().string`).
 
 ## Gotchas
 

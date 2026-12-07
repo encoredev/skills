@@ -1,11 +1,13 @@
 ---
 name: encore-deploy
-description: Deploy an Encore Cloud SDK app - log in, link the app to Encore Cloud, push to deploy from the Encore remote or GitHub, follow and fix deploys, set secrets per environment, connect AWS or GCP, preview environments, or self-host with Docker images. Use for any deploy, redeploy, failed deploy, or question about environments.
+description: Deploy an Encore Cloud SDK app through the Encore Platform, to Encore Cloud or the person's own AWS or GCP - log in, link the app, push to deploy from the Encore remote or GitHub, follow and fix deploys, set secrets, env vars and config per environment, preview environments. Use for any Platform deploy, redeploy, failed deploy, or question about environments.
 ---
 
 # Deploy
 
-Encore Cloud builds the app, runs its tests, provisions what the code declares, and rolls it out. It deploys to a free Encore Cloud environment, or into the person's own AWS or GCP account. Nobody writes Terraform, Dockerfiles or a CI pipeline for it.
+The Encore Platform builds the app, runs its tests, provisions what the code declares, and rolls it out. It deploys to an Encore Cloud environment (hosted by Encore, free to start), or into the person's own AWS or GCP account. Nobody writes Terraform, Dockerfiles or a CI pipeline for it.
+
+To run the app without the Encore Platform (Docker images on Kubernetes, Compose, ECS), use `encore-self-host`.
 
 Signing up, logging in, choosing an organization, connecting GitHub and connecting a cloud account are the person's steps. Give them the URL and what to do there, then wait. Never ask them to paste a credential or secret value into the chat.
 
@@ -24,9 +26,11 @@ CI and machines without a browser use an auth key, created in the Platform Dashb
 
 The link decides how the app deploys:
 
-- **Push to Encore** (default): `encore cloud link --name <app-name>`. Adds an `encore` git remote, and a push to it deploys.
-- **From GitHub:** `encore cloud link --name <app-name> --github` uses the repository `origin` points at, or creates one. Confirm the repository with the person first: linking a repository that already has code can deploy its default branch straight away. The first time, the command stops with a URL where the person installs Encore's GitHub app. When they're done, run the command again, and run any `Next:` command it prints.
-- **An app that already exists on Encore Cloud** (created in the dashboard, or a fresh clone): `encore cloud link --attach <app-id-or-slug>`.
+- **Push to Encore** (default): `encore platform link --name <app-name>`. Adds an `encore` git remote, and a push to it deploys.
+- **From GitHub:** `encore platform link --name <app-name> --github` uses the repository `origin` points at, or creates one. Confirm the repository with the person first: linking a repository that already has code can deploy its default branch straight away. The first time, the command stops with a URL where the person installs Encore's GitHub app. When they're done, run the command again, and run any `Next:` command it prints.
+- **An app that already exists on the Encore Platform** (created in the dashboard, or a fresh clone): `encore platform link --attach <app-id-or-slug>`.
+
+`encore cloud` is an alias of `encore platform`.
 
 Linking records the app's `id` in `encore.app.json`. The name is permanent, and Encore appends four characters to make the slug. Commit `encore.app.json`.
 
@@ -47,7 +51,7 @@ encore env list                                          # environment names
 - After the deploy, call a route on the environment's URL (from its page in the Platform Dashboard) and compare it with the local result.
 - `encore logs --env <env>` streams the environment's logs.
 
-## Secrets per environment
+## Secrets, env vars and config per environment
 
 Every secret the app declares needs a value in the environment before a deploy there succeeds. The person sets each one, and the command reads the value from stdin:
 
@@ -60,6 +64,12 @@ encore secret list                                       # which secrets have va
 
 The environment types are `local`, `development`, `preview` and `production`. More in `encore-secret`.
 
+The Platform Dashboard's **Config** section holds the runtime inputs of each environment: **Secrets**, **Env Vars** (app-wide `NAME` or `<service>/NAME`, over the committed `.env` files) and **Values** (overrides of typed config, `encore-config`).
+
+- Every change becomes a numbered config commit. A deploy uses the latest commit when it starts, so a change reaches an environment only on its next deploy: `encore deploy new --env <env> --redeploy --wait`.
+- **Staging:** config overrides are always staged, and secrets and env vars are staged when the app turns it on (**Settings → Config**). Then `encore secret set` only adds a draft, and nothing changes until the person commits it under **Config → Pending changes**. The CLI can't commit drafts; the Encore Platform MCP server can (`encore-mcp`).
+- Deploying an older build doesn't restore older config. To undo a change, commit the previous value again and redeploy.
+
 ## Environments and infrastructure
 
 - New apps get a `staging` development environment on Encore Cloud's free hosting.
@@ -67,6 +77,8 @@ The environment types are `local`, `development`, `preview` and `production`. Mo
 - Capacity, instance sizes, networking and backups are configured per environment in the dashboard, not in code.
 - With GitHub connected, each pull request can get a **preview environment**, with databases optionally branched from a seed environment (Neon).
 - When a deploy waits for infrastructure approval, give the person the link. They approve in the dashboard.
+- A deployed database is private. Reach it through the CLI: `encore postgres shell --database <db> --env <env>` (read-only unless `--write`, `--admin` or `--superuser`), `encore postgres conn-uri --database <db> --env <env>`, or `encore postgres proxy --env <env>` for GUI clients.
+- Traces, logs and metrics go to the Platform Dashboard, and can also be exported to Datadog, Grafana and other OpenTelemetry tools per environment (`encore-observability`).
 
 ## Branches
 
@@ -74,6 +86,5 @@ The environment types are `local`, `development`, `preview` and `production`. Mo
 | --- | --- |
 | Connect AWS or GCP and deploy there | `references/own-cloud.md` |
 | A deploy failed or didn't start | `references/troubleshooting.md` |
-| Run without Encore Cloud: Docker images and infra config | `references/self-host.md` |
 
-For deployed traces, metrics and build logs through an agent, use the Cloud MCP server (`encore-mcp`).
+For deployed traces, metrics, build logs and config drafts through an agent, use the Encore Platform MCP server (`encore-mcp`).

@@ -133,33 +133,6 @@ export const prisma = new PrismaClient({
 
 For `prisma migrate dev`, point the shadow database at `encore postgres conn-uri --database users --shadow`. Kysely, Knex and TypeORM take a `pg` pool built from the same connection string.
 
-## ClickHouse
-
-No feature flag is needed.
-
-```ts
-import { Database, DatabaseError, typed } from "@encore.dev/sdk/storage/clickhouse";
-
-const events = new Database("events", { migrations: "./migrations" });
-
-await events.insert("events", [{ id: 1, name: "signup", at: new Date() }]);
-
-const rows = await events.read().queryAll<{ name: string; n: number }>`
-  SELECT name, count() AS n FROM events
-  WHERE at > ${since} AND user_id = ${typed(userId, "UUID")}
-  GROUP BY name`;
-
-await events.rawQueryAll("SELECT * FROM events WHERE id = {id:UInt64}", { id: 1 },
-  { settings: { max_execution_time: 5 } });
-```
-
-- Template values bind as `{p0:Type}` with an inferred type (integer → `Int64`, `Date` → `DateTime64(6, 'UTC')`). Wrap with `typed(value, "Type")` for anything else.
-- No transactions or sessions: pass `settings` per call (raw methods and `insert`). Batch inserts.
-- Returned 64-bit integers beyond 2^53 are `bigint`, `Decimal` is a string, `Date` is `YYYY-MM-DD`, `DateTime` is a `Date`.
-- Errors throw `DatabaseError` with `kind`, `code` and `codeName` (`"UNKNOWN_TABLE"`).
-- Migrations run statement by statement with no rollback; write `IF NOT EXISTS`.
-- Handles (`read()`, `write()`, `admin()`) and `Database.named()` work as in Postgres.
-
 ## Gotchas
 
 - Write queries as tagged templates. A SQL string built with `+` or a template literal and passed to a `raw*` method sends input as SQL text; only the tagged form and `raw*` parameters bind values.
