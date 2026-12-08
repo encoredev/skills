@@ -58,7 +58,7 @@ Every secret the app declares needs a value in the environment before a deploy t
 The Platform Dashboard's **Config** section holds the runtime inputs of each environment: **Secrets**, **Env Vars** (app-wide `NAME` or `<service>/NAME`, over the committed `.env` files) and **Values** (overrides of typed config, `encore-config`).
 
 - Every change becomes a numbered config commit. A deploy uses the latest commit when it starts, so a change reaches an environment only on its next deploy: `encore deploy new --env <env> --redeploy --wait`.
-- **Staging:** config overrides are always staged, and secrets and env vars are staged when the app turns it on (**Settings → Config**). Then `encore secret set` only adds a draft, and nothing changes until the person commits it under **Config → Pending changes**. The CLI can't commit drafts; the Encore MCP server's Platform tools can, after `encore mcp login` (`encore-mcp`).
+- **Staging:** config overrides are always staged, and secrets and env vars are staged when the app turns it on (**Settings → Config**). Then `encore secret set` only adds a draft, and nothing changes until the person commits it under **Config → Pending changes**. The CLI can't commit drafts; the MCP Platform tool `inputs_drafts_commit` can (`encore-mcp`).
 - Deploying an older build doesn't restore older config. To undo a change, commit the previous value again and redeploy.
 
 ## Environments and infrastructure

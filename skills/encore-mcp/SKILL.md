@@ -7,7 +7,7 @@ description: Connect a coding agent to Encore's MCP server - one `encore mcp` st
 
 An agent needs one Encore MCP server: `encore mcp`, a stdio server added once at user scope. It serves every Encore app on the machine, and it proxies the Platform tools to deployed environments once the person has signed in with `encore mcp login`.
 
-Check the agent's MCP list first. If it already runs `encore mcp`, use it. If it has other Encore servers (`http://127.0.0.1:9400/mcp`, `https://api.encore.dev/mcp`, or an `encore mcp run` or `encore mcp start` entry), offer to replace them with `encore mcp`. Add or change a server only with the person's OK, and use MCP tools only when they are available in the session. The CLI covers the same local ground (`encore-run`).
+Check the agent's MCP config at user and project scope first. The goal is one user-scope entry that runs `encore mcp` and no other Encore entries: offer to remove project-scope ones (they can shadow the user entry) and old ones (`http://127.0.0.1:9400/mcp`, `https://api.encore.dev/mcp`, `encore mcp run`, `encore mcp start`). Add or change a server only with the person's OK, and use MCP tools only when they are available in the session. The CLI covers the same local ground (`encore-run`).
 
 ## Set it up
 
@@ -18,7 +18,7 @@ Check the agent's MCP list first. If it already runs `encore mcp`, use it. If it
 | Cursor | `~/.cursor/mcp.json`: `{"mcpServers": {"encore": {"command": "encore", "args": ["mcp"]}}}` |
 | Other agents | A user-level stdio MCP server that runs `encore mcp` |
 
-Each local tool takes the app directory as its `app` argument. Calling a tool opens the checkout's session and starts the services or databases it needs, so `encore run` doesn't need to be open. A worktree path gets that worktree's own session and data.
+Local tools about an app take its directory as the `app` argument. Calling one opens the checkout's session and starts the services or databases it needs, so `encore run` doesn't need to be open. A worktree path gets that worktree's own session and data.
 
 Agents load MCP servers when a session starts. To check a new server, start a fresh session that calls a read-only tool, for example `claude -p "Call the encore MCP server's services_list tool for the app in $(pwd) and print what it returns." --allowedTools mcp__encore__services_list`. If it lists the app's services, tell the person it works and that this session gets it after a restart. `encore mcp list` shows the clients that have connected.
 
@@ -26,9 +26,10 @@ Agents load MCP servers when a session starts. To check a new server, start a fr
 
 Platform tools say so in their descriptions. Where one has the same name as a local tool, it gets a `cloud_` prefix (`cloud_config_list`, `cloud_cron_trigger`).
 
-- **Sign in:** `encore mcp login` opens the browser, where the person chooses the apps and permissions the server gets. The grant is separate from `encore auth login`. Run it again to review or change the permissions. It waits until the person approves, so run it in the background and give them the URL it prints.
-- **Without a sign-in:** a Platform tool returns `login_required` with an authorization link, and opens the browser when it can. A tool that needs a permission not yet granted does the same. Show the link to the person, wait for them to approve, then retry the call.
-- **Plan, then apply:** `app_create`, `env_undeploy` and other consequential tools take `dry_run=true` first and return a plan. Show the plan to the person and apply it only after they confirm.
+- **Sign in:** `encore mcp login` prints a URL and opens the browser when it can. There the person chooses the apps and permissions the server gets. The grant is separate from `encore auth login`, and the running server picks it up without a restart. Run it again to review or change the permissions. It waits up to five minutes for approval, so run it in the background, give the person the URL, and wait for `Encore MCP authorization saved.`
+- **`login_required`:** returned with an authorization link when there's no grant yet, or when the tool needs a permission the grant lacks. Show the link, wait for the person to approve, then retry the call.
+- **`permission_denied`:** the grant or the person's Platform access doesn't cover the call. Offer `encore mcp login` to grant the app or permission.
+- **Plan, then apply:** tools that take `dry_run` (`app_create`, `env_undeploy`, `inputs_drafts_commit`, ...) return a plan with `dry_run=true`. Show it, and only after the person confirms, apply with `dry_run=false` and the plan's `plan_id`.
 
 Platform tools cover environments and rollouts, build and rollout logs, deployed traces, logs and metrics, read-only database queries, config and secrets, and CI test results. `inputs_drafts_commit` commits staged config and secret drafts, which the CLI can't.
 

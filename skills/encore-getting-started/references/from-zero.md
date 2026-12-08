@@ -55,7 +55,7 @@ Offer to connect Encore's MCP server (`encore-mcp`).
 
 ## Checkpoints 3 and 4: account and first deploy
 
-Follow `encore-deploy`: log in, link the app, commit the change to `encore.app.json`, push, and follow the deploy until it finishes. Then call the same route on the environment's URL. If the MCP server is connected, offer `encore mcp login` so the agent can read the deployed environment (`encore-mcp`). If the app declares secrets, the person sets each value for the environment first.
+Follow `encore-deploy`: log in, link the app, commit the change to `encore.app.json`, push, and follow the deploy until it finishes. Then call the same route on the environment's URL. If the app declares secrets, the person sets each value for the environment first. If the MCP server is connected, offer `encore mcp login` so the agent can read the deployed environment (`encore-mcp`).
 
 **Ask before going on.** Checkpoint 5 needs an AWS account or a GCP project with billing enabled, and creates resources they pay for.
 
