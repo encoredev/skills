@@ -21,7 +21,7 @@ static PAYMENTS: Topic<Payment> = Topic::new("payments").tag("data", "pci");
 static STRIPE_KEY: Secret = Secret::new("StripeKey").tag("data", "pci");
 ```
 
-The same `.tag` exists on ClickHouse and Redis databases, subscriptions, cron jobs, configs, metrics and Request Context fields. Tags on a `named(...)` binding aren't allowed: tag the declaration. Keys are lowercase letters, digits, `_` and `-`, start with a letter, don't start with `encore`, and are at most 63 characters; at most 32 tags per resource. Services, gateways and frontends take `"tags"` in their JSON files.
+The same `.tag` exists on ClickHouse and Redis databases, subscriptions, cron jobs, configs, metrics and Request Context fields. Tags on a `named(...)` binding aren't allowed: tag the declaration. Services, gateways and frontends take `"tags"` in their JSON files.
 
 ## What counts as access
 

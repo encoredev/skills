@@ -85,11 +85,9 @@ const auth = `Bearer ${payments().apiKey()}`;
 
 Config files can't set secret fields.
 
-## Overlays and tests
+## Tests
 
-Overlays merge over the base file: `checkout.production.config.toml` (an environment type: `local`, `test`, `development`, `preview`, `production`), `checkout.@prod-eu.config.toml` (one environment), `checkout.user.config.toml` (gitignored, your `encore run` only). `.json` works for every layer.
-
-Tests read `checkout.test.config.toml` over the base. Override one test's value:
+Override one test's value:
 
 ```ts
 import { setConfig } from "@encore.dev/sdk/testing";

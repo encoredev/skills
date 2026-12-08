@@ -39,8 +39,7 @@ fn email_enabled() -> bool {
 
 `value()` returns a `Value<String>`: a cheap, cloneable handle that derefs to `String`, so `String` and `&str` methods work on it (`.as_bytes()`, `.is_empty()`, `&*key`). Its `Debug` prints `Value(<secret>)`, so it doesn't leak into logs.
 
-- A secret is read once per process. A new value takes effect on restart.
-- Locally (`encore run`, `encore test`), an unset secret reads as `""`. Check `is_empty()` to skip optional integrations.
+- Locally, an unset secret reads as `""`. Check `is_empty()` to skip optional integrations.
 - In deployed environments, reading an unset secret panics with `secret "StripeKey" is not set`. Only the request or task that reads it fails. `encore secret list --missing` finds them before deploy.
 - `String` is the only value type.
 
@@ -59,7 +58,7 @@ struct Stripe {
 
 ## Tests
 
-`secrets.test.toml` (committed, placeholders only) supplies values under `encore test`. One test can override a value for itself:
+One test can override a value for itself:
 
 ```rust
 #[encore::test]

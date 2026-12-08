@@ -59,7 +59,6 @@ Work through each section. Each item says what correct code looks like; flag cod
 ## Observability
 
 - [ ] Logging uses `@encore.dev/sdk/log` with a constant message and a fields object; errors are logged as `log.error(err, "msg", fields)`, once.
-- [ ] Metric labels are low-cardinality (no IDs or free text).
 - [ ] OpenTelemetry libraries get `tracerProvider()`/`meterProvider()` from `@encore.dev/sdk`; nothing assumes the SDK set OTel globals.
 
 ## Tests

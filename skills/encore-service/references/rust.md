@@ -144,7 +144,6 @@ tokio::spawn(send_receipt(order_id).with_current_context());
 ## Gotchas
 
 - Pass service, gateway and frontend names as string literals, directly to `services::client`, `services::base_url`, `encore::gateways::url` and `encore::frontends::url`, inside a service. Encore reads these calls to record dependencies (ENC0038).
-- Under `encore test`, other services don't run: a call returns `501 Not Implemented`. Mock the call or write a system test (`encore-testing`).
 - `base_url`, `gateways::url` and `frontends::url` panic for an unknown name.
 - In a Cargo workspace, each service is still its own package. A path dependency on a shared library crate is part of that service's build.
 - Don't hold a `tracing` span guard or OpenTelemetry `ContextGuard` across `.await`. Use `Instrument` or `with_context`.

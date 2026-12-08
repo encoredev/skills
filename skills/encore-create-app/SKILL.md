@@ -17,7 +17,7 @@ encore service new hello --template typescript-hello-world --ui plain
 ```
 
 - `--llm-rules` writes the rules file for your agent: `claudecode` (`.claude/CLAUDE.md`), `cursor`, `vscode`, `zed` or `agentsmd` (`AGENTS.md`). Read the file it writes before writing code.
-- Start from `<lang>-hello-world` unless a template already does what the person asked for. `--describe "stripe checkout"` matches templates to a description. Templates cover frameworks (FastAPI, Django, Flask, Fastify, Next.js, Prisma, Axum), integrations (Stripe, Clerk, Resend, Slack, Sentry) and demos of each primitive.
+- Start from `<lang>-hello-world` unless a template already does what the person asked for. `--describe "stripe checkout"` matches templates to a description.
 - `encore app new` inside an existing git repository adds the app as a subdirectory.
 - To link the app to an app that already exists on the Encore Platform, pass `--attach <app-id-or-slug>` to `encore app new` or `encore app init`.
 
@@ -30,7 +30,7 @@ The goal is only to get the project starting under `encore run`, with as few cha
 1. `git status`. If there are uncommitted changes, ask the person what to do with them. Then branch: `git switch -c encore`.
 2. At the repository root, or at the backend's own directory in a larger monorepo (such as `apps/backend/`): `encore app init --llm-rules <tool>`. It writes `encore.app.json`, adds `/.encore`, `/dist`, `secrets.user.toml`, `secrets.test.user.toml` and `*.user.config.*` to `.gitignore`, runs `git init` if needed, and leaves the code alone.
 3. Find each backend that runs on its own: how it starts, and which port it listens on. Each becomes a service. Tell the person in a few lines what you found.
-4. Add `encore.service.json` to each service's directory, and make the server listen on `ENCORE_LISTEN_ADDR` (`encore-service`). Name each service with a DNS label: lowercase letters, digits and single hyphens, starting with a letter, at most 63 characters, and not `all` or `shared`. Keep the project's package manager and workspace files: a TypeScript service uses the nearest `package.json`, and Go services can share one `go.mod`. To see a working manifest for the language, create a template service in a scratch app and read it.
+4. Add `encore.service.json` to each service's directory, and make the server listen on `ENCORE_LISTEN_ADDR` (`encore-service`). Name it with a DNS label, and keep the project's package manager and workspace files (`encore-architecture`). To see a working manifest for the language, create a template service in a scratch app and read it.
 5. Add the gateway and expose the routes that were public before (below).
 6. `encore run` (in the background), and iterate until it starts. Read each error, adjust the manifest or the startup, and try again. Encore reads `.env` and `.env.local` at the app root and beside each `encore.service.json`, so variables in those files reach the services. If the project needs something else to start, such as a database from its Compose file, provide it the way the project already does.
 

@@ -24,16 +24,11 @@ All options are literals:
 
 ## Operations
 
-Every SDK has the same set of operations, under language-appropriate names:
+Every SDK has upload (streaming for large files), download (range, version, stream), list, delete, attributes and existence checks, under language-appropriate names. Beyond the obvious:
 
-- **Upload:** with content type, cache control, metadata and storage class options, and a "must not exist" precondition. There is a streaming upload for large files.
-- **Download:** the whole object, a byte range or a specific version, or as a stream.
-- **List:** by prefix, with a limit and a delimiter for "directories". Versions can be listed in a versioned bucket.
-- **Delete:** an object, or one version of it.
-- **Attributes:** size, content type, ETag, version and metadata. There is also an existence check and an attribute update.
-- **Conditional writes and deletes:** against a revision, for read-modify-write without lost updates. A conflicting change fails with a precondition error.
-- **Signed URLs:** time-limited upload or download URLs, so a browser can transfer large files directly instead of through the service.
-- **Missing objects:** a typed not-found error. Map it to a 404.
+- **Conditional writes and deletes** against a revision, for read-modify-write without lost updates. A conflict fails with a precondition error.
+- **Signed URLs** for upload or download, so a browser transfers large files directly instead of through the service.
+- **Missing objects** raise a typed not-found error. Map it to a 404.
 
 ## Patterns
 
@@ -44,15 +39,7 @@ Every SDK has the same set of operations, under language-appropriate names:
 
 ## Local tools
 
-```bash
-encore objects list-buckets
-encore objects list --bucket <bucket>
-encore objects cat --bucket <bucket> <key>
-encore objects upload --bucket <bucket> <file> [key]
-encore objects rm --bucket <bucket> <key>
-```
-
-Run `encore objects <command> --help` for each command's arguments.
+`encore objects` lists buckets (`list-buckets`) and objects (`list`), and reads (`cat`), uploads (`upload`) and deletes (`rm`) objects. Run `encore objects <command> --help` for arguments.
 
 ## Verify
 

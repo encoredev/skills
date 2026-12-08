@@ -8,7 +8,7 @@ A guided path for a person adopting Encore. The folder can be empty or hold an e
 4. **Deployed to Encore Cloud** (optional): a push builds, tests and deploys to a free development environment.
 5. **Their own cloud** (optional): they connect AWS or GCP, and the same app deploys there.
 
-After each checkpoint, tell the person in two or three sentences what happened and what to look at. Stop and ask before going past checkpoint 2 and checkpoint 4: both are good places to end. When a choice comes up, pick the option that keeps the app deployable to their own cloud. When Encore saves them work, say so in a sentence, for example that nobody wrote Terraform for the database a deploy just created.
+After each checkpoint, tell the person in two or three sentences what happened and what to look at. Stop and ask before going past checkpoint 2 and checkpoint 4: both are good places to end. When a choice comes up, pick the option that keeps the app deployable to their own cloud.
 
 ## Ground rules
 
@@ -43,7 +43,7 @@ Follow `encore-install`. The language's own toolchain may be needed too (Node.js
 1. Check a route with `encore check 'curl /hello -i'`, and read the status and body.
 2. Start `encore run` in the background. It prints the gateway's URL (`http://api.localhost:4000` for the main checkout; a worktree gets the next free port). Call the same route there with `curl`.
 3. If the app has tests, run `encore test`.
-4. Commit the files you created or changed. Check `git status` first: never commit `secrets.user.toml`, `.env.local`, or a `.env` file that holds credentials.
+4. Commit the files you created or changed (`encore-create-app` lists what to leave out).
 
 ## Checkpoint 2: the development dashboard
 

@@ -39,21 +39,9 @@ Shared access is possible (`Database.named`, `postgres.Named`, `Database::named`
 
 ## Layout
 
-```text
-my-app/
-├── encore.app.json
-├── gateway/encore.gateway.json
-├── commerce/                 # a grouping directory
-│   ├── encore.domain.json    # optional: a domain for policies and grouping
-│   ├── orders/encore.service.json
-│   └── payments/encore.service.json
-└── identity/
-    └── users/encore.service.json
-```
-
+- Group services in directories. Grouping directories change neither APIs nor deployment. An `encore.domain.json` declares a domain over what's below it, for policies and tags (`encore-policy`), and the architecture diagram draws each service inside its domain.
 - Services can't nest: each directory belongs to at most one service (ENC0020).
-- Services, gateways and frontends share one namespace of names. A name becomes a local hostname (`orders.localhost`) and the base of cloud resource names, so it is a DNS label: lowercase letters, digits and hyphens, starting with a letter, not ending with a hyphen, no `--`, at most 63 characters. `all` and `shared` are reserved. `encore explain` covers the error codes a bad name gets.
-- Grouping directories change neither APIs nor deployment. `encore.domain.json` declares a domain over what's below it, for policies and tags (`encore-policy`). The architecture diagram draws each service inside its domain.
+- Services, gateways and frontends share one namespace of names, each a DNS label (`encore-service`).
 - `encore.app.json` doesn't have to be at the repository root: the app can sit in a subdirectory of a larger monorepo.
 
 ## Languages and workspaces
@@ -69,9 +57,7 @@ Shared code outside a service, such as a workspace package or a path dependency,
 
 ## The external interface
 
-A service's routes are internal by default. `api.expose` rules publish routes on a gateway (`encore-api`). CORS and authentication run at the gateway (`encore-gateway`, `encore-auth`), which can set typed Request Context that follows the request into downstream calls. Exposure decides what a gateway routes, not who may call: other services can reach unexposed routes, so the service that owns a record still checks who may act on it.
-
-Public paths don't have to change when the implementation moves to another service. A gateway rewrite rule maps the old path.
+Exposure decides what a gateway routes, not who may call: other services reach unexposed routes, so the service that owns a record checks who may act on it (`encore-auth`). Public paths don't have to change when the implementation moves to another service: a gateway rewrite rule maps the old path (`encore-api`).
 
 ## Review a proposed boundary
 

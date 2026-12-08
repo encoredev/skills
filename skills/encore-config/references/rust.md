@@ -120,7 +120,7 @@ println!("{} {} {}", md.app_id, md.environment.name, md.build.revision);
 
 ## Tests
 
-Use a `checkout.test.config.toml` overlay for all tests. Override one test's value with `encore::testing::set_config`, passing the config's type (if it derives `Serialize`) or JSON:
+Override one test's value with `encore::testing::set_config`, passing the config's type (if it derives `Serialize`) or JSON:
 
 ```rust
 #[encore::test]

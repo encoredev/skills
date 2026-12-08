@@ -35,8 +35,6 @@ The ClickHouse `Database` and every metric class take `tags` the same way.
 ## Rules
 
 - Write the object inline. A variable (`tags: PCI_TAGS`), a spread, or a computed value can't be read statically (ENC0059).
-- Keys and values: lowercase letters, digits, `_` and `-`, at most 63 characters. Keys start with a letter and can't start with `encore`. Values may be empty. At most 32 tags.
 - Tags on a `.named()` binding aren't accepted: tag the declaration.
-- A resource also inherits its domain's tags; policies usually read `effective_tags`, so tag the domain when every resource in it shares a tag.
 
 Check the result with `encore policy check`; a violation points at the TypeScript line that uses the resource.

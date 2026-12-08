@@ -154,4 +154,3 @@ try {
 - Resources declared in a file belong to the service whose directory holds the file. Shared code outside every service may declare resources but not use them; pass a handle (`db.read()`, `bucket.ref<Uploader>()`) from the calling service.
 - Load the SDK with `import`, never `require()` (ENC0046). Encore follows ES module imports only; a CommonJS file needs `"type": "module"` or an `.mjs` extension.
 - Import every module that declares resources (subscriptions in particular) from the entry, or they never start.
-- Under `encore test`, calls to other services answer `501`. Mock them, or use a system test (see `encore-testing`).

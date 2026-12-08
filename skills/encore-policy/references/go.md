@@ -28,8 +28,6 @@ var settle = cron.NewJob("settle", cron.JobConfig{
 ## Rules
 
 - Write the map inline. A variable or a map built at runtime can't be read statically. Tags aren't visible at runtime.
-- Keys and values: lowercase letters, digits, `_` and `-`, at most 63 characters. Keys start with a letter and can't start with `encore`. At most 32 tags.
 - Tag the declaration, not a `Named(...)` reference.
-- A resource also inherits its domain's tags. Policies usually read `effective_tags`, so tag the domain when every resource in it shares a tag.
 
 Check the result with `encore policy check`. A violation points at the Go line that uses the resource.

@@ -50,24 +50,12 @@ async def charge(customer_id: str, amount: int) -> None:
         )
 ```
 
-- `.value` is a `str`, resolved once per process. A new value takes effect when the service restarts.
-- Unset locally (`encore run`, `encore test`), `.value` is `""`. Deployed, an unset secret raises `KeyError`. Check for an empty value where a missing key would misbehave quietly.
+- `.value` is a `str`: `""` when unset locally. Deployed, an unset secret raises `KeyError`. Check for an empty value where a missing key would misbehave quietly.
 - Read `.value` (or `.name`) on the declaration. Encore records reads from those accesses, so passing the `Secret` object to a function is an error; pass the value.
 
-## TOML entries
+## Tests
 
-A service secret goes in its service's table, shared and global ones in `[shared]`:
-
-```toml
-# secrets.user.toml (gitignored)
-[billing]
-StripeKey = "sk_test_123"
-
-[shared]
-SigningKey = "local-signing-key"
-```
-
-Tests read `secrets.test.toml` (committed, placeholders only) first. Override one value in a test with `encore.testing.set_secret(stripe_key, "sk_test_override")`.
+Override one value in a test with `encore.testing.set_secret(stripe_key, "sk_test_override")`.
 
 ## In config
 

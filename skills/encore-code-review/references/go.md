@@ -7,7 +7,6 @@ Parse the app first (`encore debug meta --format json`): the parser rejects most
 - [ ] Imports come from `sdk.encore.dev/v2/...`. Flag `encore.dev/...` (v1), `encore.dev/rlog`, `encore.dev/beta/errs` and `//encore:service`/`//encore:authhandler`/`//encore:middleware` directives. See `encore-migrate`.
 - [ ] `//encore:api` methods appear only in a service with `"type": "encore-api"`, on exported methods of a named type, with `expose=<gateway>` rather than `public` (ENC0045, ENC0028).
 - [ ] No edits under `encore_gen/` or `.encore/`. Regenerate with `encore gen clients`.
-- [ ] `gofmt` is clean.
 
 ## Declarations
 
@@ -47,7 +46,6 @@ Parse the app first (`encore debug meta --format json`): the parser rejects most
 - [ ] Transactions `defer tx.Rollback()` and return `tx.Commit()`.
 - [ ] Bucket writers check `Close()` and call `Abort(err)` on failure; readers are closed; missing objects use `errors.Is(err, objects.ErrObjectNotFound)`.
 - [ ] Redis misses use `errors.Is(err, redis.ErrNil)`, separate from real failures. Scripts get every key through `Key`.
-- [ ] New migrations are new numbered files. Applied migration files are not edited.
 
 ## Pub/Sub, cron, gateways
 
@@ -70,4 +68,3 @@ Parse the app first (`encore debug meta --format json`): the parser rejects most
 - [ ] Tests call `encoretest.Begin(t)` and pass its `ctx`.
 - [ ] Pub/Sub flows assert with `encoretest.Published` and run handlers with `encoretest.Deliver`.
 - [ ] Unit tests fake other services; cross-service flows live in a system test with `system.Settled`.
-- [ ] `encore test` passes.

@@ -5,7 +5,7 @@ description: Deploy an Encore Cloud SDK app through the Encore Platform, to Enco
 
 # Deploy
 
-The Encore Platform builds the app, runs its tests, provisions what the code declares, and rolls it out. It deploys to an Encore Cloud environment (hosted by Encore, free to start), or into the person's own AWS or GCP account. Nobody writes Terraform, Dockerfiles or a CI pipeline for it.
+The Encore Platform builds the app, runs its tests, provisions what the code declares, and rolls it out. It deploys to an Encore Cloud environment (hosted by Encore, free to start), or into the person's own AWS or GCP account.
 
 To run the app without the Encore Platform (Docker images on Kubernetes, Compose, ECS), use `encore-self-host`.
 
@@ -53,16 +53,7 @@ encore env list                                          # environment names
 
 ## Secrets, env vars and config per environment
 
-Every secret the app declares needs a value in the environment before a deploy there succeeds. The person sets each one, and the command reads the value from stdin:
-
-```bash
-encore secret set --type development,preview MySecret   # all environments of these types
-encore secret set --type production MySecret
-encore secret set --env staging orders.StripeKey         # one environment; a service-scoped secret
-encore secret list                                       # which secrets have values where
-```
-
-The environment types are `local`, `development`, `preview` and `production`. More in `encore-secret`.
+Every secret the app declares needs a value in the environment before a deploy there succeeds. The person sets each one with `encore secret set` (`encore-secret`).
 
 The Platform Dashboard's **Config** section holds the runtime inputs of each environment: **Secrets**, **Env Vars** (app-wide `NAME` or `<service>/NAME`, over the committed `.env` files) and **Values** (overrides of typed config, `encore-config`).
 
@@ -77,8 +68,8 @@ The Platform Dashboard's **Config** section holds the runtime inputs of each env
 - Capacity, instance sizes, networking and backups are configured per environment in the dashboard, not in code.
 - With GitHub connected, each pull request can get a **preview environment**, with databases optionally branched from a seed environment (Neon).
 - When a deploy waits for infrastructure approval, give the person the link. They approve in the dashboard.
-- A deployed database is private. Reach it through the CLI: `encore postgres shell --database <db> --env <env>` (read-only unless `--write`, `--admin` or `--superuser`), `encore postgres conn-uri --database <db> --env <env>`, or `encore postgres proxy --env <env>` for GUI clients.
-- Traces, logs and metrics go to the Platform Dashboard, and can also be exported to Datadog, Grafana and other OpenTelemetry tools per environment (`encore-observability`).
+- A deployed database is private: reach it with `encore postgres ... --env <env>` (`encore-database`).
+- Telemetry export to Datadog, Grafana or other OpenTelemetry tools is set per environment (`encore-observability`).
 
 ## Branches
 

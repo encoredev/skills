@@ -44,7 +44,7 @@ const res = await fetch("https://api.stripe.com/v1/charges", {
 });
 ```
 
-The value loads once per process; a new value takes effect when the service restarts. Locally (`encore run`, `encore test`) an unset secret reads as `""`, so guard optional integrations:
+An unset secret reads as `""` locally, so guard optional integrations:
 
 ```ts
 if (!stripeKey()) {
@@ -52,23 +52,11 @@ if (!stripeKey()) {
 }
 ```
 
-In every other environment, reading an unset secret throws an `Error` naming it, and a deploy with missing secrets fails.
+Deployed, reading an unset secret throws an `Error` naming it.
 
 Call a secret where it is declared or imported. Passing the `Secret` itself to a helper fails to parse (ENC0034), so pass its value: `charge(stripeKey(), amount)`. The types `Secret<"StripeKey">` and `AnySecret` (from `@encore.dev/sdk/config`) are for declarations such as config fields.
 
-## Local and test values
-
-`secrets.user.toml` (gitignored, at the app root) holds local values; `secrets.test.toml` (committed) holds test placeholders. Service-scoped secrets go in the service's table, shared and global ones in `[shared]`:
-
-```toml
-[shared]
-SigningKey = "local-signing-key"
-
-[billing]
-StripeKey = "sk_test_123"
-```
-
-`encore secret set billing.StripeKey` writes the `[billing]` entry, reading the value from stdin.
+## Tests
 
 Override a value for one test:
 

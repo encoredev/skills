@@ -31,7 +31,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 
 | Field | Meaning |
 | --- | --- |
-| `name` | Lowercase letters, digits and hyphens, starting with a letter, at most 63 characters. Unique across services, gateways and frontends. |
+| `name` | A DNS label: lowercase letters, digits and hyphens, starting with a letter, not ending with a hyphen, no `--`, at most 63 characters. `all` and `shared` are reserved. Unique across services, gateways and frontends. |
 | `lang` | `typescript`, `go`, `python` or `rust`. |
 | `description` | Shown in Encore's tools. |
 | `dev` | How `encore run` starts it, when the language default doesn't fit. Takes `before` and `after` shell hooks. |
@@ -56,13 +56,6 @@ Encore passes the address to listen on in `ENCORE_LISTEN_ADDR` (`host:port`). Ev
 2. Start the SDK and wrap the HTTP handler with its tracing instrumentation, so incoming traces and Request Context reach the handlers. In Go, Python and Rust, starting the SDK also starts the Pub/Sub subscriptions.
 3. Drain in-flight requests on shutdown with the SDK's shutdown hooks, and keep the app's own start-up and shutdown handling.
 
-| Language | The usual way |
-| --- | --- |
-| TypeScript | `createServer(instrumentHTTP(app)).listen(port, host)` (`@encore.dev/sdk/tracing/node`), or `instrumentHTTP` from `@encore.dev/sdk/tracing` for fetch handlers (Hono, Bun) |
-| Go | End `main` with `encore.Run(mux)`, which listens, traces, starts subscriptions and drains. With a server of your own: `tracing.Middleware(handler)` and `encore.Start()`. |
-| Python | `encore.run(app)` for an ASGI app (FastAPI, Starlette), or Flask through `a2wsgi.WSGIMiddleware`. With a server of your own: `await encore.start()` in the startup hook. |
-| Rust | `encore::initialize()` at startup, bind `ENCORE_LISTEN_ADDR`, `with_graceful_shutdown(encore::shutdown::signal())`, then exit with `encore::shutdown::drained()` |
-
 Keep the framework's own validation, error handling and routing. Validate untrusted input explicitly: type annotations don't validate data at runtime.
 
 The service receives the full request path, prefix included. `encore run`, `encore test` and `encore build` pin the SDK dependency to the CLI's own version. An SDK newer than the CLI is an error: upgrade the CLI (`encore-install`).
@@ -78,7 +71,7 @@ Pass the service name as a string literal, directly to the SDK function, from co
 
 A generated client fails with one error type, `CallError`, carrying an Encore error code (`not_found`, `unavailable`, ...). The callee's code is not passed on to your own caller: translate the codes you expect into your own response.
 
-A service can reach another service's routes whether or not they are exposed on a gateway. Calls go straight to the callee: gateway middleware and CORS don't run, and the user the gateway verified travels as Request Context (`encore-gateway`). Calls between containers are signed, and the container hosting a gateway treats an unsigned call as public. Exposure doesn't authorize anything: a handler that needs authentication checks the Request Context itself.
+A service reaches another service's routes whether or not they are exposed. Calls skip gateway middleware and CORS, and carry the verified user as Request Context. A handler that needs authentication checks the Request Context itself (`encore-auth`).
 
 When the caller doesn't need the answer, publish an event instead of calling (`encore-pubsub`). Work that outlives the request must keep the request's context, or its calls lose the trace and Request Context: the language reference shows how.
 
@@ -90,6 +83,6 @@ To build external links in code, such as webhook callbacks and password-reset li
 2. `encore check 'curl /orders -i'` returns the expected response through the gateway. Locally, `http://localhost:4000/<service>/<path>` reaches the service directly, exposed or not.
 3. In `encore dashboard`, a call between services shows as one trace across both. Under `encore run`, the MCP `propagation` tool lists calls that lost their trace or Request Context, with the caller and a fix.
 
-Under `encore test`, a service runs alone and its calls to other services answer `501 Not Implemented`: mock them, or write a system test (`encore-testing`).
+Under `encore test`, calls to other services answer `501` unless mocked (`encore-testing`).
 
 If the service never becomes ready, check that it listens on `ENCORE_LISTEN_ADDR` and that `dev` starts the right command. `encore logs --svc <name>` shows its output.

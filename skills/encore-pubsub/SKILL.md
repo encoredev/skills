@@ -1,6 +1,6 @@
 ---
 name: encore-pubsub
-description: Encore Cloud SDK Pub/Sub - declare topics and subscriptions in code, publish events, ordered topics, attribute filters, retries and dead letters, exactly-once delivery, and topic references across services and languages, in TypeScript, Go, Python or Rust. Use for events, queues, fan-out, background jobs triggered by a request, or decoupling services.
+description: Encore Cloud SDK Pub/Sub - declare topics and subscriptions in code, publish events, ordered topics, attribute filters, retries and dead letters, exactly-once delivery, and topic references across services and languages, in TypeScript, Go, Python or Rust. Use for events, queues, fan-out, async work after a request, or decoupling services.
 ---
 
 # Pub/Sub
@@ -40,16 +40,7 @@ Declare a topic once, in the service that owns the events. Elsewhere, reference 
 
 ## Local tools
 
-| Need | Command |
-| --- | --- |
-| Topics and subscriptions | `encore pubsub list` |
-| Published messages | `encore pubsub history`, `encore pubsub show <id>` |
-| Pending and dead messages for a subscription | `encore pubsub queue` |
-| Publish a test message | `encore pubsub publish` |
-| Redeliver dead or retrying messages | `encore pubsub release` |
-| Pause, resume or discard delivery | `encore pubsub pause`, `resume`, `discard` |
-
-Run `encore pubsub <command> --help` for each command's arguments.
+`encore pubsub` lists topics (`list`), published messages (`history`, `show`), pending and dead messages (`queue`), publishes test messages (`publish`), redelivers (`release`), and pauses, resumes or discards delivery. Run `encore pubsub <command> --help` for arguments.
 
 ## Verify
 

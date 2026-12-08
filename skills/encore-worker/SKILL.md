@@ -11,7 +11,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 
 ## Declare
 
-Workers need no feature flag. An old `"features": ["workers"]` in `encore.app.json` only produces a deprecation warning (ENC0047), so remove it. Declare workers in the service's `encore.service.json`:
+Declare workers in the service's `encore.service.json`:
 
 ```json
 "workers": {

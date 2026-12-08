@@ -31,8 +31,6 @@ Ask the person before installing: these install outside the project.
 
 Done when `encore version` prints `2.x`.
 
-`encore run`, `encore test` and `encore build` pin the app's SDK package to the CLI's version.
-
 ## What else the app needs
 
 Encore downloads local Postgres, Redis, emulators and language runtimes on first use. No Docker is needed for `encore run`, or for `encore build docker --native`.

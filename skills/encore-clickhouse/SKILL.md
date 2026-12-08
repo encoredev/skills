@@ -35,7 +35,6 @@ ORDER BY (name, at);
 - `migrations` is a path relative to the declaring file, inside its directory. The directory must exist (ENC0011).
 - `tags` classify the database for policies (`encore-policy`).
 - Another service references it with the SDK's `named` constructor, which takes no migrations or tags.
-- ClickHouse needs no feature flag. A leftover `"clickhouse"` in `encore.app.json`'s `features` only warns (ENC0047): remove it.
 - Each call is an independent HTTP request. There are no transactions, and `SET` or a temporary table doesn't carry over to the next call. Pass settings on the call that needs them.
 
 ## Migrations

@@ -21,12 +21,9 @@ Don't log what the trace already shows: queries, calls, function entry and exit,
 
 - Use the SDK's logger (or the language's standard structured logger, where the reference says the SDK integrates with it), not `console.log` or `print`. Encore adds the service, trace id and span id to every line.
 - Keep the message constant and put the variables in fields: `log.info("order shipped", { orderId, carrier })`, not an interpolated string.
-- Pass the error object itself to `error`/`warn`, so its type and stack survive.
 - For event families that will be counted or alerted on, add an `event` field named `<domain>.<past-tense>` (`order.created`, `payment.failed`).
-- Use one name and one type per field concept across the app. Prefer enum-like values (`reason: "insufficient_inventory"`).
-- Log an error once, at the boundary that decides what to do about it.
-- **Levels:** `error` for failures nobody expected (not a rejected login or a 404), `warn` for recovered or degraded states, `info` for low-volume business events, `debug` and `trace` for investigation. `ENCORE_LOG` sets the minimum level (`trace` to `off`). Without it, every level is emitted, including `trace`.
-- **Never log** passwords, tokens, API keys, session ids, cookies, authorization headers, secret config values or card details, and avoid logging whole request or response objects. Log ids, not personal data. Encore doesn't redact log fields.
+- `ENCORE_LOG` sets the minimum level (`trace` to `off`). Without it, every level is emitted, including `trace`.
+- Encore doesn't redact log fields: never log tokens, keys, cookies, authorization headers, secret config values or personal data.
 
 ## Metrics
 
@@ -46,7 +43,7 @@ The SDK registers no OpenTelemetry globals. To get spans and metrics from the fr
 
 | Where | How |
 | --- | --- |
-| Locally | `encore logs` (`--errors`, `--svc <name>`, `--since 5m`), `encore traces list`, `encore traces get <id>` (`--include-internal` adds Encore's runtime spans), `encore metrics list`, `encore metrics get <service>.<metric> --since 5m`, or `encore dashboard` |
+| Locally | `encore logs`, `encore traces`, `encore metrics`, or `encore dashboard` (`encore-run`, "Inspect") |
 | Deployed | `encore logs --env <env>` streams logs. Traces and metrics are in the Platform Dashboard and the Encore Platform MCP server (`encore-mcp`). |
 | Self-hosted | Wherever the infra config's OTLP destinations point (`encore-self-host`) |
 

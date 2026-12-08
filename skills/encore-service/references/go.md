@@ -189,5 +189,4 @@ Look up frontend and gateway URLs with `frontends.URL("web")` and `gateways.URL(
 - A `main` that serves without `encore.Run`/`encore.Serve` and never calls `encore.Start()` receives no Pub/Sub messages. Databases and buckets still work, because they connect on first use.
 - Wrap the handler once. Don't combine `tracing.Middleware` with `otelhttp.NewHandler` on the same handler.
 - For a goroutine that outlives the request, pass `context.WithoutCancel(ctx)` so trace and Request Context stay attached.
-- Under `encore test` (outside system tests), calls to other services return 501. Mock them.
 - Use `http.ResponseController` for flush, hijack and deadlines. Type assertions on the wrapped `ResponseWriter` don't reflect the underlying writer.

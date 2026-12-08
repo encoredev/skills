@@ -47,7 +47,7 @@ Add `-g` to each command for skills installed globally. With the Claude Code plu
 
 There is one skill per topic, not one per language. Each `SKILL.md` covers what every language shares: the concept, the manifest fields, the CLI and the rules. Code for each language lives in `references/typescript.md`, `go.md`, `python.md` and `rust.md`, and the agent reads only the file for your app's language.
 
-Start with `encore-getting-started`: it checks which Encore version the app uses, explains the app model, and points to the right skill for each task.
+Start with `encore-getting-started`: it checks which Encore version the app uses, and explains the app model and the work loop.
 
 ## Skills
 

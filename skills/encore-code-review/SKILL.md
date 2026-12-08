@@ -17,17 +17,15 @@ encore policy check               # if the app has policies
 encore config validate            # if the diff touches config
 ```
 
-A parse error or a failing test is the first finding.
+A parse error or a failing test is the first finding. The parser already reports bad names, misplaced gateway files and stale manifest keys; `encore explain <code>` explains each.
 
 ## Checklist
 
 **Version**
-- No Encore v1 code in a Cloud SDK app: `encore.dev/api`, `api(...)`, `~encore/clients`, `encore.service.ts`, `//encore:api`, `encore.app` without `.json`, `SQLDatabase` from `encore.dev/storage/sqldb`, `CacheCluster`. Each needs its Cloud SDK equivalent (`encore-migrate`).
+- No Encore v1 code in a Cloud SDK app: `api()` from `encore.dev/api`, `~encore/clients`, `encore.service.ts`, `//encore:api`, `encore.app` without `.json`, `SQLDatabase` from `encore.dev/storage/sqldb`, `CacheCluster`. Each needs its Cloud SDK equivalent (`encore-migrate`).
 
 **Manifests**
-- `encore.service.json` is strict JSON, with the right `lang` and a start command that runs the real server. Service, gateway and frontend names are DNS labels (no `_`, no `--`, at most 63 characters) and aren't `all` or `shared`.
-- No leftover `features` in `encore.app.json`: it has no effect and warns (ENC0047).
-- Gateway files sit outside every other service's directory tree (ENC0020).
+- `encore.service.json` has the right `lang` and a start command that runs the real server.
 - Every route that should be public has an `expose` rule naming a declared gateway. Nothing internal (`/internal/*`, cron paths, admin routes) is exposed by a broad `/{*rest}` rule.
 - `clients` lists the services the code calls through generated clients.
 

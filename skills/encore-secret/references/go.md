@@ -35,8 +35,7 @@ Scopes: `secrets.Service` (default; must be declared inside a service directory)
 req.Header.Set("Authorization", "Bearer "+stripeKey.Value())
 ```
 
-- `Value()` loads the value on first call and keeps it for the life of the process. A new value takes effect after a restart.
-- Locally (`encore run`, `encore test`), an unset secret returns `""`. Use that to skip optional integrations: `if sentryDSN.Value() == "" { ... }`.
+- Locally, an unset secret returns `""`. Use that to skip optional integrations: `if sentryDSN.Value() == "" { ... }`.
 - In deployed environments, `Value()` panics when the secret is unset or unreadable, failing only the requests that read it.
 - `String()` and `%v` print a redacted form, so logging the handle doesn't leak the value.
 

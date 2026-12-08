@@ -1,6 +1,6 @@
 ---
 name: encore-auth
-description: Encore Cloud SDK authentication - verify tokens, session cookies or API keys in gateway middleware, pass the user to every service as Request Context, plug in Auth0, Okta, Cognito, Clerk or Firebase, and handle CORS, CSRF, the frontend's Gateway Client and tests, in TypeScript, Go, Python or Rust. Use for login, JWT, sessions, 401/403 errors or per-user access rules.
+description: Encore Cloud SDK authentication - verify tokens, session cookies or API keys in gateway middleware, pass the user to every service as Request Context, plug in Auth0, Okta, Cognito, Clerk or Firebase, and handle CSRF, the frontend's Gateway Client and tests, in TypeScript, Go, Python or Rust. Use for login, JWT, sessions, 401/403 errors or per-user access rules.
 ---
 
 # Authentication
@@ -13,21 +13,7 @@ This skill builds on `encore-gateway`, which covers how to write, match and regi
 
 ## The flow
 
-1. **Host the gateway in a service.** A gateway from `encore.gateway.json` runs no code. Add a `gateway` section to a service's `encore.service.json`; the gateway takes the service's name. That service serves the gateway and nothing else, so it declares no `api`. Route the other services' paths through it, with its own `expose` or theirs (`encore-api`):
-
-   ```json
-   {
-     "name": "edge",
-     "lang": "typescript",
-     "entry": "main.ts",
-     "gateway": {
-       "expose": [
-         { "service": "orders", "path": "/orders" },
-         { "service": "orders", "path": "/orders/{*rest}" }
-       ]
-     }
-   }
-   ```
+1. **Host the gateway in a service** that serves the gateway and nothing else, and route the other services' paths through it (`encore-gateway`, "Middleware in a service-hosted gateway").
 
 2. **Declare the identity field once**, in the gateway service, at module scope, with the literal name `"user"`. Hold an id, an email, a tenant and a role or two. Never the raw token: services that need more look the user up by id.
 
@@ -37,14 +23,13 @@ This skill builds on `encore-gateway`, which covers how to write, match and regi
 
 ## Rules
 
-- **Fail closed.** Auth middleware keeps the default error policy: a thrown error, a timeout (5 seconds by default) or overload refuses the request with 500 or 503. Never set it to fail open.
+- **Fail closed.** Keep auth middleware on the default error policy. Never set it to fail open.
 - **Match narrowly.** Leave health checks, webhooks, sign-in and other public routes unmatched. A matcher runs before your code, so unmatched requests cost nothing.
 - **Answer with `reject` or `respond`.** `reject` sends an Encore error (`Unauthenticated` 401, `PermissionDenied` 403). `respond` sends anything else, such as a `302` to the sign-in page for browser routes.
 - **Keep keys in secrets** declared by the gateway service: signing keys, provider secret keys, service-account JSON (`encore-secret`). The gateway service can also own a database or Redis for sessions and call other services.
-- **Treat an unset field as unauthenticated.** Middleware runs only on public requests the gateway routes. Calls between services, cron calls, Pub/Sub deliveries and unexposed routes skip it, and any service can call an unexposed route. A handler that must be protected checks the field itself.
+- **Treat an unset field as unauthenticated.** Calls between services, cron calls, Pub/Sub deliveries and unexposed routes skip the middleware, and any service can call an unexposed route. A handler that must be protected checks the field itself.
 - **The original header still reaches the service.** Delete `Authorization` in the middleware if services shouldn't see the token.
-- **Trace ids, not secrets.** `trace` records the field on spans as `encore.ctx.user`. `pubsub` carries it to subscribers and caps it at 1 KiB; otherwise a field may be 4 KiB, 8 KiB for all fields together.
-- **Clients can't forge the field.** Encore strips client-supplied Request Context where requests enter the app, before middleware runs, and signs it between containers. The SDK clients never send it to third-party hosts.
+- **Trace ids, not secrets.** Turn on `trace` only for fields that hold no token. `pubsub` carries the field to subscribers.
 
 ## Authorization
 
@@ -75,10 +60,7 @@ Every provider has the same shape: verify in on-request, keep its keys in secret
 
 ## Browsers and the Gateway Client
 
-A request with `Authorization` or cookies is credentialed. The gateway allows it only from trusted origins:
-
-- An app frontend that lists the gateway in `gateways` (`encore.frontend.json`, or a service's `frontend` section) is allowed with credentials in every environment (`encore-frontend`).
-- Any other origin goes in the gateway's `cors.allow_origins_with_credentials` (`encore-gateway`). A bare `"*"` is refused.
+A credentialed request (`Authorization` or cookies) is allowed only from an app frontend that lists the gateway, or from an origin in the gateway's `cors.allow_origins_with_credentials` (`encore-gateway`).
 
 Pass the token to a generated Gateway Client with its `auth` option. It runs before every request, so a refreshed token applies without a new client, and it also covers streams: the client packs the headers into the WebSocket handshake and the gateway unpacks them before middleware runs.
 
@@ -111,6 +93,6 @@ With cookies across origins, the browser sends them only with `credentials: "inc
    EOF
    ```
 
-   The first prints `401`. The second reaches the service. With several gateways, `encore check` picks one: under `encore run`, use `curl -i http://edge.localhost:4000/orders`. The service proxy (`http://localhost:4000/<service>/<path>`) skips gateway middleware, so it can't test auth.
+   The first prints `401`. The second reaches the service. Test through the gateway, not the service proxy, which skips middleware.
 3. `encore test` runs the tests above.
 4. In the local development dashboard (`encore dashboard`), the request's trace shows the middleware span and, with `trace` on, `encore.ctx.user` on the downstream spans.

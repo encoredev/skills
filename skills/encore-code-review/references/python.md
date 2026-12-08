@@ -53,4 +53,4 @@ Check each item against the diff. Run `encore check`, `encore test` and the proj
 
 - [ ] Tests use the module-level resources inside test functions, not at import or in session-scoped fixtures; shared state uses `testing.Fixture`.
 - [ ] Calls to other services are mocked in unit tests; cross-service flows live in a system test suite.
-- [ ] `encore_gen/` and `.encore/` are not hand-edited. The lockfile is committed; `secrets.user.toml` is not.
+- [ ] `encore_gen/` and `.encore/` are not hand-edited. The lockfile is committed.

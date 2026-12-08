@@ -1,6 +1,6 @@
 ---
 name: encore-gateway
-description: Encore Cloud SDK gateways - declare the public entry point (`encore.gateway.json`), route requests to services, configure CORS, and write middleware in a service-hosted gateway (matching, hooks, error policy, rate limits, header edits, metering) that passes values downstream as Request Context, in TypeScript, Go, Python or Rust. Use for exposing routes, CORS errors, or edge middleware.
+description: Encore Cloud SDK gateways - declare the public entry point (`encore.gateway.json`), route requests to services, configure CORS, and write middleware in a service-hosted gateway (matching, hooks, error policy, rate limits, header edits, metering) that passes values downstream as Request Context, in TypeScript, Go, Python or Rust. Use for gateway routing, CORS errors, or edge middleware.
 ---
 
 # Gateways and middleware
@@ -22,7 +22,7 @@ For middleware and Request Context code, read `references/<lang>.md` for the gat
 
 Put `encore.gateway.json` in a directory of its own (`gateway/`) or in a service's own directory, never in a directory inside or above a service's (ENC0020). Keys: `name`, `expose` (rules naming a `service`), `cors`, `tags`. Unknown keys are rejected, and the old `"default": true` is refused (ENC0025).
 
-Locally, every gateway is at `http://localhost:4000/<gateway>/<path>` and `http://<gateway>.localhost:4000/<path>`. When the app has one gateway, `encore check`, the MCP `call` tool and system tests use it. With several, `encore check` picks one of them, so test a particular gateway with `curl http://<gateway>.localhost:<port>/<path>` under `encore run`.
+Locally, every gateway is at `http://localhost:4000/<gateway>/<path>` and `http://<gateway>.localhost:4000/<path>`. When the app has one gateway, `encore check`, the MCP `call` tool and system tests use it.
 
 ## Route to services
 

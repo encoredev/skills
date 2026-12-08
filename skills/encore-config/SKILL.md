@@ -43,18 +43,12 @@ Types: strings, numbers, booleans, literal unions, optional and nullable fields,
 Name a service config `<service>.<name>`, and a shared or global config `<name>`:
 
 ```bash
-encore config list                                         # every config and whether it's valid
-encore config show orders.checkout                         # merged value and which file each part came from
-encore config show orders.checkout --env-type production
+encore config show orders.checkout --env-type production  # merged value and which file each part came from
 encore config validate                                     # every file, for every environment type
-encore config schema orders.checkout                       # the JSON Schema Encore derived from the type
 encore config set orders.checkout max_items 20             # writes the user override by default
-encore config set orders.checkout max_items 500 --env-type production
-encore config unset orders.checkout max_items
-encore config link                                         # schema hints for editor completion
 ```
 
-Keys are spelled as the config file spells the field: `max_items` for a Python field, `maxItems` for a TypeScript field `maxItems`. `set` and `unset` take `--base`, `--env-type <type>` or `--env <name>` to write another layer, and keep the rest of the file's formatting.
+`list`, `schema`, `unset` and `link` (editor completion) also exist: `encore config --help`. Keys are spelled as the config file spells the field: `max_items` for a Python field, `maxItems` for a TypeScript field `maxItems`. `set` and `unset` take `--base`, `--env-type <type>` or `--env <name>` to write another layer, and keep the rest of the file's formatting.
 
 ## Environment variables
 

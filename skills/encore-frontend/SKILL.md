@@ -1,6 +1,6 @@
 ---
 name: encore-frontend
-description: Connect a web frontend to an Encore Cloud SDK backend - declare a static frontend (`encore.frontend.json`) or a service-hosted one (Next.js), call gateways through generated typed clients with `@encore.dev/frontend`, gateway URLs for Vite, Next.js, Astro, SvelteKit or Nuxt, and CORS. Use for React or other browser apps calling the backend, or CORS errors.
+description: Connect a web frontend to an Encore Cloud SDK backend - declare a static frontend (`encore.frontend.json`) or a service-hosted one (Next.js), call gateways through generated typed clients with `@encore.dev/frontend`, and gateway URLs for Vite, Next.js, Astro, SvelteKit or Nuxt. Use for React or other browser apps calling the backend.
 ---
 
 # Frontends
@@ -65,13 +65,7 @@ Service code builds links to a frontend with the SDK's frontend URL lookup (`url
 
 ## CORS
 
-CORS is configured per gateway, in `encore.gateway.json` (`encore-gateway`). Defaults:
-
-- Requests without credentials are allowed from any origin.
-- Requests with credentials (cookies, `Authorization`) are allowed only from origins in `cors.allow_origins_with_credentials`, and from frontends that list the gateway.
-- Locally, loopback origins and the app's frontends are allowed automatically.
-
-To debug a CORS error locally, the MCP `cors_check` tool simulates the browser's request for a given origin and explains a rejection (`encore-mcp`). A CORS error from a deployed frontend usually means the frontend's origin isn't listed. Add it to `allow_origins_with_credentials` (one `*` wildcard per entry is allowed, such as `https://*.example.com`), or declare the frontend in the app with the gateway in its `gateways`.
+A frontend that lists a gateway in `gateways` is allowed there with credentials, locally and deployed. Any other origin, and CORS diagnosis, is in `encore-gateway`.
 
 ## Done when
 

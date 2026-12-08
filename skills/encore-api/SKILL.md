@@ -60,10 +60,7 @@ To redact single values: `x-encore: { sensitive: true }` on an OpenAPI schema, p
 
 ## Typed clients
 
-- **Between services:** `"clients": ["catalog"]` in the caller's manifest generates a client per spec of `catalog` into the caller's `encore_gen/clients/`. Regenerate with `encore gen clients`. See `encore-service`.
-- **For frontends:** a frontend that lists a gateway gets that gateway's client (`encore-frontend`).
-
-A route without an OpenAPI, gRPC or GraphQL spec has no typed client. Call it through the SDK's service client by name.
+Each OpenAPI, gRPC or GraphQL spec gets a typed client: for other services through their `clients` list (`encore-service`), and for frontends through the gateway (`encore-frontend`). A plain `http` route has none; call it through the SDK's service client by name.
 
 ## Webhooks
 

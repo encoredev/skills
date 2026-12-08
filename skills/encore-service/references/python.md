@@ -147,5 +147,4 @@ async def product(sku: str):
 - Each process initializes its own runtime: never fork after `import encore` (Gunicorn `--preload`, `multiprocessing` with fork). `encore.run` serves from one process; scale with more instances.
 - Turn off the framework's reloader (`uvicorn --reload`, Django `runserver`). `encore run` restarts the service on change.
 - Import every module that declares a subscription before `encore.run` or `encore.start()` runs. A subscription in a module nobody imports never consumes.
-- Under `encore test`, other services are not running: calls through adapters return 501. Mock them.
 - `asyncio` tasks and `asyncio.to_thread` keep trace and Request Context. For a `threading.Thread` or an executor, run the target through `contextvars.copy_context().run(fn)`.
