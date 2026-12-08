@@ -13,7 +13,7 @@ This skill builds on `encore-gateway`, which covers how to write, match and regi
 
 ## The flow
 
-1. **Host the gateway in a service** that serves the gateway and nothing else (`encore-gateway`, "Middleware in a service-hosted gateway"). The examples below name it `edge` and route `/orders` and `/orders/{*rest}` through it.
+1. **Host the gateway in a service** that serves the gateway and nothing else (`encore-gateway`, "Middleware in a service-hosted gateway"). The examples below name it `edge` and route `/orders`, `/orders/{*rest}` and `/admin/{*rest}` through it.
 
 2. **Declare the identity field once**, in the gateway service, at module scope, with the literal name `"user"`. Hold an id, an email, a tenant and a role or two. Never the raw token: services that need more look the user up by id.
 
@@ -81,6 +81,6 @@ Pass the token to a generated Gateway Client with its `auth` option. It runs bef
    EOF
    ```
 
-   The first prints `401`. The second reaches the service. Test through the gateway, not the service proxy, which skips middleware.
+   The first prints `401`. The second reaches the service. With several gateways, run the same requests against `http://edge.localhost:<port>` under `encore run`. The service proxy skips middleware, so it can't test auth.
 3. `encore test` runs the tests above.
 4. In the local development dashboard (`encore dashboard`), the request's trace shows the middleware span and, with `trace` on, `encore.ctx.user` on the downstream spans.

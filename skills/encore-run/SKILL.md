@@ -60,7 +60,7 @@ Then run `encore test` (`encore-testing`).
 | Metrics | `encore metrics get <service>.<metric> --since 5m` |
 | Dashboard: API explorer, traces, architecture, database explorer | `encore dashboard` (prints its URL) |
 | An error code | `encore explain ENC0020` |
-| Postgres, Pub/Sub, buckets, cron | The resource's skill, or `encore postgres\|pubsub\|objects\|cron --help` |
+| Postgres, Pub/Sub, buckets, cron | The resource's skill, or `encore postgres --help`, `encore pubsub --help`, `encore objects --help`, `encore cron --help` |
 
 Poll asynchronous effects, such as a subscriber writing a row, with a bounded retry rather than a single sleep.
 
