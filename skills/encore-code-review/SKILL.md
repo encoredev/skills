@@ -22,7 +22,7 @@ A parse error or a failing test is the first finding. The parser already reports
 ## Checklist
 
 **Version**
-- No Encore v1 code in a Cloud SDK app: `api()` from `encore.dev/api`, `~encore/clients`, `encore.service.ts`, `//encore:api`, `encore.app` without `.json`, `SQLDatabase` from `encore.dev/storage/sqldb`, `CacheCluster`. Each needs its Cloud SDK equivalent (`encore-migrate`).
+- No Encore v1 code in a Cloud SDK app: `api()` from `encore.dev/api`, `~encore/clients`, `encore.service.ts`, `//encore:api public` (or `private`, `auth`), `encore.app` without `.json`, `SQLDatabase` from `encore.dev/storage/sqldb`, `CacheCluster`. Each needs its Cloud SDK equivalent (`encore-migrate`).
 
 **Manifests**
 - `encore.service.json` has the right `lang` and a start command that runs the real server.

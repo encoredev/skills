@@ -23,8 +23,6 @@ static LICENSE: Secret = Secret::new("License").global();
 - The doc comment on the `static` is the description shown where values are managed. `.description("...")` does the same; if both are present, the doc comment wins. Say what the secret is, who issues it, and how to rotate it.
 - `.tag("key", "value")` adds a policy tag.
 
-TOML entries: a service secret goes under `[<service>]`, a shared or global one under `[shared]`. `encore secret set billing.StripeKey` for the service's own, `encore secret set SendgridKey` for an app-wide one.
-
 ## Read
 
 ```rust

@@ -12,7 +12,7 @@ Encore runs the infrastructure an app declares in its code: locally under `encor
 Look at the app root:
 
 - **`encore.app.json`:** a Cloud SDK app. These skills apply.
-- **`encore.app` (no `.json`), `encore.dev/api` imports, `//encore:api` comments or `encore.service.ts` files:** an Encore v1 app. These skills don't apply. Tell the person, and offer either the v1 skills (`npx skills add encoredev/skills-v1`) or a move to the Cloud SDK (`encore-migrate`).
+- **`encore.app` (no `.json`), `encore.dev/...` imports, `//encore:api public` (or `private`, `auth`) directives or `encore.service.ts` files:** an Encore v1 app. These skills don't apply. Tell the person, and offer either the v1 skills (`npx skills add encoredev/skills-v1`) or a move to the Cloud SDK (`encore-migrate`).
 - **Neither:** not an Encore app yet. Use `encore-create-app`.
 
 `encore version` prints `2.x` for the Encore CLI that runs Cloud SDK apps. If it prints `1.x`, or `encore` is missing, use `encore-install`.

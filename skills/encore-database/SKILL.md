@@ -63,5 +63,5 @@ Enable an extension with `CREATE EXTENSION` in a migration. Locally, Encore runs
 
 1. `encore debug meta --format json` lists the database under its service.
 2. `encore run new`, then `echo '\d <table>' | encore postgres shell --database <db>` or the dashboard's database explorer shows the schema.
-3. `encore check 'curl -X POST /<a route that writes> -i; curl /<a route that reads> -i'` returns what was written. The trace shows each SQL query.
+3. `encore check 'curl /orders -X POST --json <body> -i; curl /orders/1 -i'` (with the app's own write and read routes) returns what was written. The trace shows each SQL query.
 4. `encore test` runs against a fresh, migrated test database.

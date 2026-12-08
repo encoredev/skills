@@ -1,6 +1,6 @@
 ---
 name: encore-migrate
-description: Move a backend onto the Encore Cloud SDK - adopt an Express, Fastify, NestJS, FastAPI, Django, net/http or Axum app in place, replace its Compose databases, queues and buckets one resource at a time, run the `encore migrate` assistant, or upgrade an Encore v1 app (`encore.app`, `encore.dev/api`, `//encore:api`) to the Cloud SDK. Use for any migration to Encore or from Encore v1.
+description: Move a backend onto the Encore Cloud SDK - adopt an Express, Fastify, NestJS, FastAPI, Django, net/http or Axum app in place, replace its Compose databases, queues and buckets one resource at a time, run the `encore migrate` assistant, or upgrade an Encore v1 app (`encore.app`, `encore.dev/api`, `//encore:api public`) to the Cloud SDK. Use for any migration to Encore or from Encore v1.
 ---
 
 # Migrate to the Cloud SDK
@@ -20,7 +20,7 @@ Then follow their choice. Don't run both on the same checkout at once: the assis
 
 Needs: an Encore app (`encore.app.json`; run `encore app init` first), a git repository (uncommitted changes are fine), and a coding agent that speaks ACP (Claude Code, Codex, Gemini CLI, Copilot, Cursor, OpenCode, ...) installed and signed in on this machine. Services in TypeScript, Go, Python and Rust move; other services and frontends are listed with the reason and stay as they are.
 
-Run `encore migrate` from a shell that has the `PATH` and API keys the person's agent needs: the migration agent starts in the environment of the shell that ran it. If yours lacks them, ask the person to run it in their own terminal. It opens the Migration page of the development dashboard and prints its URL; give the person the URL. There the person picks the agent, approves a plan of **phases** (services others depend on first), answers questions (incompatible swaps, anything that copies or deletes data, a failing baseline check), and reviews and commits each phase. Each service moves in its own git worktree under `~/.encore/worktrees/`, swaps one resource at a time against a baseline check, and is merged into the checkout at the end of the phase. The agents run inside the Encore daemon and never commit, push, move production data or deploy.
+Run `encore migrate` from a shell that has the `PATH` and API keys the person's agent needs: the migration agent starts in the environment of the shell that ran it. If yours lacks them, ask the person to run it in their own terminal. It opens the Migration page of the development dashboard and prints its URL; give the person the URL. There the person picks the agent, approves a plan of **phases** (services others depend on first), answers questions (incompatible swaps, anything that copies or deletes data, a failing baseline check), and reviews and commits each phase. Each service moves in its own git worktree under `~/.encore/worktrees/`, swaps one resource at a time against a baseline check, and is merged into the checkout at the end of the phase. The agents run inside the Encore daemon and never commit, push, move production data or deploy. The agent's permission requests can be answered only on that page; questions can also be answered with `encore migrate answer`.
 
 While it runs, leave the code to the assistant: the checkout changes only when a phase merges. From the terminal:
 
@@ -44,7 +44,7 @@ When migrating in this conversation:
 | Starting point | Path |
 | --- | --- |
 | A backend with no Encore in it | **A**, then **B** for its infrastructure |
-| An Encore v1 app: `encore.app` with no `.json`, `encore.dev/...` imports, `//encore:api` | **C** |
+| An Encore v1 app: `encore.app` with no `.json`, `encore.dev/...` imports, `//encore:api public` | **C** |
 | A large system moving gradually | **A** for one service at a time, starting with a low-risk, frequently changed service with clear boundaries. Unmoved parts stay where they are and talk to it over HTTP or gRPC. |
 
 ## A. Run the existing app under Encore

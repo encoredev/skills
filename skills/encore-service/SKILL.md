@@ -83,6 +83,6 @@ To build external links in code, such as webhook callbacks and password-reset li
 2. `encore check 'curl /orders -i'` returns the expected response through the gateway. Locally, `http://localhost:4000/<service>/<path>` reaches the service directly, exposed or not.
 3. In `encore dashboard`, a call between services shows as one trace across both. Under `encore run`, the MCP `propagation` tool lists calls that lost their trace or Request Context, with the caller and a fix.
 
-Under `encore test`, calls to other services answer `501` unless mocked (`encore-testing`).
+In a service's own tests, calls to other services answer `501` unless mocked; a system test runs them for real (`encore-testing`).
 
 If the service never becomes ready, check that it listens on `ENCORE_LISTEN_ADDR` and that `dev` starts the right command. `encore logs --svc <name>` shows its output.

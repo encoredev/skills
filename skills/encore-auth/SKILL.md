@@ -13,7 +13,7 @@ This skill builds on `encore-gateway`, which covers how to write, match and regi
 
 ## The flow
 
-1. **Host the gateway in a service** that serves the gateway and nothing else, and route the other services' paths through it (`encore-gateway`, "Middleware in a service-hosted gateway").
+1. **Host the gateway in a service** that serves the gateway and nothing else (`encore-gateway`, "Middleware in a service-hosted gateway"). The examples below name it `edge` and route `/orders` and `/orders/{*rest}` through it.
 
 2. **Declare the identity field once**, in the gateway service, at module scope, with the literal name `"user"`. Hold an id, an email, a tenant and a role or two. Never the raw token: services that need more look the user up by id.
 
@@ -29,7 +29,6 @@ This skill builds on `encore-gateway`, which covers how to write, match and regi
 - **Keep keys in secrets** declared by the gateway service: signing keys, provider secret keys, service-account JSON (`encore-secret`). The gateway service can also own a database or Redis for sessions and call other services.
 - **Treat an unset field as unauthenticated.** Calls between services, cron calls, Pub/Sub deliveries and unexposed routes skip the middleware, and any service can call an unexposed route. A handler that must be protected checks the field itself.
 - **The original header still reaches the service.** Delete `Authorization` in the middleware if services shouldn't see the token.
-- **Trace ids, not secrets.** Turn on `trace` only for fields that hold no token. `pubsub` carries the field to subscribers.
 
 ## Authorization
 
@@ -62,18 +61,7 @@ Every provider has the same shape: verify in on-request, keep its keys in secret
 
 A credentialed request (`Authorization` or cookies) is allowed only from an app frontend that lists the gateway, or from an origin in the gateway's `cors.allow_origins_with_credentials` (`encore-gateway`).
 
-Pass the token to a generated Gateway Client with its `auth` option. It runs before every request, so a refreshed token applies without a new client, and it also covers streams: the client packs the headers into the WebSocket handshake and the gateway unpacks them before middleware runs.
-
-```ts
-import { Client } from "../encore_gen/gateway/edge";
-
-export const client = new Client({
-  baseURL: import.meta.env.VITE_ENCORE_GATEWAY_URL_EDGE,
-  auth: async () => ({ Authorization: `Bearer ${await getToken()}` }),
-});
-```
-
-With cookies across origins, the browser sends them only with `credentials: "include"`: give the client a `fetcher` that sets it.
+Pass the token to a generated Gateway Client with its `auth` option. It runs before every request, so a refreshed token applies without a new client, and it also covers streams: the client packs the headers into the WebSocket handshake and the gateway unpacks them before middleware runs. With cookies across origins, give the client a `fetcher` that sets `credentials: "include"`. `references/typescript.md` has both clients.
 
 ## Testing
 

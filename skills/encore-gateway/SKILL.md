@@ -88,7 +88,7 @@ To diagnose a CORS refusal, call the MCP `cors_check` tool under `encore run`: i
 Request Context carries typed values, such as the authenticated user or tenant, from the gateway to every service the request reaches.
 
 - Declare a field once at module scope with a kebab-case literal name (`"user"`). Other services, in any language, reference it by that name.
-- Encore strips client-supplied Request Context where requests enter the app, and signs it between containers. Clients can't forge it.
+- Encore strips client-supplied Request Context where requests enter the app, and signs it between containers. Clients can't forge it. The SDK's clients send it only to the app's own services, never to third-party hosts.
 - Options: carry the field on Pub/Sub messages published while it is set, and record it on spans as `encore.ctx.<name>`. Never record secrets on spans.
 - Each field encodes to at most 4 KiB (1 KiB on Pub/Sub), and all fields on a request together to at most 8 KiB. Store an id and a few claims, not whole profiles.
 - A service receives the fields only when its HTTP server is wrapped with the SDK's tracing instrumentation (`encore-service`).
