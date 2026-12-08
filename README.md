@@ -61,7 +61,7 @@ Start with `encore-getting-started`: it checks which Encore version the app uses
 | `encore-run` | Run locally, check changes with `encore check`, read logs, traces and metrics, run a subset of services |
 | `encore-deploy` | Log in, link the app, deploy, fix failed deploys, connect AWS or GCP |
 | `encore-self-host` | Build Docker images, write the infra config, and run the app on your own infrastructure |
-| `encore-mcp` | Connect the local and Platform MCP tools to your agent |
+| `encore-mcp` | Connect `encore mcp` to your agent and sign in to its Platform tools |
 | `encore-migrate` | Adopt Encore in an existing backend, or upgrade an Encore v1 app |
 
 ### Building

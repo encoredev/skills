@@ -44,7 +44,7 @@ The SDK registers no OpenTelemetry globals. To get spans and metrics from the fr
 | Where | How |
 | --- | --- |
 | Locally | `encore logs`, `encore traces`, `encore metrics`, or `encore dashboard` (`encore-run`, "Inspect") |
-| Deployed | `encore logs --env <env>` streams logs. Traces and metrics are in the Platform Dashboard and the Encore Platform MCP server (`encore-mcp`). |
+| Deployed | `encore logs --env <env>` streams logs. Traces and metrics are in the Platform Dashboard and the Encore MCP server's Platform tools (`encore-mcp`). |
 | Self-hosted | Wherever the infra config's OTLP destinations point (`encore-self-host`) |
 
 ## Export and sampling on the Encore Platform

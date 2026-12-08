@@ -79,7 +79,7 @@ The Encore CLI still runs a v1 app as it is, so the app keeps working while it m
 5. **Service calls:** replace `~encore/clients` and cross-service Go calls with generated clients (`"clients": ["billing"]`) or the SDK's service client.
 6. **Auth handlers and middleware:** they move to a service-hosted gateway (`encore-auth`). Auth data passes to services as Request Context.
 7. **Resources:** new import paths and constructors. Migrations stay where they are. Pub/Sub handlers receive a message wrapper. Cache clusters and keyspaces become Redis databases. The v1 `secrets` struct becomes explicit declarations. CUE config becomes `<name>.config.toml`.
-8. **CLI:** `encore app create` → `encore app new` or `encore app init`; `encore app link` → `encore platform link`; `encore db` → `encore postgres`; `encore gen client` → `encore gen clients`, driven by `clients`; `encore mcp start` → `encore mcp` (stdio, local and Encore Platform tools) or the daemon's HTTP MCP server (`encore-mcp`).
+8. **CLI:** `encore app create` → `encore app new` or `encore app init`; `encore app link` → `encore platform link`; `encore db` → `encore postgres`; `encore gen client` → `encore gen clients`, driven by `clients`; `encore mcp start` → `encore mcp`, one stdio server at user scope for the local and Platform tools, with `encore mcp login` for the Platform tools (`encore-mcp`).
 
 For the construct-by-construct mapping, read `references/from-v1-<lang>.md` for the app's language (`typescript` or `go`; v1 had no Python or Rust).
 
