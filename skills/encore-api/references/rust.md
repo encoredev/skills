@@ -4,7 +4,7 @@
 use encore::{ErrCode, Error};
 ```
 
-The Rust SDK has no API framework. Pass an axum `Router` (or any Tower service) to `encore::run`, as `encore-service` shows. The specs in `encore.service.json` describe what that router serves; nothing in Rust code declares a route to Encore.
+Pass an axum `Router` (or any Tower service) to `encore::run`, as `encore-service` shows. The specs in `encore.service.json` describe what that router serves; nothing in Rust code declares a route to Encore.
 
 ## HTTP passthrough
 

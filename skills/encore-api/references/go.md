@@ -7,7 +7,7 @@ import (
 )
 ```
 
-A Go service serves its API with `net/http` or the app's router, passed to `encore.Run` (see `encore-service`). The specs in `encore.service.json` describe what that router serves. Only a service with `"type": "encore-api"` declares its routes in Go (see the last section).
+A Go service serves its API with `net/http` or the app's router, passed to `encore.Run` (see `encore-service`). The specs in `encore.service.json` describe what that router serves.
 
 ## HTTP passthrough
 
@@ -154,52 +154,3 @@ Expose the webhook path on a gateway, and publish to a topic if the work is slow
 - Compare signatures with `hmac.Equal`, never `==` or `bytes.Equal`.
 - Locally, an unset secret's `Value()` is `""`, so every signature check fails until you set it. In deployed environments, `Value()` panics when the secret is unset.
 - With a router other than `ServeMux`, call `tracing.SetRoute` with the route template so spans aren't all named after the method.
-
-## The API framework (`"type": "encore-api"`)
-
-A service whose manifest sets `"type": "encore-api"` declares typed endpoints with `framework.encore.dev/v2/api` (`go get framework.encore.dev/v2`). Declare exactly one package-level `api.Service[S]` (or `api.Stateless`) anywhere in the service directory, bind it in the service's own `main`, and pass the `*api.Server` to `encore.Run`:
-
-```go
-type Service struct{ store Store }
-
-var API = api.Service[*Service]{
-	Expose: []string{"api"},
-	Routes: api.Routes[*Service]{
-		"GET /users/{id}":           {Tags: api.Tags{"access": "public"}, Handle: api.Handler((*Service).Get)},
-		"POST /users":               {BodyLimit: 64 * api.KiB, Handle: api.Handler((*Service).Create)},
-		"POST /webhooks/{provider}": {Handle: api.Raw((*Service).Webhook)}, // raw: no body limit
-	},
-	Groups: api.Groups[*Service]{
-		"/admin": {Expose: []string{"admin"}, Tags: api.Tags{"access": "admin"}, Routes: adminRoutes},
-	},
-}
-
-type GetParams struct {
-	ID     int64  `path:"id"`
-	Locale string `header:"Accept-Language"`
-	Fields []string // untagged: query on GET/HEAD/DELETE, JSON body otherwise
-}
-
-func (p *GetParams) Validate() error { // optional; runs before the handler
-	if p.ID <= 0 {
-		return &errs.Error{Code: errs.InvalidArgument, Message: "bad id"}
-	}
-	return nil
-}
-
-func (s *Service) Get(ctx context.Context, p *GetParams) (*User, error) { return s.store.Find(ctx, p.ID) }
-
-func main() {
-	if err := encore.Run(API.Bind(&Service{store: newStore()})); err != nil {
-		log.Fatal(err)
-	}
-}
-```
-
-- Route keys are `"METHOD /path"`, `"M1,M2 /path"` or `"/path"`; `{name}` binds a `path:"name"` field and a final `{*name}` takes the rest. Request fields also take `query`, `header` and `cookie` tags; response fields take `header`, `cookie` and `encore:"httpstatus"`, and the rest is the JSON body.
-- Adapters: `api.Handler`, `api.NoReq`, `api.NoResp`, `api.Void`, `api.Raw` and `api.HandleStream{In,Out,InOut}*` (WebSocket); `api.Func*` for `api.Stateless`, bound with `API.Bind()`. Mount a subpackage's `api.Group[C]` with `api.Sub`.
-- `Expose`, `Tags` (key-value, read by policies and middleware), `Sensitive`, `BodyLimit` (default 2 MiB, `api.NoBodyLimit` for none; not on raw or stream routes) and `Use` inherit from service to group to route; a route's `Expose: []string{}` makes it internal. `api.expose` rules in the manifest still apply. Mark one field sensitive with `encore:"sensitive"`.
-- Return `*errs.Error` from `framework.encore.dev/v2/errs`. Other errors become `500 internal`, apart from those `errs.Code` maps (`sql.ErrNoRows`, SQLSTATE, context errors).
-- Middleware: `srv.Use(mw)` for every request, `srv.UseFor(api.Tag("access", "admin"), mw)` for matching endpoints (`api.Exposed`, `api.Gateway`, `api.HasTag`, `api.And`/`Or`/`Not`), `api.EndpointFromContext(ctx)` for the matched endpoint's tags.
-- `API.Bind` returns an `*api.Server`, an `http.Handler`, so tests use `httptest.NewServer(API.Bind(svc))` or call the methods directly; `framework.encore.dev/v2/api/apitest` makes in-memory streams. Don't wrap the server in `otelhttp`.
-- `//encore:api` directives are Encore v1, and the parser rejects them here; see `encore-migrate`.

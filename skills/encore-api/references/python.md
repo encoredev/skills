@@ -1,6 +1,6 @@
 # APIs in Python
 
-Encore for Python has no API framework. The service's web framework (FastAPI, Django, Flask, Starlette) owns routes, validation and error responses. `encore.service.json` only describes what the service serves (`api.specs`) and which gateway routes reach it (`api.expose`). Serve the app with `encore.run(app)`; see `encore-service`.
+The service's web framework (FastAPI, Django, Flask, Starlette) owns routes, validation and error responses. `encore.service.json` only describes what the service serves (`api.specs`) and which gateway routes reach it (`api.expose`). Serve the app with `encore.run(app)`; see `encore-service`.
 
 ```python
 import encore

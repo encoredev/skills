@@ -29,6 +29,5 @@ var settle = cron.NewJob("settle", cron.JobConfig{
 
 - Write the map inline. A variable or a map built at runtime can't be read statically. Tags aren't visible at runtime.
 - Tag the declaration, not a `Named(...)` reference.
-- In an `encore-api` service, tag endpoints with `Tags: api.Tags{"access": "admin"}` on `api.Service`, `api.Group` or `api.Route`, also as literals. They merge down to the route into the endpoint's `effective_tags`.
 
 Check the result with `encore policy check`. A violation points at the Go line that uses the resource.

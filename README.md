@@ -69,7 +69,7 @@ Start with `encore-getting-started`: it checks which Encore version the app uses
 | Skill | What it does |
 | --- | --- |
 | `encore-service` | Service manifests, framework start-up, tracing, shutdown, calls between services |
-| `encore-api` | Expose routes on gateways, OpenAPI, gRPC, GraphQL, the TypeScript and Go API framework, typed clients, webhooks |
+| `encore-api` | Expose routes on gateways, OpenAPI, gRPC, GraphQL, typed clients, webhooks |
 | `encore-gateway` | Gateways, CORS, CSRF and path checks, middleware, Request Context |
 | `encore-auth` | Sign-in in gateway middleware, JWTs, sessions, the user in services and tests |
 | `encore-database` | Postgres, migrations, queries, transactions, ORMs |

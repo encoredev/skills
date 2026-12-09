@@ -7,8 +7,6 @@ description: Expose an Encore Cloud SDK service's API - `api.specs` (HTTP passth
 
 Routes are written in the service's own web framework. `encore.service.json` tells Encore what the service serves (`api.specs`) and where it is reachable from outside (`api.expose`). For framework code, validation and webhooks in the app's language, read `references/<lang>.md` (`typescript`, `go`, `python`, `rust`).
 
-A TypeScript or Go service can instead declare typed endpoints with Encore's API framework: `"type": "encore-api"` in the manifest, no `api.specs`, and endpoints from `@encore.dev/framework` or `framework.encore.dev/v2/api`. Encore derives the specs, catalog and clients from the code, and its endpoints take policy `tags`. Route them with `api.expose` rules; Go can also name gateways in each route's `Expose`. Prefer the app's existing framework; use this for new services that want typed endpoints, or to keep v1-style endpoints in a move from Encore v1.
-
 ## Specs: what the service serves
 
 | `type` | Keys | Notes |

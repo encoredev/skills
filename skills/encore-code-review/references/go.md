@@ -5,7 +5,6 @@ Parse the app first (`encore debug meta --format json`): the parser rejects most
 ## Imports and framework
 
 - [ ] Imports come from `sdk.encore.dev/v2/...`. Flag `encore.dev/...` (v1), `encore.dev/rlog`, `encore.dev/beta/errs` and any `//encore:` directive. See `encore-migrate`.
-- [ ] A service with `"type": "encore-api"` declares exactly one package-level `api.Service[S]` or `api.Stateless`, binds it in `main` with `encore.Run(API.Bind(svc))`, and names gateways in `Expose` (ENC0045).
 - [ ] No edits under `encore_gen/` or `.encore/`. Regenerate with `encore gen clients`.
 
 ## Declarations

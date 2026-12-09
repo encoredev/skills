@@ -1,6 +1,6 @@
 # APIs in TypeScript
 
-A TypeScript service serves its API with its own framework (Express, Fastify, Hono, NestJS, `node:http`), usually through `await run(app)` from `@encore.dev/sdk` (see `encore-service`). The `api.specs` entry describes what that server answers; nothing in the TypeScript code declares routes to Encore. The exception is a service with `"type": "encore-api"`, which declares endpoints with `@encore.dev/framework` (last section).
+A TypeScript service serves its API with its own framework (Express, Fastify, Hono, NestJS, `node:http`), usually through `await run(app)` from `@encore.dev/sdk` (see `encore-service`). The `api.specs` entry describes what that server answers; nothing in the TypeScript code declares routes to Encore.
 
 ## HTTP passthrough
 
@@ -60,7 +60,7 @@ Handle `ObjectNotFound` (buckets) and `CallError` (generated clients, `err.code 
 
 ## Sensitive endpoints and values
 
-Mark sensitivity in the spec (`"sensitive": true`, OpenAPI `x-encore`, the `encore.sensitive` proto option); TypeScript code adds nothing, except in the API framework (last section). Keep secrets and tokens out of log fields too: `@encore.dev/sdk/log` writes fields without redaction.
+Mark sensitivity in the spec (`"sensitive": true`, OpenAPI `x-encore`, the `encore.sensitive` proto option); TypeScript code adds nothing. Keep secrets and tokens out of log fields too: `@encore.dev/sdk/log` writes fields without redaction.
 
 ## Receiving webhooks
 
@@ -92,46 +92,3 @@ app.use(express.json()); // after the webhook route
 ```
 
 With a fetch handler (Hono, Bun), read `new Uint8Array(await c.req.arrayBuffer())` and pass that to the provider SDK (for example Stripe's `constructEventAsync`). Expose the webhook path on a gateway, and use `url("api")` from `@encore.dev/sdk/gateways` to build the callback URL you register with the provider.
-
-## The API framework (`"type": "encore-api"`)
-
-A service whose manifest sets `"type": "encore-api"` declares endpoints with `api()` from `@encore.dev/framework` (install `@encore.dev/framework` next to the SDK). Encore generates the service's entry and runs it with Bun, so it needs no `entry` and Bun must be installed.
-
-```ts
-import { api, APIError, type Header, type Query, type Min, type MinLen, type IsEmail } from "@encore.dev/framework";
-
-interface GetParams {
-  id: number;                          // path parameter :id
-  locale?: Header<"Accept-Language">;
-  limit?: Query<number> & Min<1>;
-}
-
-export const get = api(
-  { method: "GET", path: "/users/:id" },
-  async (p: GetParams): Promise<User> => {
-    const user = await find(p.id);
-    if (!user) throw APIError.notFound("no such user");
-    return user;
-  },
-);
-
-interface CreateParams { name: string & MinLen<1>; email: string & IsEmail }
-
-export const create = api(
-  { method: "POST", path: "/users", bodyLimit: 1024 },
-  async (p: CreateParams): Promise<User> => insertUser(p),
-);
-
-export const hook = api.raw(
-  { method: "POST", path: "/webhooks/stripe" },
-  async (req, resp) => { /* Node IncomingMessage / ServerResponse */ resp.end("ok"); },
-);
-```
-
-- The framework decodes and validates requests against the parameter type (markers `Header`, `Query`, `Cookie`, `Min`, `Max`, `MinLen`, `MaxLen`, `IsEmail`, `IsURL`, `StartsWith`, `EndsWith`, `MatchesRegexp`) and answers `400` on invalid input.
-- Throw `APIError` (`APIError.notFound(...)`, `new APIError(ErrCode.Internal, msg)`); any other error becomes `500 internal`.
-- `api()` options: `method`, `path` (default `/<service>.<endpoint>`), `tags` (key-value, `{ access: "admin" }`, read by policies and middleware), `sensitive` (keeps the whole request and response out of traces), `bodyLimit` (default 2 MiB, `null` for none). `expose: true` is refused (ENC0028); expose with `api.expose` rules in the manifest.
-- Mark a single field sensitive with a `/** @sensitive */` JSDoc tag on the property; traces redact it in bodies, headers, query and path parameters.
-- `api.streamIn`, `api.streamOut` and `api.streamInOut` declare WebSocket endpoints that exchange JSON messages (`for await (const msg of stream)`, `stream.send(...)`); options as `api()` minus `method` and `bodyLimit`.
-- Middleware: default-export `new Service({ middlewares: [middleware({ target: { tags: { access: "admin" } } }, async (req, next) => next(req))] })` from the service's `index.ts`. A target tag value of `true` matches any endpoint that sets the key.
-- Auth handlers don't exist here; authenticate in gateway middleware (`encore-gateway`) and read the Request Context field in the endpoint.

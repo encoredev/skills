@@ -1,6 +1,6 @@
 # Services in Python
 
-The SDK is the `encore-dev` package, imported as `encore`. It needs Python 3.9 or later. It has no API framework: keep FastAPI, Django, Flask or whatever the service already uses.
+The SDK is the `encore-dev` package, imported as `encore`. It needs Python 3.9 or later. Keep FastAPI, Django, Flask or whatever the service already uses.
 
 ```shell
 uv add encore-dev            # or: uv add 'encore-dev[httpx]' for service calls

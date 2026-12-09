@@ -15,7 +15,6 @@ A Go service needs no build or run settings. Encore builds and runs the `main` p
 | `package` | The `main` package `encore run` runs and `encore build` builds, relative to the service root. Default `"."`. |
 | `test.packages` | Packages `encore test` tests. Default `["./..."]`. |
 | `build.cmd` | Replaces `go build`. Write the output to `$ENCORE_OUTPUT_DIR` and set top-level `start`. |
-| `type` | `"encore-api"` only for a service written with Encore's API framework (`framework.encore.dev/v2`). Leave it out otherwise. |
 
 ```json
 {

@@ -10,9 +10,9 @@ A policy is a rule about the app that Encore checks every time it reads the code
 ## Domains and tags
 
 - **Domain:** a directory with `encore.domain.json` (`name`, optional `description`, `tags`, `policies`). Everything declared below it belongs to it. Domains nest, and their ids are the names joined by `/`: `billing/payments`. The app is the root domain, with id `""`. A domain can't sit inside a service's directory. Domains don't change how the app builds or runs.
-- **Tags:** string key/value pairs on domains (`encore.domain.json`), services and frontends (their manifest's `tags`), resources (the `tags` option of every resource declaration, written as literals), and endpoints of an API framework service (`encore-api`: `tags` in TypeScript's `api()` options, `Tags: api.Tags{...}` on Go's `api.Service`, `api.Group` and route). Keys and values use lowercase letters, digits, `_` and `-`, at most 63 characters; keys start with a letter and values may be empty. At most 32 tags per declaration, and keys starting with `encore` are reserved. Tag the declaration, not a `named` reference.
+- **Tags:** string key/value pairs on domains (`encore.domain.json`), services and frontends (their manifest's `tags`), and resources (the `tags` option of every resource declaration, written as literals). Keys and values use lowercase letters, digits, `_` and `-`, at most 63 characters; keys start with a letter and values may be empty. At most 32 tags per declaration, and keys starting with `encore` are reserved. Tag the declaration, not a `named` reference.
 - For the tag syntax on resource declarations in the app's language, read `references/<lang>.md` (`typescript`, `go`, `python`, `rust`).
-- `tags` is what something declares itself. `effective_tags` merges its domains' tags, outermost first, then its own (an endpoint's: domains, the service's manifest tags, then its own; a Go endpoint's own already merge its `api.Service` and `api.Group` tags). Policies usually read `effective_tags`. A missing tag reads as `""`, and `has(self.tags.x)` tests whether it is set.
+- `tags` is what something declares itself. `effective_tags` merges its domains' tags, outermost first, then its own. Policies usually read `effective_tags`. A missing tag reads as `""`, and `has(self.tags.x)` tests whether it is set.
 
 ## Writing a policy
 

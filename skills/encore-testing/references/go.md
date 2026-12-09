@@ -58,8 +58,6 @@ func TestHandler(t *testing.T) {
 
 Set path values with `req.SetPathValue` when calling a `ServeMux` handler directly, or route through the mux with `mux.ServeHTTP(rec, req)`.
 
-In an `encore-api` service, call the methods directly, or serve the bound tree with `httptest.NewServer(API.Bind(svc))`. Test stream endpoints in memory with `apitest.StreamIn`, `StreamOut` and `StreamInOut` from `framework.encore.dev/v2/api/apitest`.
-
 ## Pub/Sub
 
 In unit tests, publishing records messages and nothing is delivered. `encoretest.Published(ctx, topic)` returns `[]pubsub.Message[T]`. `encoretest.Deliver(ctx, sub)` runs the handler on undelivered messages in order and returns how many it handled; it stops at the first handler error, which leaves that message for the next `Deliver` with `DeliveryAttempt` raised. Keep the subscription in a variable (`var SendReceipt = pubsub.NewSubscription(...)`) so the test can name it.

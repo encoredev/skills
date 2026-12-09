@@ -19,7 +19,6 @@ Keep the project's package manager, lockfile and scripts. The SDK runs on Node.j
 | `build.script` / `build.cmd` | Replaces bundling. Set top-level `start` (`["node", "dist/server.js"]`) since Encore can't start your output. |
 | `build.bundle` | `{ "external": [...], "inline": [...] }` to keep packages out of or force them into the bundle. |
 | `build.hoist`, `build.install` | Extra top-level packages; `false` or a custom install command. |
-| `type: "encore-api"` | The service uses `@encore.dev/framework` and needs no `entry` (see `encore-api`). |
 
 Without `entry` or `dev`, `encore run` starts a stand-in that answers `200 OK` to everything. Set one of them.
 
