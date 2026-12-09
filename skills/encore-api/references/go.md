@@ -201,5 +201,5 @@ func main() {
 - `Expose`, `Tags` (key-value, read by policies and middleware), `Sensitive`, `BodyLimit` (default 2 MiB, `api.NoBodyLimit` for none; not on raw or stream routes) and `Use` inherit from service to group to route; a route's `Expose: []string{}` makes it internal. `api.expose` rules in the manifest still apply. Mark one field sensitive with `encore:"sensitive"`.
 - Return `*errs.Error` from `framework.encore.dev/v2/errs`. Other errors become `500 internal`, apart from those `errs.Code` maps (`sql.ErrNoRows`, SQLSTATE, context errors).
 - Middleware: `srv.Use(mw)` for every request, `srv.UseFor(api.Tag("access", "admin"), mw)` for matching endpoints (`api.Exposed`, `api.Gateway`, `api.HasTag`, `api.And`/`Or`/`Not`), `api.EndpointFromContext(ctx)` for the matched endpoint's tags.
-- `API.Bind` returns a plain `http.Handler`, so tests use `httptest.NewServer(API.Bind(svc))` or call the methods directly; `framework.encore.dev/v2/api/apitest` makes in-memory streams. Don't wrap the server in `otelhttp`.
+- `API.Bind` returns an `*api.Server`, an `http.Handler`, so tests use `httptest.NewServer(API.Bind(svc))` or call the methods directly; `framework.encore.dev/v2/api/apitest` makes in-memory streams. Don't wrap the server in `otelhttp`.
 - `//encore:api` directives are Encore v1, and the parser rejects them here; see `encore-migrate`.

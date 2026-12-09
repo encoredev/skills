@@ -18,7 +18,7 @@ Serve every operation in the document at its path and method. Each `operationId`
 
 ## gRPC
 
-Serve gRPC without TLS (h2c): `await run(connectNodeAdapter({ routes }))` with Connect (`run` serves HTTP/1.1 and h2c on one port), or `@grpc/grpc-js` with `ServerCredentials.createInsecure()` on `listenAddr()`, after `await start()` and with `server.tryShutdown` in `onShutdown` (`encore-service`, "Your own server"). Callers use generated clients, which need `@bufbuild/protobuf`, `@connectrpc/connect` and `@connectrpc/connect-node`. Generated message schemas live in the caller's `encore_gen/protos/<proto path>_pb.ts`; build messages with protobuf-es's `create`, `anyPack`, `anyUnpack` and `isMessage`. gRPC status details arrive on `CallError.grpcDetails`.
+Serve gRPC without TLS (h2c): `await run(connectNodeAdapter({ routes }))` with Connect (`run` serves HTTP/1.1 and h2c on one port), or `@grpc/grpc-js` with `ServerCredentials.createInsecure()` on `listenAddr()`, after `await start()` and with `server.tryShutdown` in `onShutdown` (`encore-service`, "Your own server"); grpc-js requests get no server span or Request Context, so prefer Connect through `run`. Callers use generated clients, which need `@bufbuild/protobuf`, `@connectrpc/connect` and `@connectrpc/connect-node`. Generated message schemas live in the caller's `encore_gen/protos/<proto path>_pb.ts`; build messages with protobuf-es's `create`, `anyPack`, `anyUnpack` and `isMessage`. gRPC status details arrive on `CallError.grpcDetails`.
 
 ## GraphQL
 
