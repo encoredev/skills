@@ -2,7 +2,7 @@
 
 Agent skills for building backends with the [Encore Cloud SDK](https://encore.dev/docs), in TypeScript, Go, Python and Rust.
 
-Encore runs the infrastructure your code declares. Your app keeps its own web framework (Express, Hono, Fastify, `net/http`, Chi, FastAPI, Django, Axum, ...), and the SDK adds Postgres, Pub/Sub, object storage, Redis, cron jobs, secrets and config. `encore run` starts all of it locally, and Encore Cloud provisions it in your own AWS or GCP account.
+Encore runs the infrastructure your code declares. Your app keeps its own web framework (Express, Hono, Fastify, `net/http`, Chi, FastAPI, Django, Axum, ...), and the SDK adds Postgres, Pub/Sub, object storage, Redis, cron jobs, secrets and config. `encore run` starts all of it locally, and the Encore Platform deploys it to Encore Cloud or to your own AWS or GCP account.
 
 These skills teach a coding agent to set up Encore, build with each primitive in your language, verify changes end to end, and deploy. An agent with them installed can take an empty folder, or an existing backend, all the way to production.
 
@@ -69,8 +69,8 @@ Start with `encore-getting-started`: it checks which Encore version the app uses
 | Skill | What it does |
 | --- | --- |
 | `encore-service` | Service manifests, framework start-up, tracing, shutdown, calls between services |
-| `encore-api` | Expose routes on gateways, OpenAPI, gRPC, GraphQL, typed clients, webhooks |
-| `encore-gateway` | Gateways, CORS, middleware, Request Context |
+| `encore-api` | Expose routes on gateways, OpenAPI, gRPC, GraphQL, the TypeScript and Go API framework, typed clients, webhooks |
+| `encore-gateway` | Gateways, CORS, CSRF and path checks, middleware, Request Context |
 | `encore-auth` | Sign-in in gateway middleware, JWTs, sessions, the user in services and tests |
 | `encore-database` | Postgres, migrations, queries, transactions, ORMs |
 | `encore-clickhouse` | ClickHouse analytics databases, migrations, parameterized queries, bulk inserts |
