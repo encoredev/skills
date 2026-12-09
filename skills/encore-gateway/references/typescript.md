@@ -42,7 +42,7 @@ class Auth implements gateway.Middleware {
 await gateway.serve(new Auth());
 ```
 
-`serve` rejects with `GatewayError` if the process isn't started as a gateway (no `gateway` section), if a middleware is invalid, or if it is called twice.
+`serve` starts subscriptions and handles `SIGTERM`, but registers no OpenTelemetry globals: call `await start()` first if middleware uses OpenTelemetry libraries. It rejects with `GatewayError` if the process isn't started as a gateway (no `gateway` section), if a middleware is invalid, or if it is called twice.
 
 ## Middleware shape
 

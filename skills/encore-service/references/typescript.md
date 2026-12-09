@@ -62,7 +62,7 @@ const app = Fastify({
 await start();
 const addr = listenAddr();
 const sep = addr.lastIndexOf(":");
-await app.listen({ host: addr.slice(0, sep), port: Number(addr.slice(sep + 1)) });
+await app.listen({ host: addr.slice(0, sep).replace(/^\[|\]$/g, ""), port: Number(addr.slice(sep + 1)) });
 onShutdown(() => app.close());
 ```
 

@@ -23,7 +23,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-`layer()` = `logs_layer()` (console logs in Encore's format) + `traces_layer()` (spans into Encore's traces, activating each entered span's OpenTelemetry context). Use only the one you need. `.without_tracing()` also leaves the OpenTelemetry globals unset and, with `encore::builder().run(app)`, drops the per-request server span.
+`layer()` = `logs_layer()` (console logs in Encore's format) + `traces_layer()` (spans into Encore's traces, activating each entered span's OpenTelemetry context). Use only the one you need. `.without_tracing()` also leaves the OpenTelemetry globals unset and, with `encore::builder().run(app)`, drops the per-request server span. To keep the globals, register them after `start()`: `encore::opentelemetry::global::set_tracer_provider(encore::telemetry::tracer_provider())` and `encore::opentelemetry::global::set_text_map_propagator(encore::telemetry::propagator())`.
 
 **With the `log` facade only**, start with `encore::builder().without_logging()`, then:
 

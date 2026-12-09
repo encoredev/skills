@@ -64,9 +64,9 @@ To diagnose a CORS or CSRF refusal, call the MCP `cors_check` tool under `encore
 
 ## Cross-origin writes (CSRF)
 
-Every gateway refuses, with `403 permission_denied`, a browser request with an unsafe method (not `GET`, `HEAD`, `OPTIONS`) sent from another site's page, unless the origin is trusted or the path is exempt. It checks before middleware and routing. Requests without `Sec-Fetch-Site` and `Origin` (curl, servers, webhooks, native apps) and same-origin pages pass.
+Every gateway refuses, with `403 permission_denied`, a browser request with an unsafe method (not `GET`, `HEAD`, `OPTIONS`) sent from another origin's page (a sibling subdomain counts), unless the origin is trusted or the path is exempt. It checks before middleware and routing. Requests without `Sec-Fetch-Site` and `Origin` (curl, servers, webhooks, native apps) and same-origin pages pass.
 
-- **Trusted origin:** one the CORS policy allows for what the request carries (with cookies or `Authorization`: `allow_origins_with_credentials` or a frontend that lists the gateway), or one in `csrf.trusted_origins`. Write each exactly as a browser sends `Origin`: `https://app.example.com`, no path or trailing `/`, no `*`.
+- **Trusted origin:** one the CORS policy allows for what the request carries (with cookies or `Authorization`: `allow_origins_with_credentials` or a frontend that lists the gateway; without them, any origin the policy allows without credentials, by default every one), or one in `csrf.trusted_origins`. Write each exactly as a browser sends `Origin`: `https://app.example.com`, no path or trailing `/`, no `*`.
 - **Exempt path:** `csrf.insecure_bypass_patterns`, for flows where another site posts on purpose (SAML ACS, OAuth or Sign in with Apple `form_post`, 3-D Secure returns). `/a/b` matches that path, `/a/` everything under it. No `{param}` wildcards.
 - `"csrf": false` turns the check off, for a service that does its own. `"csrf": true` is refused: leave it out or give `{}`.
 - With `"cors": false`, only `trusted_origins` is trusted, and `encore run` warns until `csrf` is set (`{}` keeps the check).
@@ -83,7 +83,7 @@ Every gateway refuses with `400 invalid_argument` a path with a backslash (raw o
 { "name": "api", "paths": { "encoded_slashes": "normalize", "duplicate_slashes": "normalize" } }
 ```
 
-Routes and middleware `match` path predicates see the decoded path (`/a:b`, not `/a%3Ab`), and the service gets the path as it arrived. A `{id}` segment can't hold a slash: use a `{*rest}` catch-all.
+Routes and middleware `match` path predicates see the decoded path (`/a:b`, not `/a%3Ab`). The service gets the path as it arrived, except that `%2F` and `//` are rewritten where `paths` normalizes them. A `{id}` segment can't hold a slash: use a `{*rest}` catch-all.
 
 ## Middleware in a service-hosted gateway
 

@@ -9,7 +9,7 @@ import (
 
 ## Service-hosted gateway
 
-Add `"gateway": {}` (with any `expose`, `cors` or `tags`) to the service's `encore.service.json`. Its `main` passes the middleware to `gateway.Serve` and serves nothing else:
+Add `"gateway": {}` (with any `expose`, `cors`, `csrf`, `paths` or `tags`) to the service's `encore.service.json`. Its `main` passes the middleware to `gateway.Serve` and serves nothing else:
 
 ```go
 func main() {
