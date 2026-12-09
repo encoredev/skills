@@ -19,7 +19,7 @@ func main() {
 }
 ```
 
-`gateway.Serve` starts the runtime as `encore.Start()` does, runs until shutdown, drains in-flight requests and pending `OnComplete` hooks, and returns `nil`, `shutdown.ErrTimeout` or `shutdown.ErrFailed`. Encore adds the `encore_gateway` build tag itself when the manifest has `gateway`.
+`gateway.Serve` starts the runtime, logging and subscriptions as `encore.Start()` does (but registers no OpenTelemetry globals), runs until shutdown, drains in-flight requests and pending `OnComplete` hooks, and returns `nil`, `shutdown.ErrTimeout` or `shutdown.ErrFailed`. Encore adds the `encore_gateway` build tag itself when the manifest has `gateway`.
 
 ## Declare a Request Context field
 
@@ -134,7 +134,7 @@ Import the declaring package and use `auth.CurrentUser`, or reference the field 
 
 Set or clear a field for the calls a service makes: `ctx = tenant.With(ctx, "acme")`, `ctx = currentUser.Without(ctx)`. `With` panics past the size limits.
 
-Fields reach `r.Context()` when the handler runs under `encore.Run`/`encore.Serve` or `tracing.Middleware`, or under `otelhttp` with `tracing.Propagator()`. Otherwise wrap the handler with `reqctx.Handler(h)` or call `reqctx.Extract(ctx, r.Header)`. Outgoing calls carry them through `services.NewClient`, generated clients and `services.Transport`.
+Fields reach `r.Context()` when the handler runs under `encore.Run` or `tracing.Middleware`, or under `otelhttp` with `tracing.Propagator()`. Otherwise wrap the handler with `reqctx.Handler(h)` or call `reqctx.Extract(ctx, r.Header)`. Outgoing calls carry them through `services.NewClient`, generated clients and `services.Transport`.
 
 ## Gotchas
 

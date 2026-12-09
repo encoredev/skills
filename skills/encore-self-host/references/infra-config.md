@@ -1,6 +1,6 @@
 # The infra config
 
-A JSON file following `https://encore.dev/schemas/infra.schema.json`, which `encore build infracfg` names in `$schema`, so an editor validates it. Each resource is keyed by the name it has in code. Configure every resource the app declares.
+A JSON file following `https://encore.dev/schemas/v2/infra.schema.json`, which `encore build infracfg` names in `$schema`, so an editor validates it. Each resource is keyed by the name it has in code. Configure every resource the app declares.
 
 ## Values: text, `$env` and secrets
 
@@ -26,6 +26,7 @@ Any credential field takes a string or `{"$env": "NAME"}`, read from the contain
 - The first origin is the gateway's URL (what the metadata APIs return). More origins may be patterns (`https://*.example.com`).
 - A request's host (`x-forwarded-host`, else `Host`) picks the gateway. `"*"` after the first origin makes that gateway the catch-all; `infracfg` adds it only when the app has one gateway.
 - Top-level `cors` applies to gateways without their own `cors`. `allow_origins_with_credentials` refuses `"*"`.
+- `gateways.<name>.csrf` and `gateways.<name>.paths` override what the app declares for that gateway (`encore-gateway`), for example `"csrf": { "trusted_origins": ["https://example.com"] }`.
 
 ## PostgreSQL
 

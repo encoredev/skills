@@ -4,8 +4,8 @@ Parse the app first (`encore debug meta --format json`): the parser rejects most
 
 ## Imports and framework
 
-- [ ] Imports come from `sdk.encore.dev/v2/...`. Flag `encore.dev/...` (v1), `encore.dev/rlog`, `encore.dev/beta/errs` and `//encore:service`/`//encore:authhandler`/`//encore:middleware` directives. See `encore-migrate`.
-- [ ] `//encore:api` methods appear only in a service with `"type": "encore-api"`, on exported methods of a named type, with `expose=<gateway>` rather than `public` (ENC0045, ENC0028).
+- [ ] Imports come from `sdk.encore.dev/v2/...`. Flag `encore.dev/...` (v1), `encore.dev/rlog`, `encore.dev/beta/errs` and any `//encore:` directive. See `encore-migrate`.
+- [ ] A service with `"type": "encore-api"` declares exactly one package-level `api.Service[S]` or `api.Stateless`, binds it in `main` with `encore.Run(API.Bind(svc))`, and names gateways in `Expose` (ENC0045).
 - [ ] No edits under `encore_gen/` or `.encore/`. Regenerate with `encore gen clients`.
 
 ## Declarations
@@ -24,13 +24,13 @@ Parse the app first (`encore debug meta --format json`): the parser rejects most
 
 ## `main` and serving
 
-- [ ] `main` ends with `encore.Run(handler)` or `encore.Serve(handler)`, or a gateway's `gateway.Serve(...)`.
-- [ ] A hand-rolled server listens on `ENCORE_LISTEN_ADDR`, wraps the handler once with `tracing.Middleware`, registers `shutdown.OnShutdown(srv.Shutdown)`, calls `encore.Start()` before serving, and has `defer shutdown.Exit()` first in `main`.
+- [ ] `main` ends with `encore.Run(handler)`, or a gateway's `gateway.Serve(...)`, and handles the returned error.
+- [ ] A hand-rolled server listens on `encore.ListenAddr()`, wraps the handler once with `tracing.Middleware`, registers `shutdown.OnShutdown(srv.Shutdown)`, calls `encore.Start()` before serving, and has `defer shutdown.Exit()` first in `main`.
 - [ ] No hardcoded port, and no `gin.Run()`, `echo.Start()` or `http.ListenAndServe(":8080", ...)` under Encore.
 - [ ] `main` imports every package that declares a subscription. A worker's `main` imports the packages of the subscriptions assigned to it.
 - [ ] With chi, gin or echo, a middleware calls `tracing.SetRoute(ctx, <route template>)`. Never a raw `r.URL.Path`.
-- [ ] Only one server tracer per handler: `otelhttp.NewHandler` goes with `encore.WithoutTracing()`.
-- [ ] Code after `encore.Run` or deferred in its `main` is unreachable; it needs `encore.Serve`.
+- [ ] Only one server tracer per handler: `otelhttp.NewHandler` goes with `encore.WithoutTracing()` and Encore's providers passed explicitly.
+- [ ] No manual `otel.SetTracerProvider(tracing.TracerProvider())` or `otel.SetTextMapPropagator(tracing.Propagator())`: `encore.Run` and `encore.Start()` register them.
 
 ## Context
 

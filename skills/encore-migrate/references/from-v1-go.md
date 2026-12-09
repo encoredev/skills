@@ -1,6 +1,6 @@
 # Migrating Encore Go v1 to the Cloud SDK
 
-A v1 Go app has `encore.app` (no `.json`), imports `encore.dev/...`, and declares endpoints with `//encore:api`. The Cloud SDK module is `sdk.encore.dev/v2`. Run `go get sdk.encore.dev/v2`, then move each construct below. Parse after each service with `encore debug meta --format json`; the parser names leftover v1 directives.
+A v1 Go app has `encore.app` (no `.json`), imports `encore.dev/...`, and declares endpoints with `//encore:api`. The Cloud SDK module is `sdk.encore.dev/v2`. Run `go get sdk.encore.dev/v2`, then move each construct below. Parse after each service with `encore debug meta --format json`. The parser names leftover `//encore:` directives only in an `encore-api` service; elsewhere they are plain comments, so `grep -rn "//encore:"` for them.
 
 ## Map of constructs
 
@@ -42,7 +42,9 @@ Cloud SDK: a handler on the service's router, and the route in `encore.service.j
 func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /users/{id}", getUser)
-	encore.Run(mux)
+	if err := encore.Run(mux); err != nil {
+		log.Fatal(err)
+	}
 }
 
 func getUser(w http.ResponseWriter, r *http.Request) {
@@ -72,22 +74,28 @@ func getUser(w http.ResponseWriter, r *http.Request) {
 - `raw` endpoints already are `http.HandlerFunc`s: register them unchanged.
 - To publish an OpenAPI spec instead of an HTTP prefix, see `encore-api`.
 
-## Keeping `//encore:api`: the Go API framework
+## Keeping typed endpoints: the Go API framework
 
-`framework.encore.dev/v2` (source `sdk/go-api`) runs v1-style typed endpoints on the Cloud SDK. It is implemented but marked proposed and not in the public docs; prefer the router path above for new code. It differs from v1:
+`framework.encore.dev/v2/api` keeps v1-style typed handlers (`go get framework.encore.dev/v2`), declared in Go instead of directives, which the parser rejects in these services:
 
 - Set `"type": "encore-api"` in `encore.service.json`.
-- Endpoints must be exported methods on a named type, not package-level functions (ENC0045). Drop `//encore:service`; keep `func initService() (*Service, error)`, which the generated `main` calls when the service has no `main`.
-- `public` becomes `expose=api` (name the gateway; a bare `expose` is ENC0028). `private` is the default. `auth` doesn't exist: authenticate in gateway middleware.
-- Path parameters bind to request-struct fields tagged `path:"id"`, not to function parameters.
-- Errors come from `framework.encore.dev/v2/errs` (`&errs.Error{Code: errs.NotFound, Message: "..."}`).
-- With your own `main`: `srv := api.NewServer(); api.Handle(srv, svc); encore.Start(); api.ListenAndServe(srv)`.
-- No typed clients are generated for framework services yet. Other services call them over HTTP with `services.NewClient`.
+- Turn the endpoints into methods of a service type (or keep functions and use `api.Stateless` with `api.Func`), and list them in one package-level `api.Service[S]`. Path parameters become `{id}`, bound to request fields tagged `path:"id"`.
+- `public` → `Expose: []string{"api"}` (name the gateway); `private` is the default; `auth` doesn't exist: authenticate in gateway middleware. v1 `tag:name` → a key-value entry in `Tags: api.Tags{...}`.
+- `//encore:service` and `initService` → build the value in `main` and serve it with `encore.Run(API.Bind(svc))`.
+- Errors come from `framework.encore.dev/v2/errs` (`&errs.Error{Code: errs.NotFound, Message: "..."}`). `//encore:middleware` → `Use` on the tree or `srv.UseFor(api.Tag(...), mw)`.
+- Callers list the service in `"clients"` and use its generated `api` client (Go package `<service>api`), or call it with `services.NewClient`.
 
 ```go
-//encore:api expose=api method=GET path=/users/{id}
+var API = api.Service[*Service]{
+	Routes: api.Routes[*Service]{
+		"GET /users/{id}": {Expose: []string{"api"}, Handle: api.Handler((*Service).Get)},
+	},
+}
+
 func (s *Service) Get(ctx context.Context, p *GetParams) (*User, error)
 ```
+
+See `encore-api` for the rest of the framework.
 
 ## Auth handlers
 

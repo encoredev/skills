@@ -16,7 +16,7 @@ Work through each section. Each item says what correct code looks like; flag cod
 - [ ] Options use `key: value`. Shorthand (`{ handler }`) and method syntax (`handler(msg) { ... }`, `decode(raw) { ... }`) are rejected by the parser.
 - [ ] `config<T>()` has its type argument, and `T` uses only supported types (ENC0040): no `Date`, classes, tuples, `Map`, package types.
 - [ ] Durations are `DurationString`s with units up to `h` (`"168h"`, not `"7d"`).
-- [ ] Modules that declare subscriptions are imported from the entry (or the worker's entry), so they start.
+- [ ] Modules that declare subscriptions are imported from the entry (or the worker's entry), and that entry calls `run(...)`, `start()` or `gateway.serve(...)`; otherwise they consume nothing.
 
 ## Resource use
 
@@ -35,9 +35,9 @@ Work through each section. Each item says what correct code looks like; flag cod
 
 ## HTTP server
 
-- [ ] The server binds `ENCORE_LISTEN_ADDR` (host and port), with no hardcoded port in Encore runs.
-- [ ] The listener is wrapped: `createServer(instrumentHTTP(app))` from `@encore.dev/sdk/tracing/node`, Fastify's `serverFactory`, or `instrumentHTTP(app.fetch)` from `@encore.dev/sdk/tracing`. Without it traces break and Request Context fields read `undefined`.
-- [ ] `onShutdown` drains the server (`server.close`, `app.close()`, `server.stop()`), and the app doesn't install its own `SIGTERM` handler beside it (NestJS: no `enableShutdownHooks()`).
+- [ ] The entry ends with `await run(app)` from `@encore.dev/sdk`. A bare fetch function is passed as `run({ fetch: handler })`; `run` serves any function as a Node listener.
+- [ ] A server the app owns instead calls `await start()`, binds `listenAddr()` (no hardcoded port), wraps the listener with `instrumentHTTP` (`@encore.dev/sdk/tracing/node` for Node listeners and Fastify's `serverFactory`, `@encore.dev/sdk/tracing` for fetch handlers), and drains in `onShutdown` (`server.close`, `app.close()`, `server.stop()`). Without `instrumentHTTP`, traces break and Request Context fields read `undefined`.
+- [ ] The app installs no `SIGTERM` handler of its own (NestJS: no `enableShutdownHooks()`).
 - [ ] The manifest has `entry` or `dev`; otherwise `encore run` starts a stub answering `200`.
 
 ## Validation, errors and security
@@ -59,7 +59,7 @@ Work through each section. Each item says what correct code looks like; flag cod
 ## Observability
 
 - [ ] Logging uses `@encore.dev/sdk/log` with a constant message and a fields object; errors are logged as `log.error(err, "msg", fields)`, once.
-- [ ] OpenTelemetry libraries get `tracerProvider()`/`meterProvider()` from `@encore.dev/sdk`; nothing assumes the SDK set OTel globals.
+- [ ] Nothing calls `trace.setGlobalTracerProvider(tracerProvider())` or sets a propagator after `run`/`start`: those register Encore's tracer provider, propagator and context manager, and a later registration is refused. Metrics libraries get `meterProvider()` explicitly or via `metrics.setGlobalMeterProvider`.
 
 ## Tests
 

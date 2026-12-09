@@ -40,14 +40,15 @@ export const get = api({ method: "GET", path: "/users/:id" }, handler);
 
 - `expose: true` is refused (ENC0028). Add an `api.expose` rule per public path instead, naming the gateway.
 - `auth: true` doesn't exist. Authenticate in gateway middleware and read a Request Context field (below).
-- Kept as they were: `api.raw`, `APIError`/`ErrCode`, `Header`, `Query`, `Cookie`, validation markers (`Min`, `MaxLen`, `IsEmail`, ...), `HttpStatus`, `middleware`, `currentRequest`.
-- Not available: `api.streamIn`/`streamOut`/`streamInOut`, `api.static`. Serve those from a framework service or a frontend.
+- Kept as they were: `api.raw`, `api.streamIn`/`streamOut`/`streamInOut`, `APIError`/`ErrCode`, `Header`, `Query`, `Cookie`, validation markers (`Min`, `MaxLen`, `IsEmail`, ...), `HttpStatus`, `middleware`, `currentRequest`.
+- Not available: `api.static`. Serve static files from a framework service or a frontend.
+- `tags` are key-value now (`{ access: "admin" }`), and so are middleware `target.tags`.
 - `export default new Service(...)` moves from `encore.service.ts` into the service's `index.ts`; the v1 signature `new Service("users", { middlewares })` is still accepted there.
 - Encore generates the entry and runs it with Bun, so the service sets no `entry`.
 
 ### Moving to a framework
 
-Each endpoint becomes a route on the framework that binds `ENCORE_LISTEN_ADDR` and is wrapped with `instrumentHTTP` (see `encore-service`). The manifest gets `entry` (or `dev`) and an `http` or `openapi` spec:
+Each endpoint becomes a route on a framework app that the entry serves with `await run(app)` from `@encore.dev/sdk` (see `encore-service`). The manifest gets `entry` (or `dev`) and an `http` or `openapi` spec:
 
 ```ts
 // before
@@ -82,7 +83,7 @@ v1 validated parameters from their types; the framework doesn't. Add explicit va
 | `middleware` from `encore.dev/api` | Framework middleware; `middleware` from `@encore.dev/framework` for `encore-api` services; edge concerns move to gateway middleware |
 | `SQLDatabase` from `encore.dev/storage/sqldb` | `Database` from `@encore.dev/sdk/storage/postgres` (same `migrations`); `SQLDatabase.named` → `Database.named` |
 | `const tx = await db.begin()` | `await using tx = await db.begin(); ...; await tx.commit();` |
-| `Topic`, `Subscription` from `encore.dev/pubsub` | Same names from `@encore.dev/sdk/pubsub`. The handler gets a `Message<T>`: read `msg.data`, not the event itself |
+| `Topic`, `Subscription` from `encore.dev/pubsub` | Same names from `@encore.dev/sdk/pubsub`. The handler gets a `Message<T>`: read `msg.data`, not the event itself. Subscriptions take messages once the entry calls `run`/`start` (an `encore-api` service does this for you) |
 | `orderingAttribute` on a topic | `OrderedTopic`, with the key as `publish(msg, key)`'s second argument |
 | `retryPolicy.maxRetries` | `maxAttempts`, which counts the first delivery: `maxRetries: 4` is `maxAttempts: 5` |
 | `new CronJob(id, { every, endpoint: fn })` | `new CronJob(id, { every, path: "/internal/x" })` from `@encore.dev/sdk/cron` plus a `POST /internal/x` route (or an `encore-api` endpoint at that path) |

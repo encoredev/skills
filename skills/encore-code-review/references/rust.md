@@ -16,13 +16,11 @@ Check each item against the diff. Most of these compile fine and fail only when 
 
 ## Start-up and shutdown
 
-- [ ] `main` calls `encore::initialize()` before serving. Without it, `#[encore::pubsub::register]` subscriptions never start.
-- [ ] The server binds `ENCORE_LISTEN_ADDR`, not a hardcoded port.
-- [ ] The server drains: `.with_graceful_shutdown(encore::shutdown::signal())`, then `std::process::exit(encore::shutdown::drained().await.code())`. `signal()` is created at start-up.
-- [ ] Request handling runs inside the request's context (`encore::telemetry::http::start_span` middleware, or a `TraceLayer` span with its parent set from `traceparent` and `encore::reqctx::extract`). Otherwise traces break and `Field::get()` is always `None`.
-- [ ] `encore::run_blocking()` appears only in a synchronous `fn main`, never under `#[tokio::main]`.
+- [ ] `main` serves with `encore::run(app).await` (HTTP), `encore::run_worker().await` (no HTTP), or `encore::start()?` before its own server or `gateway::serve`. No deprecated `encore::initialize()` or `encore::run_blocking()`. Without one of these (or `gateway::serve`), `#[encore::pubsub::register]` subscriptions never start.
+- [ ] Its own server binds `encore::listen_addr()`, not a hardcoded port, and drains: `.with_graceful_shutdown(encore::shutdown::signal())`, then `std::process::exit(encore::shutdown::drained().await.code())`.
+- [ ] Its own server runs each request inside the request's context: `.layer(encore::telemetry::http::layer())` or `start_span`. Otherwise traces break and `Field::get()` is always `None`.
 - [ ] Subscriptions declared in a library target are linked into the binary that should run them (`use crate_name::module as _;`), with `.worker("...")` when a worker consumes them.
-- [ ] Exactly one logging setup: `encore::telemetry::tracing::layer()` in a subscriber, or `encore::telemetry::log::logger()`, not both with `LogTracer`.
+- [ ] Exactly one logging setup. `run`, `run_worker` and `start` install Encore's subscriber; code with its own `tracing` subscriber starts with `encore::builder().without_logging().without_tracing()`, code using `encore::telemetry::log::logger()` with `.without_logging()`.
 
 ## Async correctness
 

@@ -99,7 +99,7 @@ async def test_receipt_sent() -> None:
 
 ## Framework apps
 
-Test HTTP handlers with the framework's client. `encore.start()` is a no-op under test, so the lifespan runs safely:
+Test HTTP handlers with the framework's client. Under test, `encore.start()` starts no subscriptions and registers no tracer provider, so the lifespan runs safely:
 
 ```python
 from fastapi.testclient import TestClient

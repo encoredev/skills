@@ -34,6 +34,7 @@ End `main` with `encore.Run`. Keep `net/http` or the app's router.
 package main
 
 import (
+	"log"
 	"net/http"
 
 	encore "sdk.encore.dev/v2"
@@ -43,30 +44,20 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /orders/{id}", getOrder)
 	mux.HandleFunc("POST /orders", createOrder)
-	encore.Run(mux)
+	if err := encore.Run(mux); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 
 `encore.Run` does all of this:
 
-- Listens on `ENCORE_LISTEN_ADDR` (outside Encore: `PORT`, else `:8080`), over HTTP/1.1 and h2c.
-- Calls `encore.Start()`, which starts the service's Pub/Sub subscriptions.
+- Listens on `encore.ListenAddr()` (`ENCORE_LISTEN_ADDR`; outside Encore `PORT`, else `:8080`), over HTTP/1.1 and h2c.
+- Calls `encore.Start()`, which installs Encore's `slog` handler as the default, registers `tracing.TracerProvider()` and `tracing.Propagator()` as OpenTelemetry's globals (each only if the app registered none), and starts the service's Pub/Sub subscriptions.
 - Wraps the handler in `tracing.Middleware`: one server span per request, named after the route it matched (through a gateway, the gateway's route, such as `POST /orders/{*rest}`), with trace and Request Context in `r.Context()`.
-- On SIGTERM or SIGINT, drains in-flight requests, lets Encore close the infrastructure, and exits: 0 if the shutdown finished in time, else 1.
+- On SIGTERM or SIGINT, drains in-flight requests, lets Encore close the infrastructure, and returns `nil`, `shutdown.ErrTimeout` or `shutdown.ErrFailed`. Deferred calls and code after it in `main` then run.
 
-`encore.Run` never returns, so deferred calls in `main` don't run. When `main` has work after the service stops, use `encore.Serve`, which returns `nil`, `shutdown.ErrTimeout` or `shutdown.ErrFailed`:
-
-```go
-err := encore.Serve(mux, encore.WithServer(func(s *http.Server) {
-	s.ReadTimeout = 30 * time.Second
-}))
-flushAnalytics()
-if err != nil {
-	log.Fatal(err)
-}
-```
-
-Options: `encore.WithServer(fn)` configures the `http.Server` (Encore sets `Addr` and `Handler` after `fn`). `encore.WithoutTracing()` leaves tracing to the handler, for example `otelhttp`. `encore.Run(nil)` runs a service with no HTTP server, such as one that only handles Pub/Sub messages.
+Options: `encore.WithServer(fn)` configures the `http.Server` (Encore sets `Addr` and `Handler` after `fn`). `encore.WithoutTracing()` registers no OpenTelemetry globals and adds no server span, for a handler that traces itself. `encore.WithoutLogging()` keeps `slog`'s default. `encore.WithoutSignals()` leaves signals to the app, which calls `shutdown.Begin(err)`. `encore.WithoutSubscriptions()` defers subscriptions to a later `encore.Start()`. `encore.Run(nil)` runs a service with no HTTP server, such as one that only handles Pub/Sub messages.
 
 ## Other routers
 
@@ -82,7 +73,6 @@ r.Use(func(next http.Handler) http.Handler {
 	})
 })
 r.Get("/orders/{id}", getOrder)
-encore.Run(r)
 ```
 
 ```go
@@ -95,7 +85,6 @@ r.Use(func(c *gin.Context) {
 	c.Next()
 })
 r.GET("/orders/:id", getOrder)
-encore.Run(r)
 ```
 
 ```go
@@ -108,22 +97,21 @@ e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
 	}
 })
 e.GET("/orders/:id", getOrder)
-encore.Run(e)
 ```
 
-With `otelhttp`, pass Encore's providers and turn off the built-in wrapper, so each request gets one server span:
+With `otelhttp`, turn off the built-in wrapper so each request gets one server span. `WithoutTracing` also skips the OpenTelemetry globals, so pass Encore's providers:
 
 ```go
 h := otelhttp.NewHandler(mux, "server",
 	otelhttp.WithTracerProvider(tracing.TracerProvider()),
 	otelhttp.WithPropagators(tracing.Propagator()),
 )
-encore.Run(h, encore.WithoutTracing())
+err := encore.Run(h, encore.WithoutTracing())
 ```
 
 ## Run your own `http.Server`
 
-Keep an existing server and its startup code. Wrap the handler once, register the drain, and call `encore.Start()` before serving:
+Keep an existing server and its startup code. Listen on `encore.ListenAddr()`, wrap the handler once, register the drain, and call `encore.Start()` before serving:
 
 ```go
 func main() {
@@ -132,7 +120,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /orders/{id}", getOrder)
 
-	srv := &http.Server{Addr: os.Getenv("ENCORE_LISTEN_ADDR"), Handler: tracing.Middleware(mux)}
+	srv := &http.Server{Addr: encore.ListenAddr(), Handler: tracing.Middleware(mux)}
 	shutdown.OnShutdown(srv.Shutdown)
 	encore.Start()
 
@@ -142,7 +130,7 @@ func main() {
 }
 ```
 
-`shutdown.Exit()` waits for the drains, lets Encore close databases and flush telemetry, and exits with the shutdown's code. `shutdown` also has `Started()`, `Cleanup()`, `DrainContext()`, `CurrentPhase()`, `Begin(err)` and `Finish()`.
+`encore.Start()` sets up logging, the OpenTelemetry globals and subscriptions as `encore.Run` does. `shutdown.Exit()` waits for the drains, lets Encore close databases and flush telemetry, and exits with the shutdown's code. `shutdown` also has `Started()`, `Cleanup()`, `DrainContext()`, `CurrentPhase()`, `Begin(err)` and `Finish()`.
 
 ## Call other services
 
@@ -186,7 +174,7 @@ Look up frontend and gateway URLs with `frontends.URL("web")` and `gateways.URL(
 
 - Pass the name to `services.NewClient`, `services.BaseURL`, `frontends.URL` and `gateways.URL` as a string literal, in a direct call inside the service directory (ENC0038).
 - Make sure `main` imports every package that declares a subscription. Declared but unimported subscriptions get no handler.
-- A `main` that serves without `encore.Run`/`encore.Serve` and never calls `encore.Start()` receives no Pub/Sub messages. Databases and buckets still work, because they connect on first use.
+- A `main` that serves without `encore.Run` and never calls `encore.Start()` receives no Pub/Sub messages, and its `slog` lines carry no trace IDs. Databases and buckets still work, because they connect on first use.
 - Wrap the handler once. Don't combine `tracing.Middleware` with `otelhttp.NewHandler` on the same handler.
 - For a goroutine that outlives the request, pass `context.WithoutCancel(ctx)` so trace and Request Context stay attached.
 - Use `http.ResponseController` for flush, hijack and deadlines. Type assertions on the wrapped `ResponseWriter` don't reflect the underlying writer.

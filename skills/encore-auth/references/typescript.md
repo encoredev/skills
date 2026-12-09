@@ -128,9 +128,6 @@ class Session implements gateway.Middleware {
     const sessionId = req.cookie("session");
     const user = sessionId ? await sessions.lookup(sessionId) : undefined;
     if (!user) return gateway.respond(302, { location: "/signin" });
-    if (req.method !== "GET" && req.header("x-requested-with") !== "fetch") {
-      return gateway.reject(ErrCode.PermissionDenied, "missing CSRF header");
-    }
     req.set(currentUser, user);
   }
 }
@@ -152,7 +149,7 @@ app.get("/orders", (req, res) => {
 });
 ```
 
-`get()` returns `undefined` unless the server is wrapped with `instrumentHTTP` (`@encore.dev/sdk/tracing/node` for `node:http` servers, `@encore.dev/sdk/tracing` for Fetch handlers; see `encore-service`). Values travel as JSON, so a `Date` arrives as a string.
+`get()` returns `undefined` unless the service is served with `run(app)` or its own server is wrapped with `instrumentHTTP` (see `encore-service`). Values travel as JSON, so a `Date` arrives as a string.
 
 Act as a user or clear it for the calls a function makes:
 
@@ -175,7 +172,6 @@ export const client = new Client({
 // Cookie sessions on another origin:
 export const cookieClient = new Client({
   baseURL: import.meta.env.VITE_ENCORE_GATEWAY_URL_EDGE,
-  headers: { "x-requested-with": "fetch" },
   fetcher: (input, init) => fetch(input, { ...init, credentials: "include" }),
 });
 ```

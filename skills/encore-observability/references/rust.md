@@ -1,39 +1,36 @@
 # Observability in Rust
 
-Encore traces Postgres, ClickHouse, Redis, object storage and Pub/Sub calls on its own. It installs no global logger, subscriber or OpenTelemetry provider: the app does that in `main`.
+Encore traces Postgres, ClickHouse, Redis, object storage and Pub/Sub calls on its own. `encore::run`, `encore::run_worker` and `encore::start` also install a global `tracing` subscriber (`logs_layer()` + `traces_layer()`), `tracing_log::LogTracer` for `log` records, and Encore's tracer provider and propagator as the OpenTelemetry globals. `encore::run` records a server span for every request.
 
 ## Logging
 
-Choose one path.
+With `run`, `run_worker` or `start`, log with the `tracing` crate or `encore::log` (the `log` crate) and nothing else to set up.
 
-**With `tracing`** (needs `tracing`, `tracing-subscriber` with `registry`, and `tracing-log` to forward `log` records):
+To own the subscriber (extra layers, a level filter), opt out and install it yourself (needs `tracing-subscriber` with `registry`, and `tracing-log` to forward `log` records):
 
 ```rust
 use tracing_subscriber::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    encore::initialize();
+    encore::builder().without_logging().without_tracing().start()?;
     // The level filter keeps library spans (h2, hyper) from each becoming a trace of their own.
     let layer = encore::telemetry::tracing::layer().with_filter(tracing_subscriber::filter::LevelFilter::INFO);
-    let subscriber = tracing_subscriber::registry().with(layer);
-    tracing::subscriber::set_global_default(subscriber)?;
+    tracing::subscriber::set_global_default(tracing_subscriber::registry().with(layer))?;
     tracing_log::LogTracer::init()?; // optional: forward `log` crate records
-    // ...
+    // ... serve as in `encore-service`, "Your own server"
     Ok(())
 }
 ```
 
-`layer()` = `logs_layer()` (console logs in Encore's format) + `traces_layer()` (spans into Encore's traces, activating each entered span's OpenTelemetry context). Use only the one you need.
+`layer()` = `logs_layer()` (console logs in Encore's format) + `traces_layer()` (spans into Encore's traces, activating each entered span's OpenTelemetry context). Use only the one you need. `.without_tracing()` also leaves the OpenTelemetry globals unset and, with `encore::builder().run(app)`, drops the per-request server span.
 
-**With the `log` facade only:**
+**With the `log` facade only**, start with `encore::builder().without_logging()`, then:
 
 ```rust
 encore::log::set_logger(encore::telemetry::log::logger())?;
 encore::log::set_max_level(encore::log::LevelFilter::Info);
 ```
-
-Don't install both the direct logger and `LogTracer`.
 
 Write fields, not interpolated messages:
 
@@ -49,7 +46,7 @@ encore::log::info!(order_id = order.id.as_str(), total = order.total; "order cre
 
 ## Request spans
 
-A service owns its HTTP server, so it must start the request's server span. The minimal axum middleware is in `encore-service` (`encore::telemetry::http::start_span`). With tower-http's `TraceLayer` and `layer()`, build the span's parent from the caller's headers:
+`encore::run` starts each request's server span and Request Context. With your own server, add `encore::telemetry::http::layer()` (`encore-service`). With tower-http's `TraceLayer` and your own `layer()` registry instead, build the span's parent from the caller's headers:
 
 ```rust
 use encore::opentelemetry::trace::TraceContextExt;
@@ -103,7 +100,7 @@ async fn charge(order: &Order) -> Result<(), encore::Error> {
 
 ## OpenTelemetry libraries
 
-Pass Encore's providers explicitly: `encore::telemetry::tracer_provider()` and `encore::metrics::meter_provider()`. For libraries that only read the global provider: `encore::opentelemetry::global::set_tracer_provider(encore::telemetry::tracer_provider())`.
+Libraries that read the global tracer provider and propagator record into Encore's traces once `run` or `start` has registered them. Registration replaces an earlier global: to use your own, register it after `start()`. The meter provider is never global: pass `encore::metrics::meter_provider()` explicitly.
 
 ## Metrics
 

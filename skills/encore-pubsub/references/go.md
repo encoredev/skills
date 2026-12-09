@@ -110,7 +110,7 @@ Set `Worker: "charger"` to have only that worker process (declared under `worker
 
 ## Gotchas
 
-- Subscriptions start only after `encore.Start()`. `encore.Run`, `encore.Serve` and `gateway.Serve` call it for you. `main` must import every package that declares a subscription.
+- Subscriptions start only after `encore.Start()`. `encore.Run` and `gateway.Serve` call it for you. `main` must import every package that declares a subscription.
 - Declare topics and subscriptions in package-level `var`s with literal names. Config fields other than `Handler` must be constants.
 - Make handlers idempotent: delivery is at-least-once. Deduplicate on `msg.ID` or a business key.
 - Publish with the request's `ctx`. Request Context fields declared with `PubSub: true` then reach the handler's `ctx`.

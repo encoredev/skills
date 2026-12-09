@@ -64,7 +64,7 @@ async fn send_welcome(msg: Message<SignupEvent>) -> Result<(), encore::Error> {
 }
 ```
 
-- `#[encore::pubsub::register]` makes `encore::initialize()` (or `encore::run_blocking()`) start the subscription, and lets you pass the `async fn` by name. Without it, pass `|msg| Box::pin(handler(msg))` and call `WELCOME.start()` yourself. A declared subscription that never starts only logs a warning.
+- `#[encore::pubsub::register]` makes `encore::run`, `encore::run_worker` or `encore::start` start the subscription, and lets you pass the `async fn` by name. Without it, pass `|msg| Box::pin(handler(msg))` and call `WELCOME.start()` yourself. A declared subscription that never starts only logs a warning.
 - The handler is `async fn(Message<T>) -> Result<(), encore::Error>`, and its future must be `Send`. Returning `Err`, or a message that fails to decode, triggers a retry with backoff.
 - `Message<T>`: `id`, `data`, `raw_data`, `attributes`, `publish_time`, `delivery_attempt` (from 1), `ordering_key`.
 - Options take literals: `Duration::from_secs(..)`/`from_millis(..)`, integer and string literals. Each option is set once, except `.tag`.
@@ -108,6 +108,6 @@ Fields declared with `.pubsub()` (`encore-gateway`) travel on messages published
 ## Gotchas
 
 - Rust statics are lazy. A subscription in a library crate only registers if that crate is linked: reference the module from the binary (`#[allow(unused_imports)] use orders::subscriptions as _;`).
-- `run_blocking()` is for a synchronous `main` only (`encore-service`).
+- A service that only consumes messages ends `main` with `encore::run_worker().await` (`encore-service`).
 - Under `encore test`, subscriptions don't run; use `encore::testing::published` and `deliver` (`encore-testing`).
 - Database writes and publishes aren't transactional. If both must happen, write an outbox row in the transaction and publish from it.

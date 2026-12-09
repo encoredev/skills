@@ -9,7 +9,7 @@ import (
 )
 ```
 
-No OpenTelemetry setup is needed. The SDK installs its log handler as `slog`'s default, records infrastructure spans, and exports metrics.
+No OpenTelemetry setup is needed. `encore.Run` and `encore.Start()` install Encore's log handler as `slog`'s default and register its tracer provider and propagator as OpenTelemetry's globals. The SDK records infrastructure spans and exports metrics.
 
 ## Logging
 
@@ -102,20 +102,12 @@ placeLatency.With(Outcome{Method: "POST", Status: 201}).Record(ctx, time.Since(s
 
 ## OpenTelemetry libraries
 
-Encore installs no OpenTelemetry globals. Pass its providers, or install them yourself:
-
-```go
-otel.SetTracerProvider(tracing.TracerProvider())
-otel.SetTextMapPropagator(tracing.Propagator())
-otel.SetMeterProvider(metrics.MeterProvider())
-```
+`encore.Run` and `encore.Start()` register `tracing.TracerProvider()` and `tracing.Propagator()` as OpenTelemetry's globals, each only if the app registered none first, so libraries that read the globals (`otelhttp`, database drivers) record into Encore's traces. `encore.WithoutTracing()` skips this; then pass the providers explicitly. The meter provider is never global: pass `metrics.MeterProvider()`, or call `otel.SetMeterProvider(metrics.MeterProvider())` yourself.
 
 For an instrumented HTTP client, wrap the OTel transport inside `services.Transport` so Request Context still reaches the app's services:
 
 ```go
-var client = &http.Client{Transport: services.Transport(otelhttp.NewTransport(http.DefaultTransport,
-	otelhttp.WithTracerProvider(tracing.TracerProvider()),
-	otelhttp.WithPropagators(tracing.Propagator())))}
+var client = &http.Client{Transport: services.Transport(otelhttp.NewTransport(http.DefaultTransport))}
 ```
 
 Native and OTel spans nest in either direction.
@@ -123,7 +115,7 @@ Native and OTel spans nest in either direction.
 ## Gotchas
 
 - Pass `ctx` through every call. A `context.Background()` deep in a helper starts a new trace and drops Request Context.
-- Use one server tracer per handler: either Encore's (`encore.Run`, `tracing.Middleware`) or `otelhttp.NewHandler` with `encore.WithoutTracing()`.
+- Use one server tracer per handler: either Encore's (`encore.Run`, `tracing.Middleware`) or `otelhttp.NewHandler` with `encore.WithoutTracing()` and Encore's providers passed explicitly.
 - `span.End()` must run: `defer` it right after `tracing.Start`.
 - Metric names and config fields are literals. A service metric name can't reuse a shared or global metric's name.
 - Let the process finish shutdown (`encore.Run`, or `defer shutdown.Exit()`), or the last spans and metrics are lost.

@@ -44,7 +44,7 @@ When migrating in this conversation:
 | Starting point | Path |
 | --- | --- |
 | A backend with no Encore in it | **A**, then **B** for its infrastructure |
-| An Encore v1 app: `encore.app` with no `.json`, `encore.dev/...` imports, `//encore:api public` | **C** |
+| An Encore v1 app: `encore.app` with no `.json`, `encore.dev/...` imports, `//encore:api` | **C** |
 | A large system moving gradually | **A** for one service at a time, starting with a low-risk, frequently changed service with clear boundaries. Unmoved parts stay where they are and talk to it over HTTP or gRPC. |
 
 ## A. Run the existing app under Encore
@@ -73,9 +73,9 @@ Notes:
 The Encore CLI still runs a v1 app as it is, so the app keeps working while it migrates (`encore-install` covers `encore v1`). The assistant (`encore migrate`, above) also moves v1 apps, but needs `encore.app.json`: do step 1 first.
 
 1. **App manifest:** rename `encore.app` to `encore.app.json` (still HuJSON). Remove `global_cors`: CORS moves to the gateway.
-2. **Gateway:** v1 had an implicit gateway. Create `gateway/encore.gateway.json` with `{"name": "api"}` and the old `global_cors` settings in its `cors` object, in `snake_case`.
+2. **Gateway:** v1 had an implicit gateway. Create `gateway/encore.gateway.json` with `{"name": "api"}` and the old `global_cors` settings in its `cors` object, in `snake_case`. The gateway now refuses untrusted cross-site browser writes and unusual paths (`%2F`, `//`): list cross-site callbacks in `csrf.insecure_bypass_patterns` and set `paths` if clients rely on them (`encore-gateway`).
 3. **Services:** replace each `encore.service.ts`, or Go package with `//encore:api`, with an `encore.service.json` (`name`, `lang`, `api.specs`, `api.expose`). Expose `/orders` and `/orders/{*rest}` to route a prefix and everything below it.
-4. **APIs:** move `api(...)` endpoints and `//encore:api` functions onto a web framework (Express, Hono, Fastify, `net/http`, Chi, Gin). Keep the paths, so clients don't notice.
+4. **APIs:** move `api(...)` endpoints and `//encore:api` functions onto a web framework (Express, Hono, Fastify, `net/http`, Chi, Gin), or keep typed endpoints with Encore's API framework (`"type": "encore-api"`: `api()` from `@encore.dev/framework`, or an `api.Service` tree from `framework.encore.dev/v2/api`; `encore-api`). Keep the paths, so clients don't notice.
 5. **Service calls:** replace `~encore/clients` and cross-service Go calls with generated clients (`"clients": ["billing"]`) or the SDK's service client.
 6. **Auth handlers and middleware:** they move to a service-hosted gateway (`encore-auth`). Auth data passes to services as Request Context.
 7. **Resources:** new import paths and constructors. Migrations stay where they are. Pub/Sub handlers receive a message wrapper. Cache clusters and keyspaces become Redis databases. The v1 `secrets` struct becomes explicit declarations. CUE config becomes `<name>.config.toml`.

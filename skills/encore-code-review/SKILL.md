@@ -22,7 +22,7 @@ A parse error or a failing test is the first finding. The parser already reports
 ## Checklist
 
 **Version**
-- No Encore v1 code in a Cloud SDK app: `api()` from `encore.dev/api`, `~encore/clients`, `encore.service.ts`, `//encore:api public` (or `private`, `auth`), `encore.app` without `.json`, `SQLDatabase` from `encore.dev/storage/sqldb`, `CacheCluster`. Each needs its Cloud SDK equivalent (`encore-migrate`).
+- No Encore v1 code in a Cloud SDK app: `api()` from `encore.dev/api`, `~encore/clients`, `encore.service.ts`, `//encore:api` directives, `encore.app` without `.json`, `SQLDatabase` from `encore.dev/storage/sqldb`, `CacheCluster`. Each needs its Cloud SDK equivalent (`encore-migrate`).
 
 **Manifests**
 - `encore.service.json` has the right `lang` and a start command that runs the real server.
@@ -53,7 +53,7 @@ A parse error or a failing test is the first finding. The parser already reports
 - Ordered topics have a meaningful ordering key.
 
 **Runtime**
-- The server listens on `ENCORE_LISTEN_ADDR` and is wrapped with the SDK's tracing instrumentation.
+- The server runs through the SDK's `run`, or listens on `ENCORE_LISTEN_ADDR`, calls `start` and is wrapped with the SDK's tracing instrumentation.
 - Calls to other services go through the SDK (generated clients or the service client), not plain `fetch` or `http.Get` to a hardcoded host.
 - Shutdown drains the server, and background work holds shutdown while it runs.
 - Errors map to proper status codes: not-found to 404, unique violations to 409, validation to 400. 500 is for real failures.

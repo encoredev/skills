@@ -40,7 +40,7 @@ Read the connected server's tool descriptions for the full list. Tools whose job
 - `propagation`: service-to-service calls that lost their trace context or Request Context, when traces break apart or a service misses a Request Context field.
 - `job`: the output of a long `test` or `validate` run.
 - `cron_set`: turns a job's local schedule on or off for this checkout.
-- `cors_check`: with the page's `origin`, simulates the browser request and explains a CORS refusal.
+- `cors_check`: with the page's `origin` (and `method`, `path`, `credentials` for a write), simulates the browser request and explains a CORS or CSRF refusal.
 - `namespace_fork`, `namespace_empty`: copy a local data namespace (databases, Redis, objects) into a new one, or delete its data.
 - `docs_get`, `docs_search`: the installed SDK's guidance.
 

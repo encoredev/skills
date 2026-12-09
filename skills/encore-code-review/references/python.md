@@ -33,10 +33,11 @@ Check each item against the diff. Run `encore check`, `encore test` and the proj
 ## Startup and shutdown
 
 - [ ] The entry point runs `encore.run(app)` under `if __name__ == "__main__":` (Flask through `a2wsgi.WSGIMiddleware`), or `encore.run()` for a service without HTTP.
-- [ ] An app that keeps its own server binds `ENCORE_LISTEN_ADDR`, awaits `encore.start()` in its lifespan, adds `encore.server.asgi.Middleware`, and on shutdown calls `shutdown.begin()` then awaits `shutdown.completed()` while the loop is alive.
+- [ ] An app that keeps its own server binds `encore.listen_addr()`, awaits `encore.start()` in its lifespan, adds `encore.server.asgi.Middleware`, and awaits `shutdown.finish()` in the lifespan shutdown while the loop is alive.
 - [ ] Modules that declare subscriptions are imported before `encore.run` / `encore.start()`.
 - [ ] No hard-coded port, `uvicorn --reload` or Django `runserver`, and no fork after `import encore` (Gunicorn `--preload`, `multiprocessing` with fork).
-- [ ] Worker loops stop on `SIGTERM`, call `shutdown.begin(cooperative=True)`, drain, then `mark_application_drained()`.
+- [ ] Worker loops stop on `SIGTERM`, call `shutdown.begin(cooperative=True)`, drain, then await `shutdown.finish()`.
+- [ ] No `trace.set_tracer_provider(tracer_provider())` or root `StructuredLogHandler` setup: `run` and `start` do both. An app's own tracer provider is registered before them, or OpenTelemetry refuses it.
 - [ ] Gateway services await `encore.start()` then `gateway.serve(...)`; auth middleware stays `ErrorPolicy.FAIL_CLOSED`.
 
 ## Correctness

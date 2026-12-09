@@ -4,7 +4,7 @@
 use encore::{ErrCode, Error};
 ```
 
-The Rust SDK has no API framework. Serve routes with axum (or the app's framework) on `ENCORE_LISTEN_ADDR`, as `encore-service` shows. The specs in `encore.service.json` describe what that router serves; nothing in Rust code declares a route to Encore.
+The Rust SDK has no API framework. Pass an axum `Router` (or any Tower service) to `encore::run`, as `encore-service` shows. The specs in `encore.service.json` describe what that router serves; nothing in Rust code declares a route to Encore.
 
 ## HTTP passthrough
 
@@ -145,16 +145,13 @@ Expose the webhook path on a gateway. To give the provider its URL, build it wit
 
 ## gRPC
 
-Serve the `grpc` spec's services with tonic on the same address, and drain on shutdown:
+Serve the `grpc` spec's services with tonic through `encore::run`, which speaks h2c and drains on shutdown:
 
 ```rust
-let addr: std::net::SocketAddr = std::env::var("ENCORE_LISTEN_ADDR")?.parse()?;
-tonic::transport::Server::builder()
-    .add_service(UserServiceServer::new(Users))
-    .serve_with_shutdown(addr, encore::shutdown::signal())
-    .await?;
-std::process::exit(encore::shutdown::drained().await.code());
+encore::run(tonic::service::Routes::new(UserServiceServer::new(Users))).await
 ```
+
+Add more services with `.add_service(...)`. To serve gRPC and axum routes on one address, merge them: `Routes::new(svc).into_axum_router().merge(app)`.
 
 ## Sensitive fields
 

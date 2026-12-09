@@ -30,7 +30,7 @@ Commit the lockfile: `encore build` installs the dependencies from it into the b
 
 ## Serve the app with `encore.run`
 
-`encore.run(app)` binds `ENCORE_LISTEN_ADDR`, runs the ASGI lifespan, serves HTTP/1.1 and h2c, starts Pub/Sub subscriptions, traces each request with its Request Context, and drains on `SIGTERM`/`SIGINT`.
+`encore.run(app)` binds `encore.listen_addr()`, runs the ASGI lifespan, serves HTTP/1.1 and h2c, starts Pub/Sub subscriptions, traces each request with its Request Context, and drains on `SIGTERM`/`SIGINT`. It also attaches Encore's log handler to an unconfigured root logger, registers Encore's OpenTelemetry tracer provider unless the app registered one first, and adds Request Context extraction to the global propagator (`encore-observability`).
 
 ```python
 # main.py
@@ -54,16 +54,15 @@ if __name__ == "__main__":
 - Flask (WSGI): `encore.run(a2wsgi.WSGIMiddleware(app))`. Install `a2wsgi`, and `flask[async]` for `async def` views.
 - Django: pass the ASGI application from `config.asgi` to `encore.run(...)`. Set `DJANGO_SETTINGS_MODULE` before importing it.
 - No HTTP (a Pub/Sub consumer): `encore.run()` with no app.
-- Options: `max_concurrency=`, `read_timeout=` (seconds, default 30), `tracing=False`, `server_spans=False`, `threads=N` (free-threaded Python only).
+- Options: `max_concurrency=`, `read_timeout=` (seconds, default 30), `threads=N` (free-threaded Python only), and `logging=`, `tracing=`, `server_spans=`, `signals=`, `subscriptions=` (all default `True`). With `signals=False`, call `encore.shutdown.begin()` to stop.
 - The service receives the full request path, prefix included. Mount routes under the `http` spec's prefix.
 - WebSockets are not supported by `encore.run` yet.
 
 ## Keep your own server
 
-With Uvicorn or Gunicorn, bind to `ENCORE_LISTEN_ADDR` (`host:port`) yourself, start Encore in the lifespan, and wrap the app for tracing and Request Context:
+With Uvicorn or Gunicorn, bind `encore.listen_addr()` (`host:port`), start Encore in the lifespan, and wrap the app for tracing and Request Context:
 
 ```python
-import os
 from contextlib import asynccontextmanager
 
 import encore
@@ -77,23 +76,24 @@ import resources  # noqa: F401
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await encore.start()          # starts subscriptions on this loop
+    await encore.start()          # logging, OpenTelemetry globals, subscriptions on this loop
     try:
         yield
     finally:
-        shutdown.begin()
-        await shutdown.completed()
+        await shutdown.finish()   # after the server drained: close Encore's resources
 
 
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(asgi.Middleware)
 
 if __name__ == "__main__":
-    host, _, port = os.environ["ENCORE_LISTEN_ADDR"].rpartition(":")
+    host, _, port = encore.listen_addr().rpartition(":")
     uvicorn.run(app, host=host.strip("[]"), port=int(port))
 ```
 
-For WSGI, wrap with `encore.server.wsgi.Middleware(app)`.
+- Uvicorn handles `SIGTERM`: it drains requests, then runs the lifespan shutdown. Importing `encore` installs no signal handler; it only shuts Encore down at interpreter exit.
+- A server or loop that doesn't handle `SIGTERM` calls `encore.shutdown.watch_signals()` at startup.
+- For WSGI, wrap with `encore.server.wsgi.Middleware(app)`.
 
 ## Calling other services
 

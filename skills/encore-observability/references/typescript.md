@@ -74,7 +74,7 @@ Recording is synchronous; there is nothing to await. Keep label cardinality to t
 
 ## Tracing
 
-Database, Redis, bucket, Pub/Sub and `@encore.dev/sdk/services` calls are traced automatically. Incoming requests join the trace once the server is wrapped with `instrumentHTTP` (see `encore-service`).
+Database, Redis, bucket, Pub/Sub and `@encore.dev/sdk/services` calls are traced automatically. Incoming requests join the trace when the app is served with `run(app)`, or through `instrumentHTTP` on your own server (see `encore-service`).
 
 Custom spans:
 
@@ -94,13 +94,14 @@ export async function loadOrder(orderId: string) {
 
 ## OpenTelemetry libraries
 
-The SDK registers no OpenTelemetry globals. Hand Encore's providers to instrumentation libraries, or register them yourself at startup:
+`run()` and `start()` register Encore's tracer provider, propagator and context manager as the OpenTelemetry globals, so instrumentation libraries record into Encore's traces with no setup. Each is registered only where the app registered none: to keep your own OpenTelemetry setup, register it before `run`/`start`, or pass `{ tracing: false }`.
+
+The meter provider is never registered globally. Hand it to metrics libraries, or register it yourself:
 
 ```ts
-import { metrics, trace } from "@opentelemetry/api";
-import { meterProvider, tracerProvider } from "@encore.dev/sdk";
+import { metrics } from "@opentelemetry/api";
+import { meterProvider } from "@encore.dev/sdk";
 
-trace.setGlobalTracerProvider(tracerProvider());
 metrics.setGlobalMeterProvider(meterProvider());
 
 const gauge = meterProvider().getMeter("billing").createObservableGauge("billing.queue_depth");
@@ -111,6 +112,6 @@ gauge.addCallback((result) => result.observe(currentDepth()));
 
 ## Gotchas
 
-- Context follows `await`, timers and callbacks once the request entered through `instrumentHTTP`. Work started outside a request (module load, a worker loop) has no parent span; wrap it in `span()`.
+- Context follows `await`, timers and callbacks once the request entered through `run(app)` or `instrumentHTTP`. Work started outside a request (module load, a worker loop) has no parent span; wrap it in `span()`.
 - Log fields are written unredacted. Never log tokens, passwords, secrets, or whole request objects.
 - Log an error once, at the layer that decides what to do about it.

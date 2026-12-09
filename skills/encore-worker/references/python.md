@@ -73,16 +73,15 @@ async def main() -> int:
     await stop.wait()
     shutdown.begin(cooperative=True)     # stop Pub/Sub intake, wait for us
     await task
-    shutdown.mark_application_drained()
-    return (await shutdown.completed()).code()
+    return (await shutdown.finish()).code()   # mark drained, wait for cleanup
 
 
 if __name__ == "__main__":
     raise SystemExit(asyncio.run(main()))
 ```
 
-- Call `encore.start()` on the loop that runs the work; it starts any subscriptions this worker owns.
-- `shutdown.begin(cooperative=True)` keeps resources open until `mark_application_drained()` or the deadline. Call `begin()` before awaiting `completed()`.
+- Call `encore.start()` on the loop that runs the work; it sets up logging and tracing and starts any subscriptions this worker owns.
+- `shutdown.begin(cooperative=True)` keeps resources open until `shutdown.finish()` (or `mark_application_drained()`) or the deadline.
 - `loop.add_signal_handler` is Unix-only. On Windows, use `signal.signal`.
 - For a worker that hosts another runtime (a Temporal worker), start Encore the same way and stop that runtime when `stop` is set.
 
@@ -98,5 +97,5 @@ worker = app_meta().deploy.worker      # "fulfillment", or None in the main proc
 
 - A worker-only service sets `"api": false` and gives every subscription a `worker`. Its cron jobs are errors: only a main process serves HTTP.
 - Start one process per worker. Don't fork after importing `encore`; each process initializes its own runtime.
-- Keep `asyncio.run(main())` alive until `shutdown.completed()` returns. Closing the loop early stops the subscriptions mid-message.
+- Keep `asyncio.run(main())` alive until `shutdown.finish()` returns. Closing the loop early stops the subscriptions mid-message.
 - `instances: "one"` is best effort. Take a lock (a Postgres advisory lock, say) where running twice would be wrong.

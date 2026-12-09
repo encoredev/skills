@@ -1,6 +1,6 @@
 ---
 name: encore-gateway
-description: Encore Cloud SDK gateways - declare the public entry point (`encore.gateway.json`), route requests to services, configure CORS, and write middleware in a service-hosted gateway (matching, hooks, error policy, rate limits, header edits, metering) that passes values downstream as Request Context, in TypeScript, Go, Python or Rust. Use for gateway routing, CORS errors, or edge middleware.
+description: Encore Cloud SDK gateways - declare the public entry point (`encore.gateway.json`), route requests to services, configure CORS, CSRF and path handling, and write middleware in a service-hosted gateway (matching, hooks, rate limits, header edits) that passes values downstream as Request Context, in TypeScript, Go, Python or Rust. Use for gateway routing, CORS or CSRF refusals, or edge middleware.
 ---
 
 # Gateways and middleware
@@ -9,7 +9,7 @@ A gateway is a named entry point. Only routes exposed on a gateway are reachable
 
 Two kinds:
 
-- **Built-in:** `encore.gateway.json`, with no code. Encore's gateway routes, handles CORS and records edge traces.
+- **Built-in:** `encore.gateway.json`, with no code. Encore's gateway routes, handles CORS, refuses untrusted cross-origin writes, validates paths and records edge traces.
 - **Service-hosted:** a `gateway` section in a service's `encore.service.json`. The service runs middleware on public requests: authentication, authorization, rate limiting, header changes, metering.
 
 For middleware and Request Context code, read `references/<lang>.md` for the gateway service's language (`typescript`, `go`, `python`, `rust`).
@@ -20,7 +20,7 @@ For middleware and Request Context code, read `references/<lang>.md` for the gat
 { "name": "api" }
 ```
 
-Put `encore.gateway.json` in a directory of its own (`gateway/`) or in a service's own directory, never in a directory inside or above a service's (ENC0020). Keys: `name`, `expose` (rules naming a `service`), `cors`, `tags`. Unknown keys are rejected, and the old `"default": true` is refused (ENC0025).
+Put `encore.gateway.json` in a directory of its own (`gateway/`) or in a service's own directory, never in a directory inside or above a service's (ENC0020). Keys: `name`, `expose` (rules naming a `service`), `cors`, `csrf`, `paths`, `tags`. Unknown keys are rejected, and the old `"default": true` is refused (ENC0025).
 
 Locally, every gateway is at `http://localhost:4000/<gateway>/<path>` and `http://<gateway>.localhost:4000/<path>`. When the app has one gateway, `encore check`, the MCP `call` tool and system tests use it.
 
@@ -60,7 +60,30 @@ CORS lives on the gateway, under `cors`, in `snake_case`:
 - `"cors": false` turns gateway CORS off, and preflights reach the service. `"cors": true` is refused: leave `cors` out or give `{}` for the default.
 - WebSocket upgrades are checked against the same policy: a cross-origin handshake with cookies or `Authorization` needs an origin allowed with credentials. With `"cors": false`, the service checks the `Origin` itself.
 
-To diagnose a CORS refusal, call the MCP `cors_check` tool under `encore run`: it shows each gateway's effective policy and where each rule comes from, and with an `origin` it simulates the browser request and explains a block. A refused request's gateway span records the reason as `encore.cors.refusal`. For logs, run with `ENCORE_GATEWAY_LOG=encore_gateway::cors=debug`.
+To diagnose a CORS or CSRF refusal, call the MCP `cors_check` tool under `encore run`: it shows each gateway's effective policy and where each rule comes from, and with an `origin` (plus `method`, `path`, `credentials` for a write) it simulates the browser request and explains a block. A refused request's gateway span records the reason as `encore.cors.refusal`. For logs, run with `ENCORE_GATEWAY_LOG=encore_gateway::cors=debug`.
+
+## Cross-origin writes (CSRF)
+
+Every gateway refuses, with `403 permission_denied`, a browser request with an unsafe method (not `GET`, `HEAD`, `OPTIONS`) sent from another site's page, unless the origin is trusted or the path is exempt. It checks before middleware and routing. Requests without `Sec-Fetch-Site` and `Origin` (curl, servers, webhooks, native apps) and same-origin pages pass.
+
+- **Trusted origin:** one the CORS policy allows for what the request carries (with cookies or `Authorization`: `allow_origins_with_credentials` or a frontend that lists the gateway), or one in `csrf.trusted_origins`. Write each exactly as a browser sends `Origin`: `https://app.example.com`, no path or trailing `/`, no `*`.
+- **Exempt path:** `csrf.insecure_bypass_patterns`, for flows where another site posts on purpose (SAML ACS, OAuth or Sign in with Apple `form_post`, 3-D Secure returns). `/a/b` matches that path, `/a/` everything under it. No `{param}` wildcards.
+- `"csrf": false` turns the check off, for a service that does its own. `"csrf": true` is refused: leave it out or give `{}`.
+- With `"cors": false`, only `trusted_origins` is trusted, and `encore run` warns until `csrf` is set (`{}` keeps the check).
+
+```json
+{ "name": "api", "csrf": { "trusted_origins": ["https://partner.example.com"], "insecure_bypass_patterns": ["/auth/saml/acs"] } }
+```
+
+## Paths
+
+Every gateway refuses with `400 invalid_argument` a path with a backslash (raw or `%5C`), a control character, a malformed escape or invalid UTF-8, a dot segment (`.`, `..`, also encoded), or an encoded unreserved character (`%73ecure`). Encoded slashes (`%2F`) and duplicate slashes (`//`) are refused too, unless `paths` normalizes them:
+
+```json
+{ "name": "api", "paths": { "encoded_slashes": "normalize", "duplicate_slashes": "normalize" } }
+```
+
+Routes and middleware `match` path predicates see the decoded path (`/a:b`, not `/a%3Ab`), and the service gets the path as it arrived. A `{id}` segment can't hold a slash: use a `{*rest}` catch-all.
 
 ## Middleware in a service-hosted gateway
 
@@ -91,7 +114,7 @@ Request Context carries typed values, such as the authenticated user or tenant, 
 - Encore strips client-supplied Request Context where requests enter the app, and signs it between containers. Clients can't forge it. The SDK's clients send it only to the app's own services, never to third-party hosts.
 - Options: carry the field on Pub/Sub messages published while it is set, and record it on spans as `encore.ctx.<name>`. Never record secrets on spans.
 - Each field encodes to at most 4 KiB (1 KiB on Pub/Sub), and all fields on a request together to at most 8 KiB. Store an id and a few claims, not whole profiles.
-- A service receives the fields only when its HTTP server is wrapped with the SDK's tracing instrumentation (`encore-service`).
+- A service receives the fields when it serves through the SDK's `run`, or wraps its own server with the SDK's tracing instrumentation (`encore-service`).
 
 ## Authentication
 

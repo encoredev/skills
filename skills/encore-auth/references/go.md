@@ -124,9 +124,6 @@ var session = &gateway.Middleware{
 		if err != nil {
 			return gateway.Respond(http.StatusFound, http.Header{"Location": {"/signin"}}, nil)
 		}
-		if req.Method != http.MethodGet && req.Header("X-Requested-With") != "fetch" {
-			return gateway.Reject(gateway.PermissionDenied, "missing CSRF header")
-		}
 		return gateway.Set(req, CurrentUser, user)
 	},
 }
@@ -153,7 +150,9 @@ func main() {
 		}
 		json.NewEncoder(w).Encode(map[string]string{"owner": user.ID})
 	})
-	encore.Run(mux)
+	if err := encore.Run(mux); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 

@@ -37,7 +37,7 @@ Don't log what the trace already shows: queries, calls, function entry and exit,
 
 Wrap a significant section of the app's own code (a CPU-heavy step, a call to an external API through a non-SDK client) in a custom span with the SDK's span API, and add attributes that help a later investigation.
 
-The SDK registers no OpenTelemetry globals. To get spans and metrics from the framework's or a library's OpenTelemetry instrumentation into Encore's traces, pass it Encore's tracer and meter providers.
+The SDK's `run` and `start` register Encore's tracer provider and propagator as the OpenTelemetry globals (TypeScript also its context manager). An app's own, registered first, is kept, except in Rust, which replaces it: register yours after `start`. Then the OpenTelemetry API and instrumentation libraries record into Encore's traces with no setup. The meter provider is never global: pass Encore's to metrics instrumentation.
 
 ## Read them
 

@@ -31,7 +31,7 @@ Worker names follow the service-name rule. In the app they are `<service>.<worke
 
 ## What a worker does
 
-- **Consume Pub/Sub:** set the subscription's worker option to the worker's name. The worker's entrypoint imports the module that declares the subscription.
+- **Consume Pub/Sub:** set the subscription's worker option to the worker's name. The worker's entrypoint imports the module that declares the subscription and starts the SDK without a server (the language reference has the call).
 - **Run a loop:** poll, reconcile or run a Temporal worker. Watch the SDK's shutdown signal and hold shutdown while a unit of work is in flight (`encore-service`).
 - **Cron jobs can't target a worker.** The cron handler in the main process publishes a message that the worker consumes.
 

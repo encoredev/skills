@@ -54,8 +54,9 @@ async fn fulfil(msg: Message<Order>) -> Result<(), encore::Error> {
 #[allow(unused_imports)]
 use orders::subscriptions as _; // links the module so its registration is seen
 
-fn main() {
-    encore::run_blocking(); // starts registered subscriptions, blocks until shutdown, drains, exits
+#[tokio::main]
+async fn main() -> Result<(), encore::Error> {
+    encore::run_worker().await // starts registered subscriptions, waits for shutdown, drains
 }
 ```
 
@@ -66,8 +67,8 @@ Only the named worker's process takes those messages, even when other binaries l
 ```rust
 // src/bin/reconciler.rs
 #[tokio::main]
-async fn main() {
-    encore::initialize();
+async fn main() -> Result<(), encore::Error> {
+    encore::start()?; // runtime, logging, tracing, subscriptions
     let stop = encore::shutdown::signal(); // call before a signal can arrive
     tokio::pin!(stop);
     loop {
@@ -88,7 +89,6 @@ async fn main() {
 
 ## Gotchas
 
-- `encore::run_blocking()` needs a synchronous `main`. Inside `#[tokio::main]` it panics; use `signal()` and `drained()` there.
-- A worker serves no HTTP: don't bind `ENCORE_LISTEN_ADDR` in it (it isn't set). Cron jobs can't target a worker.
+- A worker serves no HTTP: use `run_worker`, not `run`, and bind no listener (`ENCORE_LISTEN_ADDR` isn't set). Cron jobs can't target a worker.
 - A worker binary that doesn't link the module declaring its subscription starts nothing: `#[encore::pubsub::register]` registers at link time.
 - A worker that exits within 250 ms counts as failed to start. Under `encore run`, a crashed worker stays down until the next rebuild.

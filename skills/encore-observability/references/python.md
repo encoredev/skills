@@ -27,14 +27,11 @@ def charge_failed(customer_id: str) -> None:
 - Reserved names (`message`, `level`, `time`, `trace_id`, `span_id`, `LogRecord` attributes, ...) are kept under a `raw.` prefix.
 - With no handler configured, the helpers write Encore's format to stderr at INFO. Set `logging.getLogger("encore.logs").setLevel(logging.DEBUG)` for debug output.
 
-Route the standard `logging` module (and third-party loggers) through Encore's format once at startup:
+`encore.run` and `await encore.start()` route the standard `logging` module (and third-party loggers) through Encore's format: when the root logger has no handler, they attach `StructuredLogHandler` and set INFO. Log with `extra` for fields:
 
 ```python
 import logging
 
-from encore.logs import StructuredLogHandler
-
-logging.basicConfig(level=logging.INFO, handlers=[StructuredLogHandler()])
 log = logging.getLogger(__name__)
 
 
@@ -42,7 +39,8 @@ def created(order_id: int) -> None:
     log.info("order created", extra={"order_id": order_id})
 ```
 
-`StructuredLogHandler(stream=None, level=logging.NOTSET)` writes one JSON line per record with the current trace and span IDs, and ignores formatters. Encore's runtime logs under `encore.sdk` and follows your configuration.
+- `StructuredLogHandler(stream=None, level=logging.NOTSET)` writes one JSON line per record with the current trace and span IDs, and ignores formatters. Encore's runtime logs under `encore.sdk` and follows your configuration.
+- If you configure logging before `run`/`start`, or pass `logging=False`, attach it yourself: `logging.basicConfig(level=logging.INFO, handlers=[StructuredLogHandler()])` (`from encore.logs import StructuredLogHandler`).
 
 ## Metrics
 
@@ -112,17 +110,11 @@ async def place_order(order_id: int) -> None:
 
 Use a plain `with` in async code too. An uncaught exception marks the span failed and propagates. `trace.get_current_span()` returns the request span inside handlers.
 
-OpenTelemetry instrumentation takes Encore's provider; global providers stay untouched unless you opt in:
+`encore.run` and `await encore.start()` register Encore's tracer provider as OpenTelemetry's global one and add Request Context extraction to the global propagator, so `trace.get_tracer(__name__)` and `opentelemetry-instrumentation-*` packages record into Encore's traces with no setup.
 
-```python
-from encore.tracing import tracer_provider
-
-tracer = tracer_provider().get_tracer(__name__)
-```
-
-- Pass the provider to instrumentation: `HTTPXClientInstrumentor().instrument(tracer_provider=tracer_provider())`.
-- Opt in globally once, if the app owns OpenTelemetry setup: `opentelemetry.trace.set_tracer_provider(tracer_provider())` and `opentelemetry.metrics.set_meter_provider(meter_provider())`.
-- To have FastAPI record its own spans, run `encore.run(app, server_spans=False)` and create the app with `FastAPI(telemetry={"tracer_provider": tracer_provider()})`. Otherwise keep the default: one Encore server span per request.
+- A tracer provider the app registers before `run`/`start` is kept, and its propagator gains Request Context extraction (under `encore.run(app)`, the app's lifespan startup runs first). OpenTelemetry refuses a provider registered after. `tracing=False` registers nothing.
+- Encore registers no global meter provider. Pass `meter_provider()` to metrics instrumentation, or register it yourself: `opentelemetry.metrics.set_meter_provider(meter_provider())`.
+- To have FastAPI record its own spans, run `encore.run(app, server_spans=False)`. Otherwise keep the default: one Encore server span per request.
 
 ## Gotchas
 

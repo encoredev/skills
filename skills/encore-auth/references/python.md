@@ -140,8 +140,6 @@ class Session(gateway.Middleware):
         user = await lookup_session(session_id) if session_id else None
         if user is None:
             raise gateway.respond(302, {"location": "/signin"})
-        if req.method != "GET" and req.header("x-requested-with") != "fetch":
-            raise gateway.reject(ErrCode.PERMISSION_DENIED, "missing CSRF header")
         req.set(current_user, user)
 ```
 

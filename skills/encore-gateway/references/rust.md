@@ -49,15 +49,16 @@ impl gateway::Middleware for Auth {
 }
 
 #[tokio::main]
-async fn main() -> Result<(), gateway::Error> {
-    encore::initialize();
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    encore::start()?; // logging, tracing, subscriptions
     gateway::serve([
         gateway::register("auth", Hooks::REQUEST, Auth)
             .matching(matcher::path_prefix("/api"))
             .timeout(Duration::from_secs(2))
             .on_error(OnError::FailClosed),
     ])
-    .await
+    .await?;
+    Ok(())
 }
 ```
 
@@ -101,7 +102,7 @@ async fn orders() -> Result<Json<Vec<Order>>, ApiError> {
 }
 ```
 
-`get()` reads the current OpenTelemetry context. The service must run its handlers inside the request's context: add the `encore::telemetry::http::start_span` middleware from `encore-service`, or `CURRENT_USER.get()` returns `None` for every request.
+`get()` reads the current OpenTelemetry context. `encore::run` runs each handler in its request's context; a service with its own server adds `encore::telemetry::http::layer()` (`encore-service`), or `CURRENT_USER.get()` returns `None` for every request.
 
 ## Request Context fields
 

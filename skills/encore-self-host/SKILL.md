@@ -41,7 +41,7 @@ It writes one config per image, with the hosted services and gateways, each gate
 
 The generated config has no databases, Redis, Pub/Sub, buckets or secrets. Add an entry for every resource the app declares; `encore debug meta --format json` lists them. Read `references/infra-config.md` for each section's fields and examples.
 
-Sections: `sql_servers` (PostgreSQL), `clickhouse_servers`, `pubsub` (`gcp_pubsub`, `aws_sns_sqs`, `nsq`), `redis`, `object_storage` (`s3` or `gcs`), `secrets`, `services.<name>.env`, `tracing`/`logs`/`metrics` destinations (OTLP), and `gateways.<name>.origins`/`frontends.<name>.origins`.
+Sections: `sql_servers` (PostgreSQL), `clickhouse_servers`, `pubsub` (`gcp_pubsub`, `aws_sns_sqs`, `nsq`), `redis`, `object_storage` (`s3` or `gcs`), `secrets`, `services.<name>.env`, `tracing`/`logs`/`metrics` destinations (OTLP), `gateways.<name>` (`origins`, `cors`, `csrf`, `paths`) and `frontends.<name>.origins`.
 
 - Write credentials as `{"$env": "NAME"}` and inject them from the platform's secret store. Commit only the config without secret values.
 - Replace the placeholder origins (`https://<gateway>.example.com`) with the real URLs. Requests are routed to a gateway by their host; a host no origin matches gets `421` unless a gateway lists `"*"` after its URL.

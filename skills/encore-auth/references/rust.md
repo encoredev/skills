@@ -63,8 +63,8 @@ impl gateway::Middleware for AdminOnly {
 }
 
 #[tokio::main]
-async fn main() -> Result<(), gateway::Error> {
-    encore::initialize();
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    encore::start()?; // logging, tracing, subscriptions
     gateway::serve([
         gateway::register("auth", Hooks::REQUEST, Auth).matching(matcher::any_of([
             matcher::path_prefix("/orders"),
@@ -73,7 +73,8 @@ async fn main() -> Result<(), gateway::Error> {
         gateway::register("admin-only", Hooks::REQUEST, AdminOnly)
             .matching(matcher::path_prefix("/admin")),
     ])
-    .await
+    .await?;
+    Ok(())
 }
 ```
 
@@ -135,9 +136,6 @@ impl gateway::Middleware for Session {
         let Some(user) = user else {
             return Ok(gateway::respond(302, [("location", "/signin")], ""));
         };
-        if req.method != "GET" && req.header("x-requested-with") != Some("fetch") {
-            return Ok(gateway::reject(ErrCode::PermissionDenied, "missing CSRF header"));
-        }
         Ok(gateway::proceed().set_field(&CURRENT_USER, &user)?.into())
     }
 }
@@ -158,7 +156,7 @@ async fn invoices() -> Result<Json<serde_json::Value>, StatusCode> {
 }
 ```
 
-`get()` reads the current OpenTelemetry context, so the service must run each handler in the request's context: add `encore::telemetry::http::start_span` (`encore-service`), or `get()` returns `None` for every request.
+`get()` reads the current OpenTelemetry context. `encore::run` runs each handler in its request's context; a service with its own server adds `encore::telemetry::http::layer()` (`encore-service`), or `get()` returns `None` for every request.
 
 Act as a user for the calls a future makes: `CURRENT_USER.scope(&user, fut)?.await`. Clear it: `fut.with_context(CURRENT_USER.without())`, with `encore::opentelemetry::trace::FutureExt` in scope. `scope` fails with `encore::reqctx::Error` past the size limits.
 

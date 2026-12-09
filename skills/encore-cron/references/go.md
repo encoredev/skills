@@ -27,7 +27,9 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST "+cleanup.Path, cleanupSessions)
 	mux.HandleFunc("POST "+nightly.Path, nightlyReport)
-	encore.Run(mux)
+	if err := encore.Run(mux); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 

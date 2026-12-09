@@ -25,37 +25,33 @@ Without `entry` or `dev`, `encore run` starts a stand-in that answers `200 OK` t
 
 With `runtime: "node"`, a `.ts` entry runs on Node's built-in type stripping, so it needs a Node version that strips types by default (22.18+) and erasable TypeScript only (no `enum`, `namespace`, or constructor parameter properties). Otherwise compile first with `dev.before` and run the output, or use Bun.
 
-## Bind the server and instrument it
+## Serve the app
 
-Read `ENCORE_LISTEN_ADDR` (`host:port`), wrap the handler with `instrumentHTTP`, and drain on shutdown.
-
-Express, Koa, NestJS or `node:http` (wrap the Node listener):
+End the entry with `await run(app)` from `@encore.dev/sdk`, after importing every module that declares a Pub/Sub subscription. It listens on `listenAddr()` (`ENCORE_LISTEN_ADDR`) over HTTP/1.1 and h2c, traces each request and extracts Request Context, registers Encore's OpenTelemetry globals, starts subscriptions, handles `SIGTERM`/`SIGINT`, and drains in-flight requests before Encore closes resources.
 
 ```ts
-import { createServer } from "node:http";
 import express from "express";
-import { instrumentHTTP } from "@encore.dev/sdk/tracing/node";
-import { onShutdown } from "@encore.dev/sdk/shutdown";
+import { run } from "@encore.dev/sdk";
 
 const app = express();
 app.use(express.json());
 app.get("/orders/:id", (req, res) => res.json({ id: req.params.id }));
 
-const addr = process.env.ENCORE_LISTEN_ADDR ?? "127.0.0.1:3000";
-const sep = addr.lastIndexOf(":");
-const server = createServer(instrumentHTTP(app)).listen(
-  Number(addr.slice(sep + 1)),
-  addr.slice(0, sep),
-);
-
-onShutdown(() => new Promise<void>((resolve) => server.close(() => resolve())));
+await run(app);
 ```
 
-Fastify (it creates its own server, so wrap it in `serverFactory`):
+- `run` takes a Node listener (Express, a `node:http` handler, Koa's `app.callback()`, Connect's `connectNodeAdapter(...)`), an object with a `fetch` method (Hono, Elysia: `run(app)`), or `{ fetch: handler }` for a bare fetch function. A bare function is always served as a Node listener.
+- Options: `{ tracing: false }` (no request spans, no OTel globals), `{ signals: false }` (stop it with `begin()` from `@encore.dev/sdk/shutdown`), `{ subscriptions: false }`.
+- `await run()` without an app serves no HTTP: a Pub/Sub-only worker (see `encore-worker`).
+
+## Your own server
+
+When the framework must own its server (Fastify, NestJS, `Bun.serve`): call `await start()` from `@encore.dev/sdk` (registers the OTel globals, starts subscriptions), bind `listenAddr()`, wrap the handler with `instrumentHTTP`, and drain in `onShutdown`. Without `instrumentHTTP`, incoming requests start new traces and Request Context fields read `undefined`.
 
 ```ts
 import { createServer } from "node:http";
 import Fastify from "fastify";
+import { listenAddr, start } from "@encore.dev/sdk";
 import { instrumentHTTP } from "@encore.dev/sdk/tracing/node";
 import { onShutdown } from "@encore.dev/sdk/shutdown";
 
@@ -63,33 +59,15 @@ const app = Fastify({
   serverFactory: (handler) => createServer(instrumentHTTP(handler)),
 });
 // ...routes...
-const addr = process.env.ENCORE_LISTEN_ADDR ?? "127.0.0.1:3000";
+await start();
+const addr = listenAddr();
 const sep = addr.lastIndexOf(":");
 await app.listen({ host: addr.slice(0, sep), port: Number(addr.slice(sep + 1)) });
 onShutdown(() => app.close());
 ```
 
-Hono on Bun, or any fetch handler (`(req: Request) => Response`), uses `instrumentHTTP` from `@encore.dev/sdk/tracing`:
-
-```ts
-import { Hono } from "hono";
-import { instrumentHTTP } from "@encore.dev/sdk/tracing";
-import { onShutdown } from "@encore.dev/sdk/shutdown";
-
-const app = new Hono();
-app.get("/orders/:id", (c) => c.json({ id: c.req.param("id") }));
-
-const addr = process.env.ENCORE_LISTEN_ADDR ?? "127.0.0.1:3000";
-const sep = addr.lastIndexOf(":");
-const server = Bun.serve({
-  hostname: addr.slice(0, sep),
-  port: Number(addr.slice(sep + 1)),
-  fetch: instrumentHTTP(app.fetch),
-});
-onShutdown(() => server.stop());
-```
-
-For NestJS, call `app.close()` in `onShutdown` instead of `enableShutdownHooks()`.
+- Node listeners use `instrumentHTTP` from `@encore.dev/sdk/tracing/node`; fetch handlers use the one from `@encore.dev/sdk/tracing`: `Bun.serve({ hostname, port, fetch: instrumentHTTP(app.fetch) })`, then `onShutdown(() => server.stop())`.
+- NestJS: call `app.close()` in `onShutdown` instead of `enableShutdownHooks()`.
 
 ## Graceful shutdown
 
@@ -99,6 +77,7 @@ From `@encore.dev/sdk/shutdown`:
 - `waitUntil(promise)`: holds shutdown until a detached promise settles; logs a rejection.
 - `hold()`: returns a `ShutdownHold`; `using _ = hold();` releases it when the scope exits.
 - `signal`: an `AbortSignal` that aborts when shutdown starts. Stop background loops on it.
+- `watchSignals()`: installs the `SIGTERM`/`SIGINT` handlers. `run`, `onShutdown`, `hold` and `waitUntil` install them; call it only when the process uses none of them.
 
 Close your own pools (for example a `pg` pool built from `db.connectionString`) in `onShutdown`.
 

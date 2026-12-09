@@ -56,7 +56,7 @@ export const welcome = new Subscription(signups, "send-welcome-email", {
 });
 ```
 
-Subscriptions start when their module loads, so import the module from the service's entry (or the worker's, with `worker` set). The handler gets a `Message<T>`: `data`, `rawData` (`Buffer`), `id`, `attributes`, `deliveryAttempt` (1-based), `publishTime` (`Date`), `orderingKey` (`string | null`).
+Import the module from the service's entry (or the worker's, with `worker` set). Subscriptions take messages once that entry calls `await run(app)`, `await run()`, `await start()` or `await gateway.serve(...)`; until then they consume nothing and log a warning after 10 s. The handler gets a `Message<T>`: `data`, `rawData` (`Buffer`), `id`, `attributes`, `deliveryAttempt` (1-based), `publishTime` (`Date`), `orderingKey` (`string | null`).
 
 Validate untrusted payloads with `decode`; it runs on the parsed JSON before the handler, and a throw counts as a failed delivery:
 

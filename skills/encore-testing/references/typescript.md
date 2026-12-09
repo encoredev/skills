@@ -58,7 +58,7 @@ export default defineConfig({
 Each test gets its own database (cloned from a migrated template), bucket, Redis namespace and recorded Pub/Sub topics, created on first use and dropped afterwards. So:
 
 - Seed data in the test, in `beforeEach`, or with a fixture. Resources used at module load or in `beforeAll` throw, because no test would see the writes.
-- Keep resource declarations in their own modules (`db.ts`, `topics.ts`) so tests import them without starting the HTTP server.
+- Keep resource declarations and the app (`app.ts` exporting the Express or Hono app) in their own modules, so tests import them without the entry: its `await run(app)` starts a server and returns only at shutdown.
 - `appMeta().environment.type` is `"test"`.
 
 Concurrent tests (or a runner without hooks) need their own scope:

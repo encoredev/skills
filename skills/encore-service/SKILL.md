@@ -1,6 +1,6 @@
 ---
 name: encore-service
-description: Encore Cloud SDK services in TypeScript, Go, Python or Rust - the `encore.service.json` manifest, how a service starts, builds and tests, binding `ENCORE_LISTEN_ADDR` in Express, Hono, net/http, FastAPI, Django or Axum, trace propagation, graceful shutdown, and calls between services with generated typed clients. Use to add a service, fix one that won't start, or call another service.
+description: Encore Cloud SDK services in TypeScript, Go, Python or Rust - the `encore.service.json` manifest, how a service starts, builds and tests, serving Express, Hono, net/http, FastAPI, Django or Axum with the SDK's `run`, trace propagation, graceful shutdown, and calls between services with generated typed clients. Use to add a service, fix one that won't start, or call another service.
 ---
 
 # Services
@@ -50,11 +50,14 @@ To create one from a template: `encore service new <name> --template <id> --ui p
 
 ## Starting the server
 
-Encore passes the address to listen on in `ENCORE_LISTEN_ADDR` (`host:port`). Every service must:
+Encore passes the address to listen on in `ENCORE_LISTEN_ADDR` (`host:port`). Hand the framework's app or handler to the SDK's `run` (`run(app)` in TypeScript, `encore.Run(h)` in Go, `encore.run(app)` in Python, `encore::run(app).await` in Rust). It does everything below in one call:
 
-1. Listen on `ENCORE_LISTEN_ADDR`, not a hardcoded port. Keeping a fallback for runs outside Encore is fine.
-2. Start the SDK and wrap the HTTP handler with its tracing instrumentation, so incoming traces and Request Context reach the handlers. In Go, Python and Rust, starting the SDK also starts the Pub/Sub subscriptions.
-3. Drain in-flight requests on shutdown with the SDK's shutdown hooks, and keep the app's own start-up and shutdown handling.
+1. Listens on `ENCORE_LISTEN_ADDR` over HTTP/1.1 and h2c.
+2. Starts the SDK: the Pub/Sub subscriptions, and Encore's OpenTelemetry tracer provider and propagator as the globals (an app's own, registered first, is kept; Rust replaces it, so register yours after `start`).
+3. Traces each request and extracts Request Context for the handlers.
+4. Drains in-flight requests on shutdown, then returns or exits.
+
+To keep the app's own server, do those steps by hand: listen on the SDK's listen address (`ENCORE_LISTEN_ADDR`, never a hardcoded port), call the SDK's `start` before serving, wrap the handler with its tracing instrumentation, and drain with its shutdown hooks.
 
 Keep the framework's own validation, error handling and routing. Validate untrusted input explicitly: type annotations don't validate data at runtime.
 

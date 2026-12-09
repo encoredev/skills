@@ -109,7 +109,7 @@ export const currentUser = new Field<User>("user", {
 });
 ```
 
-Read it in a downstream service. The server must be wrapped with `instrumentHTTP`, or `get()` returns `undefined`:
+Read it in a downstream service served with `run(app)` (or, on its own server, wrapped with `instrumentHTTP`); otherwise `get()` returns `undefined`:
 
 ```ts
 import { Field } from "@encore.dev/sdk/reqctx";

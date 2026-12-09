@@ -54,7 +54,7 @@ Every provider has the same shape: verify in on-request, keep its keys in secret
 ## Cookies and CSRF
 
 - Set the session cookie with `HttpOnly`, `Secure` and `SameSite=Lax` (or `Strict`), from the sign-in endpoint.
-- Browsers send cookies on their own, so protect state-changing routes against cross-site request forgery: require a custom header (`X-Requested-With`) that a cross-site form can't send, or a CSRF token.
+- The gateway refuses cross-site browser writes by default, so cookie-authenticated routes need no CSRF token or custom header (`encore-gateway`, "Cross-origin writes"). A sign-in callback another site posts to (SAML ACS, OAuth `form_post`) needs its path in `csrf.insecure_bypass_patterns`.
 - Read the cookie in the middleware with the request's cookie accessor, and match browser routes on the cookie being absent to redirect them to sign-in.
 
 ## Browsers and the Gateway Client

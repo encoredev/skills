@@ -8,7 +8,7 @@ cargo add axum serde --features serde/derive
 
 Name the version. The Cargo package is `encore-dev`; its library is `encore`. Keep that library name: the SDK's macros (`#[encore::test]`, `#[encore::pubsub::register]`) refer to `encore`. `encore run`, `encore test` and `encore build` pin the dependency to the CLI's own version (`encore-dev = "=<version>"`), and fail if it is newer than the CLI.
 
-The SDK covers infrastructure only. Serve HTTP with the app's framework (axum, actix-web, hyper, ...). The examples here use axum.
+The SDK covers infrastructure only. Build routes with a Tower-based framework (axum, tonic) and pass them to `encore::run`; serve any other framework (actix-web) yourself, as in [Your own server](#your-own-server). The examples here use axum.
 
 ## Rust fields in `encore.service.json`
 
@@ -25,64 +25,58 @@ When more than one binary is left after the workers' (tools, a second server), s
 ## Start-up
 
 ```rust
-use axum::extract::Request;
-use axum::middleware::{self, Next};
-use axum::response::Response;
-use axum::routing::get;
-use axum::Router;
-use encore::opentelemetry::trace::{FutureExt, TraceContextExt};
-
-/// Continues the caller's trace and makes Request Context fields readable in handlers.
-async fn encore_context(req: Request, next: Next) -> Response {
-    let cx = encore::telemetry::http::start_span(&req);
-    let res = next.run(req).with_context(cx.clone()).await;
-    cx.span().end();
-    res
-}
+use axum::{routing::get, Router};
 
 #[tokio::main]
-async fn main() {
-    // Fails fast if the runtime isn't configured, and starts the
-    // subscriptions marked #[encore::pubsub::register].
-    encore::initialize();
-
+async fn main() -> Result<(), encore::Error> {
     let users = Router::new().route("/hello", get(|| async { "hello" }));
     // The service receives the full path, its http prefix ("/users") included.
-    let app = Router::new()
-        .nest("/users", users)
-        .layer(middleware::from_fn(encore_context));
+    let app = Router::new().nest("/users", users);
+    encore::run(app).await
+}
+```
 
-    let addr = std::env::var("ENCORE_LISTEN_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
-    let listener = tokio::net::TcpListener::bind(&addr).await.expect("bind");
+`encore::run` takes any Tower service (`axum::Router`, `tonic::service::Routes`). It binds `encore::listen_addr()` over HTTP/1.1 and h2c, installs Encore's logging and tracing subscriber and the OpenTelemetry globals, records a server span per request with its Request Context, starts the subscriptions marked `#[encore::pubsub::register]`, and drains on SIGTERM or SIGINT before it returns. `encore::builder()` opts out of parts: `.without_logging()`, `.without_tracing()`, `.without_signals()`, `.without_subscriptions()`, then `.run(app)`.
+
+Started with plain `cargo run`, the process prints `encore: failed to initialize the SDK runtime` and exits. Use `encore run`, or `encore exec <cmd>` for scripts.
+
+### Your own server
+
+```rust
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    encore::start()?; // runtime, logging, tracing, OpenTelemetry globals, subscriptions
+    let app = axum::Router::new()
+        .route("/users/hello", axum::routing::get(|| async { "hello" }))
+        .layer(encore::telemetry::http::layer()); // server span + Request Context
+    let listener = tokio::net::TcpListener::bind(encore::listen_addr()).await?;
     axum::serve(listener, app)
         .with_graceful_shutdown(encore::shutdown::signal())
-        .await
-        .expect("serve");
+        .await?;
     std::process::exit(encore::shutdown::drained().await.code());
 }
 ```
 
-- `ENCORE_LISTEN_ADDR` is `host:port`. `PORT` carries the same port for libraries that read only that.
-- `encore::telemetry::http::start_span` reads `traceparent` and the Request Context headers and starts a server span. Without it, queries and calls in a handler start traces of their own and `Field::get()` returns `None`. If the app already uses tower-http's `TraceLayer` with `encore::telemetry::tracing::layer()`, set the span's parent from `encore::telemetry::parse_traceparent` plus `encore::reqctx::extract` instead (`encore-observability`).
-- Started with plain `cargo run`, the process prints `encore: failed to initialize the SDK runtime` and exits. Use `encore run`, or `encore exec <cmd>` for scripts.
+- `encore::listen_addr()` returns `ENCORE_LISTEN_ADDR`, else `0.0.0.0:$PORT`, else `0.0.0.0:8080`.
+- Without `encore::telemetry::http::layer()` (or `start_span` per request), queries and calls in a handler start traces of their own and `Field::get()` returns `None`.
+- `start()` installs no signal handlers; `signal()` does. Without it, SIGTERM kills the process before requests drain or telemetry flushes.
 
 ## Graceful shutdown
 
-`encore::shutdown::signal()` resolves on SIGTERM or SIGINT. Calling it makes shutdown cooperative: Encore stops Pub/Sub intake, then waits for `drained()` (or the deadline) before it closes connections and flushes telemetry. `drained()` returns a `ShutdownResult`; exit with its `code()`.
+`encore::run` and `encore::run_worker` drain for you. With your own server, `encore::shutdown::signal()` resolves on SIGTERM or SIGINT. Calling it makes shutdown cooperative: Encore stops Pub/Sub intake, then waits for `drained()` (or the deadline) before it closes connections and flushes telemetry. `drained()` returns a `ShutdownResult`; exit with its `code()`.
 
 - Call `signal()` at start-up, before a signal can arrive. Passing it to `with_graceful_shutdown` does that.
-- Without `signal()`, Encore exits the process on the signal and cuts off in-flight requests.
+- `encore::shutdown::begin(true)` starts a cooperative shutdown from code; finish with `drained()`.
 - Under `encore test` no signal handling is installed: a test that awaits `signal()` hangs.
 
-A service with no HTTP server (only subscriptions) uses a synchronous `main`:
+A service with no HTTP server (only subscriptions):
 
 ```rust
-fn main() {
-    encore::run_blocking(); // starts registered subscriptions, blocks, drains, exits
+#[tokio::main]
+async fn main() -> Result<(), encore::Error> {
+    encore::run_worker().await // starts registered subscriptions, waits for shutdown, drains
 }
 ```
-
-Never call `run_blocking()` inside `#[tokio::main]`: it blocks on Encore's own runtime and panics there. In an async `main`, await `signal()` then `drained()`.
 
 ## Calling another service
 

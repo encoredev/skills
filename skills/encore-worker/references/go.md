@@ -44,17 +44,21 @@ The worker's `main` imports the package that declares it and runs without an HTT
 package main
 
 import (
+	"log"
+
 	encore "sdk.encore.dev/v2"
 
 	_ "example.com/shop/orders/subscriptions"
 )
 
 func main() {
-	encore.Run(nil)
+	if err := encore.Run(nil); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
 
-`encore.Run(nil)` starts the runtime and the subscriptions, waits for shutdown, drains the handlers in flight, and exits with the shutdown's code. Only the named worker consumes the subscription, even if the main process imports the same package.
+`encore.Run(nil)` starts the runtime and the subscriptions, waits for shutdown, drains the handlers in flight, and returns `nil`, `shutdown.ErrTimeout` or `shutdown.ErrFailed` once cleanup finishes. Only the named worker consumes the subscription, even if the main process imports the same package.
 
 ## A worker with its own loop
 
