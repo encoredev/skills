@@ -33,15 +33,23 @@ Restart your agent after installing.
 
 ### Upgrading from the Encore v1 skills
 
-Before the Cloud SDK, this repository held the Encore v1 skills (`encore-go-api`, `encore-webhook`, ...). `npx skills update` replaces the skills that kept their names, but leaves the removed ones in place and doesn't add the new ones. Remove the old set and install again instead:
+Before the Cloud SDK, this repository held the Encore v1 skills (`encore-go-api`, `encore-webhook`, ...). In a terminal, one command moves them to the Cloud SDK skills:
 
 ```bash
-npx skills remove encoredev/skills                  # every skill installed from this repository
-npx skills add encoredev/skills --skill '*'          # Cloud SDK apps
-npx skills add encoredev/skills-v1 --skill '*'       # Encore v1 apps
+npx skills update --discover                         # add -g for skills installed globally
 ```
 
-Add `-g` to each command for skills installed globally. With the Claude Code plugin, run `claude plugin update encore-skills@encore-skills`, or install `encore-skills-v1` from `encoredev/skills-v1` to stay on Encore v1.
+It updates the skills that kept their names, asks to remove the ones that were dropped, and installs the new ones. Run without prompts (`-y`, CI or an agent), `npx skills update` keeps the dropped skills. Then, or to stay on Encore v1, remove the old set and install again:
+
+```bash
+npx skills remove encoredev/skills                   # every skill installed from this repository
+npx skills add encoredev/skills --skill '*'          # then either this, for Cloud SDK apps
+npx skills add encoredev/skills-v1 --skill '*'       # or this, for Encore v1 apps
+```
+
+Add `-g` to both commands for skills installed globally. If `remove` finds nothing to remove (an install with no skills lock file), run `npx skills remove` and pick the old Encore skills.
+
+With the Claude Code plugin, run `claude plugin update encore-skills@encore-skills` and restart Claude Code. To stay on Encore v1, install `encore-skills-v1` from `encoredev/skills-v1` instead.
 
 ## How the skills are organized
 
