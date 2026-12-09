@@ -44,7 +44,7 @@ Only `name` and `description` (the Agent Skills spec also allows `license`, `com
 
 Every API, manifest field, flag and command must exist in the current Cloud SDK. Sources, most authoritative first:
 
-1. The SDK and CLI source in `encoredev/v2-encore` (branch `v2`): `sdk/ts`, `sdk/go`, `sdk/py`, `sdk/rs`, `sdk/frontend`, and the `*_llm_instructions.txt` rules files at the repo root.
+1. The SDK and CLI source in `encoredev/encore` (branch `main`; Encore v1 is on `v1`): `sdk/ts`, `sdk/go`, `sdk/py`, `sdk/rs`, `sdk/frontend`, and the `*_llm_instructions.txt` rules files at the repo root.
 2. `encore --help` and `encore <command> --help` from the Encore CLI (2.x).
 3. The Cloud SDK docs in `encoredev/www` under `content/docs/` (not `content/docs/v1/`).
 
