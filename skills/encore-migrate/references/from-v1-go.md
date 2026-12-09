@@ -1,6 +1,6 @@
 # Migrating Encore Go v1 to the Cloud SDK
 
-A v1 Go app has `encore.app` (no `.json`), imports `encore.dev/...`, and declares endpoints with `//encore:api`. The Cloud SDK module is `sdk.encore.dev/v2`. Run `go get sdk.encore.dev/v2`, then move each construct below. Parse after each service with `encore debug meta --format json`. Leftover `//encore:` directives compile as plain comments, so `grep -rn "//encore:"` for them.
+A v1 Go app has `encore.app` (no `.json`), imports `encore.dev/...`, and declares endpoints with `//encore:api`. The Cloud SDK module is `sdk.encore.dev/v2`. Run `go get sdk.encore.dev/v2`, then move each construct below. Parse after each service with `encore debug meta --format json`. The parser names leftover `//encore:` directives only in an `encore-api` service; elsewhere they are plain comments, so `grep -rn "//encore:"` for them.
 
 ## Map of constructs
 
@@ -73,6 +73,30 @@ func getUser(w http.ResponseWriter, r *http.Request) {
 - `private` endpoints are routes left out of `api.expose`. Other services can still call them.
 - `raw` endpoints already are `http.HandlerFunc`s: register them unchanged.
 - To publish an OpenAPI spec instead of an HTTP prefix, see `encore-api`.
+
+## Keeping typed endpoints: the Go API framework
+
+Only for an existing v1 app, to keep its endpoints with the smallest diff; new services, including ones added to this app later, use `net/http` or the app's router (`encore-service`). `framework.encore.dev/v2/api` keeps v1-style typed handlers (`go get framework.encore.dev/v2`), declared in Go instead of directives, which the parser rejects in these services:
+
+- Set `"type": "encore-api"` in `encore.service.json`.
+- Turn the endpoints into methods of a service type (or keep functions and use `api.Stateless` with `api.Func`), and list them in one package-level `api.Service[S]`. Path parameters become `{id}`, bound to request fields tagged `path:"id"`.
+- `public` → `Expose: []string{"api"}` (name the gateway); `private` is the default; `auth` doesn't exist: authenticate in gateway middleware. v1 `tag:name` → a key-value entry in `Tags: api.Tags{...}`.
+- `//encore:service` and `initService` → build the value in `main` and serve it with `encore.Run(API.Bind(svc))`.
+- Errors come from `framework.encore.dev/v2/errs` (`&errs.Error{Code: errs.NotFound, Message: "..."}`). `//encore:middleware` → `Use` on the tree or `srv.UseFor(api.Tag(...), mw)`.
+- Callers list the service in `"clients"` and use its generated `api` client (Go package `<service>api`), or call it with `services.NewClient`.
+
+```go
+var API = api.Service[*Service]{
+	Routes: api.Routes[*Service]{
+		"GET /users/{id}": {Expose: []string{"api"}, Handle: api.Handler((*Service).Get)},
+	},
+}
+
+func (s *Service) Get(ctx context.Context, p *GetParams) (*User, error)
+```
+
+- `API.Bind(svc)` returns an `*api.Server` (an `http.Handler`): pass it to `encore.Run`, or to `httptest.NewServer` in tests. `framework.encore.dev/v2/api/apitest` tests stream endpoints in memory.
+- Adapters: `api.Handler`, `api.NoReq`, `api.NoResp`, `api.Void`, `api.Raw`, `api.HandleStream{In,Out,InOut}*`; `api.Func*` for `api.Stateless`. Request structs may define `Validate() error`, which runs before the handler. `BodyLimit` defaults to 2 MiB (`api.NoBodyLimit` for none).
 
 ## Auth handlers
 
