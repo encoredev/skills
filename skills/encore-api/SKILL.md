@@ -1,11 +1,11 @@
 ---
 name: encore-api
-description: Expose an Encore Cloud SDK service's API - `api.specs` (HTTP passthrough, OpenAPI, gRPC, GraphQL) and `api.expose` rules that route gateway paths to it, rewrites, route conflicts, sensitive endpoints, typed clients, and inbound webhooks, in TypeScript, Go, Python or Rust. Use for a new endpoint or route, a 404 through the gateway, OpenAPI/gRPC/GraphQL, or receiving Stripe or GitHub webhooks.
+description: Expose an Encore Cloud SDK service's API - `api.specs` (HTTP passthrough, OpenAPI, gRPC, GraphQL), Encore's API framework, `api.expose` gateway routes, route conflicts, sensitive endpoints, typed clients, and inbound webhooks, in TypeScript, Go, Python or Rust. Use for a new endpoint or route, a 404 through the gateway, OpenAPI/gRPC/GraphQL, or receiving Stripe or GitHub webhooks.
 ---
 
 # Expose APIs
 
-Routes are written in the service's own web framework. `encore.service.json` tells Encore what the service serves (`api.specs`) and where it is reachable from outside (`api.expose`). For framework code, validation and webhooks in the app's language, read `references/<lang>.md` (`typescript`, `go`, `python`, `rust`).
+A service serves its routes with its own web framework, or in Go and TypeScript with Encore's API framework (below). `encore.service.json` tells Encore what the service serves (`api.specs`) and where it is reachable from outside (`api.expose`). For framework code, validation and webhooks in the app's language, read `references/<lang>.md` (`typescript`, `go`, `python`, `rust`).
 
 ## Specs: what the service serves
 
@@ -58,9 +58,21 @@ In deployed traces, a sensitive endpoint keeps only its method, route, name, sta
 
 To redact single values: `x-encore: { sensitive: true }` on an OpenAPI schema, parameter or header, or `[debug_redact = true]` on a protobuf field. Local runs record payloads as sent unless `encore run --redact` is used.
 
+## Encore's API framework (Go and TypeScript)
+
+A Go or TypeScript service can set `"type": "encore-api"` in `encore.service.json` and declare its endpoints in code instead of a spec: Go in one `api.Service` tree from `framework.encore.dev/v2/api`, TypeScript as exported `api()` constants from `@encore.dev/framework`. Encore reads the endpoints from the code. It suits typed request and response structs, validation before the handler, WebSocket streams and generated clients without an OpenAPI file; a team with a web framework it knows can keep that.
+
+- Request fields come from the path, query, headers, cookies or JSON body, by struct tag (Go) or type marker (TypeScript). Invalid input answers 400 `invalid_argument` before the handler runs.
+- Request bodies are limited to 2 MiB by default, raw endpoints included. A larger body answers 413. Raise or lift the limit per endpoint (Go `BodyLimit` or `api.NoBodyLimit`, TypeScript `bodyLimit` or `null`).
+- Exposure still names a gateway: an `api.expose` rule, or in Go a route's `Expose: []string{"api"}`, which routes only that endpoint's methods. TypeScript's `expose: true` is refused (ENC0028).
+- Endpoints take key-value `tags`, merged from domain to service to endpoint, which policies (`encore-policy`) and targeted middleware read.
+
 ## Typed clients
 
-Each OpenAPI, gRPC or GraphQL spec gets a typed client: for other services through their `clients` list (`encore-service`), and for frontends through the gateway (`encore-frontend`). A plain `http` route has none; call it through the SDK's service client by name.
+Each OpenAPI, gRPC or GraphQL spec, and a framework service's endpoints, get a typed client: for other services through their `clients` list (`encore-service`), and for frontends through the gateway (`encore-frontend`). A framework service's client is named `api` (`users.api.get(...)`, Go package `usersapi`). A plain `http` route has none; call it through the SDK's service client by name.
+
+- A GraphQL client has a typed function for each named operation in the `.graphql` files the caller lists, as in `"clients": [{"service": "catalog", "graphql": "queries/*.graphql"}]`, plus `execute` and `subscribe` for raw documents.
+- `encore gen openapi` writes one OpenAPI 3.1 document of the framework endpoints and OpenAPI specs, for API docs or other generators. `-g api` describes what the `api` gateway exposes, at its public paths.
 
 ## Webhooks
 

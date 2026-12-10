@@ -148,7 +148,7 @@ async def list_orders() -> dict:
 - Declare a field once: `reqctx.Field[T]("name", pubsub=False, trace=False)`. `pubsub=True` carries it on messages published while set; `trace=True` records `encore.ctx.<name>` on spans.
 - The name is kebab-case and unique in the app. `T` follows the config type rules: a dataclass, `TypedDict`, `Enum`, `str`, `int`, `float`, `bool`, lists and `dict[str, ...]`. A value that fails to decode reads as `None`, with a warning.
 - Set or clear a field for outbound calls with `with current_user.set(user):` and `with current_user.unset():`.
-- Services receive fields when served with `encore.run`, or wrapped in `encore.server.asgi.Middleware` / `encore.server.wsgi.Middleware`. Fields go out only through `encore.services` clients and generated clients.
+- Services receive fields when served with `encore.run`, or wrapped in `encore.server.asgi.Middleware` / `encore.server.wsgi.Middleware`. Fields go out only through `encore.clients` service clients and generated clients.
 - One field encodes to at most 4 KiB (1 KiB with `pubsub=True`), all fields to 8 KiB. Larger values raise `ValueError`.
 
 ## Gotchas
@@ -157,4 +157,4 @@ async def list_orders() -> dict:
 - `req.set`, `req.unset` and `req.skip` work only in `on_request`. Edits are dropped if the hook fails or answers the request.
 - Middleware sees only public requests the gateway routes. Service-to-service calls, Pub/Sub pushes, unexposed paths and CORS preflights skip it.
 - `x-encore-*` headers are hidden, and edits to trace, CORS and framing headers are refused.
-- Look up a gateway's public URL with `encore.gateways.url("api")` (a string literal).
+- Look up a gateway's public URL with `encore.env.gateway("api").url`.

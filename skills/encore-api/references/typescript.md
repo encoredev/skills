@@ -1,6 +1,6 @@
 # APIs in TypeScript
 
-A TypeScript service serves its API with its own framework (Express, Fastify, Hono, NestJS, `node:http`), usually through `await run(app)` from `@encore.dev/sdk` (see `encore-service`). The `api.specs` entry describes what that server answers; nothing in the TypeScript code declares routes to Encore.
+A TypeScript service serves its API with its own framework (Express, Fastify, Hono, NestJS, `node:http`), usually through `await run(app)` from `@encore.dev/sdk` (see `encore-service`). The `api.specs` entry describes what that server answers; nothing in the TypeScript code declares routes to Encore. A service with `"type": "encore-api"` declares its endpoints with `api()` instead (see "Encore's API framework" below).
 
 ## HTTP passthrough
 
@@ -91,4 +91,32 @@ app.post("/webhooks/acme", express.raw({ type: "*/*" }), (req, res) => {
 app.use(express.json()); // after the webhook route
 ```
 
-With a fetch handler (Hono, Bun), read `new Uint8Array(await c.req.arrayBuffer())` and pass that to the provider SDK (for example Stripe's `constructEventAsync`). Expose the webhook path on a gateway, and use `url("api")` from `@encore.dev/sdk/gateways` to build the callback URL you register with the provider.
+With a fetch handler (Hono, Bun), read `new Uint8Array(await c.req.arrayBuffer())` and pass that to the provider SDK (for example Stripe's `constructEventAsync`). Expose the webhook path on a gateway, and build the callback URL you register with the provider from `gateway("api").url` (`@encore.dev/sdk/env`).
+
+## Encore's API framework
+
+Set `"type": "encore-api"` in `encore.service.json` and install `@encore.dev/framework`. Encore generates the service's entry point: each exported `api()` constant in the service's modules is an endpoint, named after the export. Route it with `api.expose` rules as any endpoint.
+
+```ts
+import { api, APIError, type Header, type Query, type Min } from "@encore.dev/framework";
+
+interface GetParams {
+  id: number;                              // the path's :id
+  locale?: Header<"Accept-Language">;
+  limit?: Query<number> & Min<1>;          // checked per request
+}
+
+export const get = api(
+  { method: "GET", path: "/users/:id", tags: { access: "public" } },
+  async (p: GetParams): Promise<User> => {
+    const user = await find(p.id);
+    if (!user) throw APIError.notFound("no such user");
+    return user;
+  },
+);
+```
+
+- Types come from the handler's annotations: Encore decodes and validates each request against them (with markers such as `Min`, `MaxLen`, `IsEmail`) and answers 400 `invalid_argument` before the handler runs. Untagged fields travel in the query string on GET, HEAD and DELETE and in the JSON body otherwise.
+- Options: `method` (one, a list or `"*"`), `path` (`:id` or `{id}`, a final `*rest`), `tags`, `sensitive`, `bodyLimit` (bytes, `null` for none; 2 MiB by default). `expose: true` is refused (ENC0028).
+- `api.raw(opts, (req, resp) => ...)` takes Node's `IncomingMessage` and `ServerResponse`, for webhooks. `api.streamIn`, `api.streamOut` and `api.streamInOut` exchange JSON messages over a WebSocket.
+- Middleware: `export default new Service({ middlewares: [...] })` in the service's `index.ts`, each built with `middleware({ target: { expose: true, tags: { access: "admin" } } }, handler)`.

@@ -8,7 +8,7 @@ description: Connect a web frontend to an Encore Cloud SDK backend - declare a s
 A frontend is a component of the app, beside services and gateways. It comes in two kinds:
 
 - **Static frontend:** code that runs only in the browser (a Vite SPA, Astro static output, ...). It is a directory with `encore.frontend.json`.
-- **Service-hosted frontend:** a frontend with server-side code, such as Next.js rendering on the server. It is a service whose `encore.service.json` has a `frontend` section listing the gateways it calls (`"frontend": {"gateways": ["api"]}`), and it builds, runs and deploys as a service (`encore-service`). Its server-side code looks up gateway URLs with the SDK (`url("api")` from `@encore.dev/sdk/gateways` in TypeScript). The `typescript-nextjs` template shows one: `encore service new web --template typescript-nextjs --ui plain`.
+- **Service-hosted frontend:** a frontend with server-side code, such as Next.js rendering on the server. It is a service whose `encore.service.json` has a `frontend` section listing the gateways it calls (`"frontend": {"gateways": ["api"]}`), and it builds, runs and deploys as a service (`encore-service`). Its server-side code looks up gateway URLs with the SDK (`gateway("api").url` from `@encore.dev/sdk/env` in TypeScript). The `typescript-nextjs` template shows one: `encore service new web --template typescript-nextjs --ui plain`.
 
 Frontends, services and gateways share one namespace of names: lowercase letters, digits and hyphens.
 
@@ -59,9 +59,13 @@ export const client = new Client({ baseURL: import.meta.env.VITE_ENCORE_GATEWAY_
 
 Encore sets each listed gateway's URL as `ENCORE_GATEWAY_URL_<NAME>` (the name uppercased, `-` as `_`) and under each common bundler prefix: `VITE_`, `NEXT_PUBLIC_`, `PUBLIC_` (Astro, SvelteKit, Rsbuild), `NUXT_PUBLIC_` and `VUE_APP_`. Under `encore run` the value is the local gateway URL, such as `http://api.localhost:4000`. `baseURL` is required: check a variable typed `string | undefined` (Next.js's `process.env`) before passing it.
 
-The client throws `APIError` for error responses (`GraphQLRequestError` and `GraphQLSubscriptionError` for GraphQL), and supports Server-Sent Events and GraphQL subscriptions. An empty `baseURL` throws when the client is built. Endpoints only appear in the client when the gateway exposes them (`encore-api`). A rewrite rule Encore can't run backwards leaves its endpoint out, with a warning.
+The client throws `APIError` for error responses (`GraphQLRequestError` and `GraphQLSubscriptionError` for GraphQL), and supports Server-Sent Events, GraphQL subscriptions and the WebSocket streams of Encore's API framework (`StreamError` on failure). An empty `baseURL` throws when the client is built.
 
-Service code builds links to a frontend with the SDK's frontend URL lookup (`url("web")` from `@encore.dev/sdk/frontends` in TypeScript): see `encore-service`.
+- Every call but a WebSocket stream takes an `AbortSignal`: `client.users.getUser(id, { signal })`, or `signal` among the params object's keys when the endpoint has query or header parameters. Abort calls a page no longer needs.
+- gRPC APIs are called with gRPC-Web, which the gateway bridges (`encore-gateway`). The client then also needs `@bufbuild/protobuf`, `@connectrpc/connect` and `@connectrpc/connect-web`, all `^2`.
+- For typed GraphQL operations, list the frontend's `.graphql` files with the gateway: `"gateways": [{"gateway": "api", "graphql": "src/**/*.graphql"}]`. Each named operation becomes a typed function, beside raw `execute` and `subscribe`. Endpoints only appear in the client when the gateway exposes them (`encore-api`). A rewrite rule Encore can't run backwards leaves its endpoint out, with a warning.
+
+Service code builds links to a frontend with the SDK's frontend lookup (`frontend("web").url` from `@encore.dev/sdk/env` in TypeScript): see `encore-service`.
 
 ## CORS
 

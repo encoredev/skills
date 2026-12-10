@@ -141,7 +141,7 @@ async fn github_webhook(headers: HeaderMap, body: Bytes) -> StatusCode {
 }
 ```
 
-Expose the webhook path on a gateway. To give the provider its URL, build it with `format!("{}/webhooks/github", encore::gateways::url("api"))`.
+Expose the webhook path on a gateway. To give the provider its URL, build it with `format!("{}/webhooks/github", encore::env::gateway("api").url)`.
 
 ## gRPC
 

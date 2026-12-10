@@ -25,6 +25,17 @@ var settle = cron.NewJob("settle", cron.JobConfig{
 })
 ```
 
+Endpoints written with Encore's API framework take `Tags: api.Tags{...}` on the `api.Service`, an `api.Group` and an `api.Route`, merged into the endpoint's `effective_tags` (route over group over service):
+
+```go
+var API = api.Service[*Service]{
+	Tags: api.Tags{"team": "payments"},
+	Routes: api.Routes[*Service]{
+		"POST /refunds": {Tags: api.Tags{"access": "admin"}, Handle: api.Handler((*Service).Refund)},
+	},
+}
+```
+
 ## Rules
 
 - Write the map inline. A variable or a map built at runtime can't be read statically. Tags aren't visible at runtime.

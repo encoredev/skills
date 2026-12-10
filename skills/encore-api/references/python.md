@@ -5,7 +5,7 @@ The service's web framework (FastAPI, Django, Flask, Starlette) owns routes, val
 ```python
 import encore
 from encore.errs import APIError, ErrCode      # error codes, for Encore-style error bodies
-from encore.services import CallError          # what generated clients raise
+from encore.clients import CallError           # what generated clients raise
 ```
 
 ## HTTP passthrough
