@@ -1,6 +1,6 @@
 ---
 name: encore-api
-description: Expose an Encore Cloud SDK service's API - `api.specs` (HTTP passthrough, OpenAPI, gRPC, GraphQL), Encore's API framework, `api.expose` gateway routes, route conflicts, sensitive endpoints, typed clients, and inbound webhooks, in TypeScript, Go, Python or Rust. Use for a new endpoint or route, a 404 through the gateway, OpenAPI/gRPC/GraphQL, or receiving Stripe or GitHub webhooks.
+description: Expose an Encore Cloud SDK service's API - `api.specs` (HTTP, OpenAPI, gRPC, GraphQL), Encore's API framework, `api.expose` gateway routes, route conflicts, sensitive endpoints, typed clients and webhooks, in TypeScript, Go, Python or Rust. Use for a new endpoint or route, an `encore-api` service's endpoints, a 404 through the gateway, OpenAPI/gRPC/GraphQL, or receiving Stripe or GitHub webhooks.
 ---
 
 # Expose APIs
@@ -31,7 +31,7 @@ Routes are internal by default: a request from outside the app gets 404. Other s
 ```
 
 - **`path`:** a template, routed to the same path on the service. `{name}` matches one segment, and a final `{*rest}` matches the rest, including nothing. `/web/{*rest}` matches `/web/` but not `/web`, so expose a prefix with both `/web` and `/web/{*rest}`. Use `/{*rest}` for a service at `/`.
-- **`src` and `dst`:** a rewrite. `dst` may use only parameters that `src` binds. The query string is kept.
+- **`src` and `dst`:** a rewrite. `dst` may use only parameters that `src` binds, and a catch-all in `src` can fill only a catch-all in `dst`. A gRPC method can't be a `dst`, because gRPC clients call it at its own path (ENC0068): expose it with `grpc`. The query string is kept.
 - **`grpc`:** fully qualified services or single methods from the service's `grpc` specs.
 
 A gateway routes every HTTP method of an exposed path. The service decides which methods it answers. A gateway can also hold rules in its own `encore.gateway.json` `expose` list, naming `service` instead of `gateway`.
@@ -78,8 +78,12 @@ Each OpenAPI, gRPC or GraphQL spec, and a framework service's endpoints, get a t
 
 A webhook endpoint (Stripe, GitHub, Slack) is an ordinary framework route under an `http` spec, exposed on a gateway at the path the provider calls. Verify the signature against the **raw** request body, before any JSON parsing, using a signing secret declared with `encore-secret`. Return 2xx quickly, and hand slow work to Pub/Sub (`encore-pubsub`). The language reference shows how to get the raw body in each framework.
 
+- Locally, an unset secret reads `""`, so every signature check fails until you set it (`encore-secret`). Deployed, reading an unset secret fails.
+- Leave the webhook path out of the auth middleware's `match` (`encore-auth`): the provider sends a signature, not a user's credential.
+- Handle each event idempotently: providers redeliver.
+
 ## Verify
 
 1. `encore debug meta --format json` lists the endpoints and the gateway routes.
-2. `encore check 'curl /products/1 -i'` returns the expected status and body through the gateway. A 404 there, while `http://localhost:4000/<service>/products/1` works, means the route isn't exposed.
+2. `encore check 'curl /products/1 -i'` returns the expected status and body through the gateway. A 404 there, while `curl http://localhost:4000/<service>/products/1` under `encore run` works, means the route isn't exposed. `encore check` boots its own copy of the app and targets the app's only (or first) gateway; test another gateway under `encore run` at its URL.
 3. An unexposed route answers 404 through the gateway: `encore check 'curl /internal/reindex --no-fail -w "%{http_code}\n"'`.

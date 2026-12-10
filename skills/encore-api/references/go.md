@@ -1,10 +1,7 @@
 # APIs in Go
 
 ```go
-import (
-	encore "sdk.encore.dev/v2"
-	"sdk.encore.dev/v2/clients"
-)
+import encore "sdk.encore.dev/v2"
 ```
 
 A Go service serves its API with `net/http` or the app's router, passed to `encore.Run` (see `encore-service`). The specs in `encore.service.json` describe what that router serves. With `"type": "encore-api"`, an `api.Service` tree declares the endpoints instead (see "Encore's API framework" below).
@@ -138,37 +135,7 @@ func main() {
 
 ## Generated typed clients
 
-List the target in `"clients"`. Encore writes one package per API to `<service dir>/encore_gen/clients/<service><api>` (for example `catalogopenapi`, `cataloggrpc`, or `usersapi` for a framework service). Import it by module path. Each operation is a package-level function taking `ctx`, an input pointer and `clients.CallOption`s:
-
-```go
-import (
-	"example.com/shop/orders/encore_gen/clients/catalogopenapi"
-	"sdk.encore.dev/v2/clients"
-)
-
-func loadUser(ctx context.Context, id int64) (*catalogopenapi.User, error) {
-	user, err := catalogopenapi.GetUser(ctx, &catalogopenapi.GetUserInput{ID: id},
-		clients.WithTimeout(2*time.Second))
-	switch clients.Code(err) {
-	case clients.OK:
-		return user, nil
-	case clients.NotFound:
-		return nil, ErrNoUser
-	default:
-		return nil, err
-	}
-}
-```
-
-- Failed calls return `*clients.CallError` (`Code`, `Message`, `Status`, `Err`; `GraphQLErrors` and gRPC `Details`). Read the code with `clients.Code(err)`.
-- `clients.UnlessNotFound(catalogopenapi.GetUser(ctx, in))` turns a NotFound into a zero value and `nil` error.
-- Per-call options: `clients.WithHeader(name, value)`, `clients.WithTimeout(d)`, and `clients.WithResponseInfo(&info)`, which fills a `clients.ResponseInfo` with the response's `Status`, `Header` and `Trailer`, error responses included.
-- Shared settings: `&catalogopenapi.Client{Timeout: 10 * time.Second}` (fields `BaseURL`, `Timeout`, `Header`, `Transport`) and call its methods. Setting `BaseURL` skips discovery, which helps mocks in tests.
-- A framework stream's function connects and returns a `streamclient.Stream`, `Receiver`, `Sender` or `Caller` (`Send`, `Recv`, `All`, `Close`), from `sdk.encore.dev/v2/clients/streamclient`.
-- gRPC clients are values per gRPC service: `cataloggrpc.ProductService.GetProduct(ctx, &shopv1.GetProductRequest{...})`. Messages are protobuf-go types under `encore_gen/protos/<proto package path>`.
-- Regenerate with `encore gen clients`. Don't edit `encore_gen/`.
-
-Translate a `CallError` before returning it to your own caller. Its code describes the upstream call, not your endpoint.
+Callers list this service in `"clients"` and call the generated package (`catalogopenapi`, `cataloggrpc`, or `usersapi` for a framework service). `encore-service` covers the generated clients.
 
 ## Receiving webhooks
 
@@ -207,5 +174,4 @@ Expose the webhook path on a gateway, and publish to a topic if the work is slow
 
 - Bind only through `encore.Run` or `encore.ListenAddr()`. A hardcoded port is unreachable.
 - Compare signatures with `hmac.Equal`, never `==` or `bytes.Equal`.
-- Locally, an unset secret's `Value()` is `""`, so every signature check fails until you set it. In deployed environments, `Value()` panics when the secret is unset.
 - With a router other than `ServeMux`, call `tracing.SetRoute` with the route template so spans aren't all named after the method.

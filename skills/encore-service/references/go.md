@@ -165,9 +165,41 @@ req, err := http.NewRequestWithContext(ctx, "GET", env.Service("users").URL.Join
 
 `clients.Transport` adds Request Context headers only on calls to the app's services and strips them from calls to other hosts. `env.Service` (from `sdk.encore.dev/v2/env`) returns the service's base URL as a `*url.URL`.
 
-When the target serves an OpenAPI, gRPC or GraphQL spec, list it in `"clients"` and call the generated package instead. See `encore-api`.
-
 Look up frontend and gateway URLs with `env.Frontend("web").URL` and `env.Gateway("api").URL`.
+
+### Generated clients
+
+When the target serves an OpenAPI, gRPC or GraphQL spec, or is an `encore-api` service, list it in `"clients"`. Encore writes one package per API to `<service dir>/encore_gen/clients/<service><api>` (for example `catalogopenapi`, `cataloggrpc`, or `usersapi` for a framework service). Import it by module path. Each operation is a package-level function taking `ctx`, an input pointer and `clients.CallOption`s:
+
+```go
+import (
+	"example.com/shop/orders/encore_gen/clients/catalogopenapi"
+	"sdk.encore.dev/v2/clients"
+)
+
+func loadUser(ctx context.Context, id int64) (*catalogopenapi.User, error) {
+	user, err := catalogopenapi.GetUser(ctx, &catalogopenapi.GetUserInput{ID: id},
+		clients.WithTimeout(2*time.Second))
+	switch clients.Code(err) {
+	case clients.OK:
+		return user, nil
+	case clients.NotFound:
+		return nil, ErrNoUser
+	default:
+		return nil, err
+	}
+}
+```
+
+- Failed calls return `*clients.CallError` (`Code`, `Message`, `Status`, `Err`; `GraphQLErrors` and gRPC `Details`). Read the code with `clients.Code(err)`.
+- `clients.UnlessNotFound(catalogopenapi.GetUser(ctx, in))` turns a NotFound into a zero value and `nil` error.
+- Per-call options: `clients.WithHeader(name, value)`, `clients.WithTimeout(d)`, and `clients.WithResponseInfo(&info)`, which fills a `clients.ResponseInfo` with the response's `Status`, `Header` and `Trailer`, error responses included.
+- Shared settings: `&catalogopenapi.Client{Timeout: 10 * time.Second}` (fields `BaseURL`, `Timeout`, `Header`, `Transport`) and call its methods. Setting `BaseURL` skips discovery, which helps mocks in tests.
+- A framework stream's function connects and returns a `streamclient.Stream`, `Receiver`, `Sender` or `Caller` (`Send`, `Recv`, `All`, `Close`), from `sdk.encore.dev/v2/clients/streamclient`.
+- gRPC clients are values per gRPC service: `cataloggrpc.ProductService.GetProduct(ctx, &shopv1.GetProductRequest{...})`. Messages are protobuf-go types under `encore_gen/protos/<proto package path>`.
+- Regenerate with `encore gen clients`. Don't edit `encore_gen/`.
+
+Translate a `CallError` before returning it to your own caller. Its code describes the upstream call, not your endpoint.
 
 ## Gotchas
 

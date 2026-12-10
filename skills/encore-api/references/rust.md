@@ -73,7 +73,31 @@ impl IntoResponse for ApiError {
         } else {
             self.0.message
         };
-        (status, Json(serde_json::json!({ "code": format!("{:?}", self.0.code), "message": message }))).into_response()
+        let body = serde_json::json!({ "code": code_str(self.0.code), "message": message });
+        (status, Json(body)).into_response()
+    }
+}
+
+/// The snake_case name generated clients read into `CallError`'s code.
+/// `ErrCode` has only `Debug`, which gives `NotFound`.
+fn code_str(code: ErrCode) -> &'static str {
+    match code {
+        ErrCode::Canceled => "canceled",
+        ErrCode::Unknown => "unknown",
+        ErrCode::InvalidArgument => "invalid_argument",
+        ErrCode::DeadlineExceeded => "deadline_exceeded",
+        ErrCode::NotFound => "not_found",
+        ErrCode::AlreadyExists => "already_exists",
+        ErrCode::PermissionDenied => "permission_denied",
+        ErrCode::ResourceExhausted => "resource_exhausted",
+        ErrCode::FailedPrecondition => "failed_precondition",
+        ErrCode::Aborted => "aborted",
+        ErrCode::OutOfRange => "out_of_range",
+        ErrCode::Unimplemented => "unimplemented",
+        ErrCode::Internal => "internal",
+        ErrCode::Unavailable => "unavailable",
+        ErrCode::DataLoss => "data_loss",
+        ErrCode::Unauthenticated => "unauthenticated",
     }
 }
 ```
@@ -106,7 +130,7 @@ Add `#[serde(deny_unknown_fields)]` to reject unexpected fields. Axum's `Json` e
 
 ## Receiving webhooks
 
-Take the raw body as `Bytes`, verify the signature over those bytes, then parse. Keep the signing key in a secret (`encore-secret`):
+Take the raw body as `Bytes`, verify the signature over those bytes, then parse. Keep the signing key in a secret (`encore-secret`). The imports below are for `hmac = "0.13"` and `sha2 = "0.11"`, plus `hex`:
 
 ```rust
 use axum::body::Bytes;
@@ -136,7 +160,7 @@ async fn github_webhook(headers: HeaderMap, body: Bytes) -> StatusCode {
     let Ok(event) = serde_json::from_slice::<PushEvent>(&body) else {
         return StatusCode::BAD_REQUEST;
     };
-    // Handle `event` idempotently: providers redeliver.
+    // Handle `event`.
     StatusCode::NO_CONTENT
 }
 ```
@@ -160,5 +184,5 @@ The spec marks sensitive endpoints and fields for HTTP, OpenAPI, gRPC and GraphQ
 ## Gotchas
 
 - `postgres::Error`, `objects::Error`, `clickhouse::Error` and `reqctx::Error` don't convert into `encore::Error`, so a bare `?` doesn't compile in a function returning `encore::Error`. Map with `.map_err(|e| encore::Error::internal(e.to_string()))` or a `From` impl on your own error type.
-- Redis, Pub/Sub, config and generated-client calls already return `encore::Error` (or convert into it).
+- Redis, Pub/Sub and generated-client calls already return `encore::Error` (or convert into it).
 - `ErrCode` has no HTTP status method in the public API. Map it yourself, as above.

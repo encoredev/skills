@@ -115,22 +115,22 @@ import json
 from encore.secrets import Secret
 from fastapi import HTTPException, Request
 
-webhook_secret = Secret[str]("StripeWebhookSecret")
+# Signing secret from the Acme dashboard, Settings > Webhooks. Rotate there.
+webhook_secret = Secret[str]("AcmeWebhookSecret")
 
 
-@app.post("/webhooks/stripe")
-async def stripe_webhook(request: Request) -> dict:
+@app.post("/webhooks/acme")
+async def acme_webhook(request: Request) -> dict:
     body = await request.body()
     expected = hmac.new(webhook_secret.value.encode(), body, hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, request.headers.get("x-signature", "")):
-        raise HTTPException(status_code=400, detail="bad signature")
+    if not hmac.compare_digest(expected, request.headers.get("x-acme-signature", "")):
+        raise HTTPException(status_code=401, detail="bad signature")
     event = json.loads(body)
-    ...  # make handling idempotent: providers retry
-    return {"received": True}
+    return {"received": event.get("id")}
 ```
 
-- Use the provider's SDK verifier where one exists; pass it `await request.body()`, not a re-serialized dict.
-- Expose the webhook path on the gateway, and exclude it from auth middleware's `match`.
+- Use the provider's SDK verifier where one exists, such as Stripe's `stripe.Webhook.construct_event(body, sig, secret)` with the `Stripe-Signature` header. Pass it `await request.body()`, not a re-serialized dict.
+- Expose the webhook path on the gateway.
 - `encore.run` waits up to `read_timeout` (30 s) for each body chunk.
 
 ## Gotchas
