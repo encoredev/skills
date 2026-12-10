@@ -81,7 +81,7 @@ var batchErr *pubsub.BatchError
 if errors.As(err, &batchErr) {
 	for i, err := range batchErr.Errs {
 		if err != nil {
-			// msgs[i] was not published
+			log.Printf("order %s not published: %v", ids[i], err)
 		}
 	}
 }
