@@ -127,5 +127,5 @@ Keep schema changes in Encore's migration files, not the ORM's migrator:
 ## Gotchas
 
 - A bare `?` on a database call doesn't compile in a function returning `encore::Error`. Map the error.
-- Seed development data idempotently: check `matches!(encore::app_meta().environment.cloud, encore::env::CloudProvider::Local)` first.
+- Seed development data idempotently: check `matches!(encore::env::app_meta().environment.cloud, encore::env::CloudProvider::Local)` first.
 - Each test gets its own migrated database (`encore-testing`); use fixtures for seed data.

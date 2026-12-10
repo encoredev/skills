@@ -130,7 +130,7 @@ func main() {
 - Adapters: `api.Handler`, `api.NoReq`, `api.NoResp`, `api.Void`, `api.Raw` (a plain `net/http` handler) and `api.HandleStreamIn*`, `Out*`, `InOut*` for WebSocket streams. `api.Stateless` takes the `api.Func*` versions for package-level functions.
 - Request fields tagged `path`, `query`, `header` or `cookie` are read from there. Other fields are query parameters on GET, HEAD and DELETE, and JSON body fields otherwise. Response fields tagged `header`, `cookie` or `encore:"httpstatus"` set those, and the rest is the JSON body. Tag a field `encore:"sensitive"` to redact it in traces.
 - Return an `*errs.Error` for a specific code. `postgres.ErrNoRows` (`not_found`), SQLSTATE errors and context errors map by themselves. Any other error, and a panic, answers 500 `internal` and is logged.
-- A raw route's body is limited too: past 2 MiB by default, reading `r.Body` fails with `*http.MaxBytesError`. Set `BodyLimit` on routes that take large uploads, or `api.NoBodyLimit`.
+- A raw route's body is limited too, 2 MiB by default: a request whose Content-Length is over it answers 413 before the handler runs, and a body sent without a length fails the read that passes it with `*http.MaxBytesError`. Set `BodyLimit` on routes that take large uploads, or `api.NoBodyLimit`.
 - `API.Bind` returns an `http.Handler`, so a test can serve it with `httptest.NewServer(API.Bind(svc))`.
 
 ## Generated typed clients

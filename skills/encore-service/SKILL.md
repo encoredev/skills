@@ -38,7 +38,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 | `build`, `start` | How `encore build` builds it, and the command a release starts it with. A custom build command needs a `start`. `build.docker.base_image` sets the image base. |
 | `test` | How `encore test` runs its tests. |
 | `api` | `specs` (what it serves) and `expose` (what gateways route to it): see `encore-api`. Set `"api": false` for a service with no HTTP or gRPC server; it then needs at least one worker. |
-| `clients` | Services it calls. Encore generates typed clients for them into the service's `encore_gen/` directory. |
+| `clients` | Services it calls. Encore generates typed clients, for those with an API spec or `encore-api` endpoints, into the service's `encore_gen/` directory. |
 | `workers` | Background processes (`encore-worker`). |
 | `gateway` | Makes the service host a gateway with its own middleware (`encore-gateway`). |
 | `frontend` | Makes the service host a frontend, such as Next.js (`encore-frontend`). |
@@ -67,7 +67,7 @@ The service receives the full request path, prefix included. `encore run`, `enco
 
 Use the SDK, not a plain HTTP client, so traces and Request Context propagate:
 
-- **Generated clients:** list the callee in `"clients"`. Encore generates a typed client per API spec of the callee (OpenAPI, gRPC, GraphQL) into the caller's `encore_gen/clients/` (in Rust, `src/encore_gen/`). `encore gen clients` regenerates them, and `encore run` keeps them current. Don't edit `encore_gen/` or `.encore/` by hand.
+- **Generated clients:** list the callee in `"clients"`. Encore generates a typed client per API spec of the callee (OpenAPI, gRPC, GraphQL), or for an `encore-api` service's endpoints, into the caller's `encore_gen/clients/` (in Rust, `src/encore_gen/`). `encore gen clients` regenerates them, and `encore run` keeps them current. Don't edit `encore_gen/` or `.encore/` by hand.
 - **Service client by name:** the SDK's `clients` module makes HTTP requests to a service by name, for routes without a typed spec. For another HTTP library, wrap its transport with the SDK's helper or build URLs from the SDK's base-URL lookup.
 
 Pass the service name as a string literal, directly to the SDK function, from code inside a service (ENC0038). Encore reads these calls into the app model, where policies see them as `service_link`s (`encore-policy`).

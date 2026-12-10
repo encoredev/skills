@@ -60,7 +60,7 @@ To redact single values: `x-encore: { sensitive: true }` on an OpenAPI schema, p
 
 ## Encore's API framework (Go and TypeScript)
 
-A Go or TypeScript service can set `"type": "encore-api"` in `encore.service.json` and declare its endpoints in code instead of a spec: Go in one `api.Service` tree from `framework.encore.dev/v2/api`, TypeScript as exported `api()` constants from `@encore.dev/framework`. Encore reads the endpoints from the code. It suits typed request and response structs, validation before the handler, WebSocket streams and generated clients without an OpenAPI file; a team with a web framework it knows can keep that.
+A Go or TypeScript service can set `"type": "encore-api"` in `encore.service.json` and declare its endpoints in code instead of a spec: Go in one `api.Service` tree from `framework.encore.dev/v2/api`, TypeScript as exported `api()` constants from `@encore.dev/framework`. Encore reads the endpoints from the code.
 
 - Request fields come from the path, query, headers, cookies or JSON body, by struct tag (Go) or type marker (TypeScript). Invalid input answers 400 `invalid_argument` before the handler runs.
 - Request bodies are limited to 2 MiB by default, raw endpoints included. A larger body answers 413. Raise or lift the limit per endpoint (Go `BodyLimit` or `api.NoBodyLimit`, TypeScript `bodyLimit` or `null`).
