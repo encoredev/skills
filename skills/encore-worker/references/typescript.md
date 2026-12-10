@@ -9,7 +9,7 @@ Assign the subscription to the worker by name:
 ```ts
 // orders/subscriptions.ts
 import { Subscription } from "@encore.dev/sdk/pubsub";
-import { orders } from "./topics";
+import { orders } from "./topics.ts";
 
 export const fulfilOrders = new Subscription(orders, "fulfil-orders", {
   worker: "fulfillment", // literal; must name a worker of this service

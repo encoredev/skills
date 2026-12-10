@@ -22,7 +22,7 @@ Keep the project's package manager, lockfile and scripts. The SDK runs on Node.j
 
 Without `entry` or `dev`, `encore run` starts a stand-in that answers `200 OK` to everything. Set one of them.
 
-With `runtime: "node"`, a `.ts` entry runs on Node's built-in type stripping, so it needs a Node version that strips types by default (22.18+) and erasable TypeScript only (no `enum`, `namespace`, or constructor parameter properties). Otherwise compile first with `dev.before` and run the output, or use Bun.
+With `runtime: "node"`, a `.ts` entry runs on Node's built-in type stripping, so it needs a Node version that strips types by default (22.18+) and erasable TypeScript only (no `enum`, `namespace`, or constructor parameter properties). Relative imports name the `.ts` file (`./auth.ts`). Otherwise compile first with `dev.before` and run the output, or use Bun.
 
 ## Serve the app
 

@@ -16,7 +16,7 @@ Middleware shape, matchers and the `Request` API are in `encore-gateway`.
 import * as gateway from "@encore.dev/sdk/gateway";
 import { ErrCode, match } from "@encore.dev/sdk/gateway";
 import { Field } from "@encore.dev/sdk/reqctx";
-import { verifyToken } from "./auth";
+import { verifyToken } from "./auth.ts";
 
 export interface User {
   id: string;

@@ -1,6 +1,6 @@
 ---
 name: encore-code-review
-description: Review a change to an Encore Cloud SDK app in TypeScript, Go, Python or Rust - manifests, exposure and auth, resource declarations, SQL, Pub/Sub idempotency, secrets, tracing and shutdown, tests, and leftover Encore v1 patterns. Use before merging, when asked to review or audit Encore code, or after an agent's Encore change.
+description: Review a change to an Encore Cloud SDK app in TypeScript, Go, Python or Rust - manifests, exposure and auth, resource declarations, SQL, Pub/Sub idempotency, secrets, tracing and shutdown, tests, and leftover Encore v1 patterns. Use when reviewing before a merge, auditing Encore code, or checking an agent's Encore change.
 ---
 
 # Review an Encore change

@@ -48,7 +48,7 @@ Types must be interfaces or aliases defined in the app. Classes, `Date`, `bigint
 Call the config where you use it, once per operation for a consistent snapshot:
 
 ```ts
-import { checkout } from "./settings";
+import { checkout } from "./settings.ts";
 
 export function validateCart(items: string[]) {
   const settings = checkout();
