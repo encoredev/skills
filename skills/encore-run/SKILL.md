@@ -72,7 +72,7 @@ Tools that don't load the SDK (`psql`, Drizzle Kit, Prisma, Alembic) take a conn
 
 ## Worktrees and local data
 
-Each git worktree or jj workspace gets its own session, app port and infra namespace, named after its directory. A new namespace starts as a copy of the `default` namespace's data. Reach another checkout's session by its reference, `<app-id>#<worktree>`:
+Each git worktree or jj workspace gets its own session, app port and infra namespace, named after its directory. A new namespace starts as a copy of the `default` namespace's data. Reach another checkout's session by its reference, `<app-id>#<worktree>`, as the APP and WORKSPACE columns of `encore run list` show it:
 
 ```bash
 encore run list
