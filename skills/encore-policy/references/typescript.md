@@ -30,7 +30,7 @@ export const charges = new Counter("charges", { tags: { data: "pci" } });
 export const tenant = new Field<Tenant>("tenant", { tags: { data: "pii" } });
 ```
 
-The ClickHouse `Database` and every metric class take `tags` the same way.
+The ClickHouse `Database` and every metric class take `tags` the same way. So do endpoints of Encore's API framework, in their `api()` options: `api({ method: "POST", path: "/refunds", tags: { access: "admin" } }, handler)`.
 
 ## Rules
 

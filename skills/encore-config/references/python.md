@@ -98,11 +98,12 @@ def is_production() -> bool:
     return app_meta().environment.type == "production"
 ```
 
-`app_meta()` (also `encore.app_meta()`) is cached and returns:
+`app_meta()` is cached and returns:
 
 - `environment.name` (`"local"` under `encore run`), `environment.type` (`"production"`, `"development"`, `"ephemeral"` or `"test"`; `"development"` under `encore run`, `"test"` under `encore test`), `environment.cloud` (`"aws"`, `"gcp"`, `"azure"`, `"encore"` or `"local"`).
 - `app_id`, `app_slug`, `build.revision`, `deploy.id`, `deploy.time`, `deploy.hosted_services`, `deploy.worker` (the worker's name, `None` in the main process).
-- `gateways` and `frontends`: only those the service looks up with `encore.gateways.url("api")` or `encore.frontends.url("web")`, or hosts itself.
+
+`encore.env.gateway("api").url` and `encore.env.frontend("web").url` give a gateway's or frontend's URL, with `origins` beside it. Pass the name as a string literal, in a direct call inside a service.
 
 Branch on `environment.type`, not `environment.name`, so new environments behave like others of their type.
 

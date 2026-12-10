@@ -9,7 +9,7 @@ Assign the subscription to the worker by name:
 ```ts
 // orders/subscriptions.ts
 import { Subscription } from "@encore.dev/sdk/pubsub";
-import { orders } from "./topics";
+import { orders } from "./topics.ts";
 
 export const fulfilOrders = new Subscription(orders, "fulfil-orders", {
   worker: "fulfillment", // literal; must name a worker of this service
@@ -38,7 +38,8 @@ Call `start()` and `watchSignals()`, stop taking new work when shutdown starts, 
 ```ts
 // orders/reconciler.ts
 import * as shutdown from "@encore.dev/sdk/shutdown";
-import { appMeta, start } from "@encore.dev/sdk";
+import { start } from "@encore.dev/sdk";
+import { appMeta } from "@encore.dev/sdk/env";
 import log from "@encore.dev/sdk/log";
 
 function sleep(ms: number, signal: AbortSignal) {

@@ -24,7 +24,7 @@ Work through each section. Each item says what correct code looks like; flag cod
 - [ ] Code outside every service directory doesn't call resources directly (ENC0035); the calling service creates and passes the handle.
 - [ ] Redis commands are called in the same expression as their group (`cache.string.get(...)`), never through a stored `cache.string`.
 - [ ] Cross-service resources use `.named("...")` at module scope instead of importing another service's internals.
-- [ ] `client("billing")`, `baseUrl(...)`, `gateways.url(...)`, `frontends.url(...)` get a string literal and are called directly (ENC0038).
+- [ ] `serviceClient("billing")` and `service(...)`, `gateway(...)`, `frontend(...)` from `@encore.dev/sdk/env` get a string literal and are called directly (ENC0038).
 
 ## Async correctness
 

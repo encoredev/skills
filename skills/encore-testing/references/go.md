@@ -86,7 +86,10 @@ var seeded = encoretest.NewFixture("orders.seeded", func(ctx context.Context) er
 func TestWithFixture(t *testing.T) {
 	t.Parallel()
 	ctx := encoretest.Begin(t, encoretest.WithFixture(seeded))
-	// both orders exist in this test's own copy
+	var n int
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM orders").Scan(&n); err != nil || n != 2 {
+		t.Fatalf("orders = %d, %v", n, err) // both exist in this test's own copy
+	}
 }
 ```
 
@@ -94,14 +97,14 @@ Setup runs once per run; each test gets a writable copy. `seeded.Extend(name, fn
 
 ## Calls to other services
 
-Unit tests run one service. Calls through `services.NewClient` or generated clients return 501. Inject the dependency behind an interface and fake it, returning `services.NewCallError(services.NotFound, "no such user")` for error paths. Or point a generated client at an `httptest.Server`: `&catalogopenapi.Client{BaseURL: srv.URL}`.
+Unit tests run one service. Calls through `clients.NewServiceClient` or generated clients return 501. Inject the dependency behind an interface and fake it, returning `clients.NewCallError(clients.NotFound, "no such user")` for error paths. Or point a generated client at an `httptest.Server`: `&catalogopenapi.Client{BaseURL: srv.URL}`.
 
 ## System tests
 
 A directory with `encore.systest.json` (`{"name": "checkout", "lang": "go"}`) holds tests that run against the whole app. Services start on demand; subscriptions deliver for real.
 
 ```go
-var orders = services.NewClient("orders")
+var orders = clients.NewServiceClient("orders")
 var ordersDB = postgres.Named("orders")
 
 func TestCheckout(t *testing.T) {

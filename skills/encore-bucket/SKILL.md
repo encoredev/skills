@@ -39,11 +39,11 @@ Every SDK has upload (streaming for large files), download (range, version, stre
 
 ## Local tools
 
-`encore objects` lists buckets (`list-buckets`) and objects (`list`), and reads (`cat`), uploads (`upload`) and deletes (`rm`) objects. Run `encore objects <command> --help` for arguments.
+`encore object` lists buckets (`list-buckets`) and objects (`list`), shows an object's metadata (`stat`), reads (`cat`, `download`), uploads (`upload`) and deletes (`rm`) objects, and reports a bucket's storage use (`du`). Run `encore object <command> --help` for arguments.
 
 ## Verify
 
 1. `encore debug meta --format json` lists the bucket.
-2. Upload through the route with `encore check`, then check that `encore objects list --bucket <bucket>` shows the key.
+2. Upload through the route with `encore check`, then check that `encore object list --bucket <bucket>` shows the key.
 3. Read a missing key and confirm the route returns 404, not 500.
 4. For public buckets, fetch the public URL. For signed URLs, PUT a file to the URL with `curl`, then read it back.

@@ -19,7 +19,6 @@ package main
 import (
 	"context"
 	"log"
-	"net/http"
 	"strings"
 
 	"sdk.encore.dev/v2/gateway"
@@ -184,7 +183,7 @@ func TestOrdersRequiresToken(t *testing.T) {
 
 func TestBillingListsCallersInvoices(t *testing.T) {
 	ctx := currentUser.With(encoretest.Begin(t), User{ID: "grace", Email: "grace@example.com"})
-	resp, err := services.NewClient("billing").Get(ctx, "/invoices")
+	resp, err := clients.NewServiceClient("billing").Get(ctx, "/invoices")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +192,7 @@ func TestBillingListsCallersInvoices(t *testing.T) {
 }
 ```
 
-Imports: `sdk.encore.dev/v2/encoretest`, `sdk.encore.dev/v2/encoretest/system`, `sdk.encore.dev/v2/services`. In a service's own tests, pass `currentUser.With(encoretest.Begin(t), user)` to the code under test.
+Imports: `sdk.encore.dev/v2/encoretest`, `sdk.encore.dev/v2/encoretest/system`, `sdk.encore.dev/v2/clients`. In a service's own tests, pass `currentUser.With(encoretest.Begin(t), user)` to the code under test.
 
 ## Gotchas
 

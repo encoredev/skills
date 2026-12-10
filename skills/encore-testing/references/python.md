@@ -1,6 +1,6 @@
 # Testing in Python
 
-`encore test` runs `pytest` in each Python service's directory through its package manager (`uv run pytest` with a `uv.lock`, `python3 -m pytest` without a lockfile). So every Python service needs `pytest` in its dev dependencies, even one without tests such as a gateway service, unless its manifest sets its own `test.cmd`. Encore's pytest plugin ships with `encore-dev` and loads itself, so `pytest` run directly from an editor also works: it finds the app and starts the daemon with `encore` on `PATH`.
+`encore test` runs `pytest` in each Python service's directory through its package manager (`uv run pytest` with a `uv.lock`, `python3 -m pytest` without a lockfile). A service with test files or pytest configuration needs `pytest` in its dev dependencies, unless its manifest sets its own `test.cmd`; one with neither passes without it. `--coverage` also needs `coverage` in the service's dev dependencies: without it the service gets no coverage, and the tests' result stands. Encore's pytest plugin ships with `encore-dev` and loads itself, so `pytest` run directly from an editor also works: it finds the app and starts the daemon with `encore` on `PATH`.
 
 ```python
 from encore import testing
@@ -95,7 +95,7 @@ async def test_receipt_sent() -> None:
 
 - Secrets come from the committed `secrets.test.toml` (placeholders only); a gitignored `secrets.test.user.toml` overrides it. Override one test with `testing.set_secret(stripe_key, "sk_test_x")`.
 - Configs use their `test` overlay (`<name>.test.config.toml`). Override with `testing.set_config(checkout, Checkout(max_items=2))`.
-- `encore.app_meta().environment.type` is `"test"`.
+- `encore.env.app_meta().environment.type` is `"test"`.
 
 ## Framework apps
 
@@ -112,7 +112,7 @@ def test_get_missing_note() -> None:
         assert client.get("/notes/999").status_code == 404
 ```
 
-Other services are not running: calls through `encore.services` clients return 501. Mock them, for example with `respx` for httpx or `unittest.mock.patch` on a generated client function.
+Other services are not running: calls through `encore.clients` clients return 501. Mock them, for example with `respx` for httpx or `unittest.mock.patch` on a generated client function.
 
 ## System tests
 
@@ -120,11 +120,11 @@ A directory with an `encore.systest.json` (`{}` is enough) and a `pyproject.toml
 
 ```python
 # systests/test_checkout.py
-from encore.services import httpx as services
+from encore.clients import httpx as clients
 from encore.storage import postgres
 from encore.testing import system
 
-orders = services.client("orders")
+orders = clients.service_client("orders")
 billing = postgres.Database.named("billing")
 
 

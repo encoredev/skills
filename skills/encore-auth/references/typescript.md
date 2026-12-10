@@ -16,7 +16,7 @@ Middleware shape, matchers and the `Request` API are in `encore-gateway`.
 import * as gateway from "@encore.dev/sdk/gateway";
 import { ErrCode, match } from "@encore.dev/sdk/gateway";
 import { Field } from "@encore.dev/sdk/reqctx";
-import { verifyToken } from "./auth";
+import { verifyToken } from "./auth.ts";
 
 export interface User {
   id: string;
@@ -184,7 +184,7 @@ In a system test suite (a directory with `encore.systest.json`):
 
 ```ts
 import { Field } from "@encore.dev/sdk/reqctx";
-import { client } from "@encore.dev/sdk/services";
+import { serviceClient } from "@encore.dev/sdk/clients";
 import { system } from "@encore.dev/sdk/testing";
 import { expect, test } from "vitest";
 
@@ -204,7 +204,7 @@ test("accepts a valid token", async () => {
 
 test("billing lists the caller's invoices", async () => {
   const res = await currentUser.with({ id: "grace", email: "grace@example.com" }, () =>
-    client("billing").fetch("/invoices"),
+    serviceClient("billing").fetch("/invoices"),
   );
   expect((await res.json()).owner).toBe("grace");
 });

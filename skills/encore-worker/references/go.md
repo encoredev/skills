@@ -67,7 +67,6 @@ func main() {
 package main
 
 import (
-	"context"
 	"log/slog"
 	"time"
 
@@ -100,7 +99,7 @@ func main() {
 - `defer shutdown.Exit()` first in `main`: it waits for the drain, lets Encore close databases and flush telemetry, and exits with the right code (2 after a panic).
 - `encore.Start()` starts the subscriptions assigned to this worker. Call it once the loop's dependencies are ready.
 
-`env.Meta().Deploy.Worker` is the worker's name in a worker process and `""` in the main process.
+`env.AppMeta().Deploy.Worker` (from `sdk.encore.dev/v2/env`) is the worker's name in a worker process and `""` in the main process.
 
 ## Gotchas
 

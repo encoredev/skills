@@ -1,6 +1,6 @@
 # Service-set expressions
 
-`--services` (`-s`) on `encore run`, `encore run new`, `encore run attach`, `encore test`, `encore build dist|oci|docker` and `encore gen clients` takes a service-set expression. So do the `run.default-services` setting and the MCP tools that act on several services (`services` argument). Leaving out `--services` selects every service; `encore run` uses `run.default-services` (`all()` unless set, `""` starts nothing up front).
+`--services` (`-s`) on `encore run`, `encore run new`, `encore run attach`, `encore test`, `encore build dist|oci|docker`, `encore gen clients` and `encore gen openapi` takes a service-set expression. So do the `run.default-services` setting and the MCP tools that act on several services (`services` argument). Leaving out `--services` selects every service; `encore run` uses `run.default-services` (`all()` unless set, `""` starts nothing up front).
 
 Wrap the expression in single quotes: `|`, `&`, `~`, `(`, `)` and `"` mean something to the shell.
 
@@ -45,7 +45,7 @@ encore build docker -s 'all() ~ lang(python)' --tag 'my-app-{name}:latest'
 
 ## Aliases
 
-Name common expressions in `[svcset-aliases]` in the app's `.encore/settings.toml` (shared with the team) or the user settings, and use them like service names:
+Name common expressions in `[svcset-aliases]` in the settings (`encore settings edit --app` for this checkout, `--user` for every app), and use them like service names:
 
 ```toml
 [svcset-aliases]

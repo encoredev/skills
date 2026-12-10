@@ -9,7 +9,7 @@ A gateway is a named entry point. Only routes exposed on a gateway are reachable
 
 Two kinds:
 
-- **Built-in:** `encore.gateway.json`, with no code. Encore's gateway routes, handles CORS, refuses untrusted cross-origin writes, validates paths and records edge traces.
+- **Built-in:** `encore.gateway.json`, with no code. Encore's gateway routes, handles CORS, refuses untrusted cross-origin writes, validates paths, bridges gRPC-Web and records edge traces.
 - **Service-hosted:** a `gateway` section in a service's `encore.service.json`. The service runs middleware on public requests: authentication, authorization, rate limiting, header changes, metering.
 
 For middleware and Request Context code, read `references/<lang>.md` for the gateway service's language (`typescript`, `go`, `python`, `rust`).
@@ -37,6 +37,10 @@ Rules live in a service's `api.expose` (naming the `gateway`) or in the gateway'
   ]
 }
 ```
+
+### gRPC from browsers
+
+A gateway bridges gRPC-Web to gRPC for the gRPC APIs it exposes. A browser, or a frontend's generated client, calls with `application/grpc-web`, and the service gets a plain gRPC call over HTTP/2, so any gRPC server works (grpc-go, tonic, grpcio, grpc-js, Connect). Middleware sees a gRPC call. CORS allows gRPC-Web's request headers and exposes its status headers by itself. Not bridged: `application/grpc-web-text` and client or bidirectional streams.
 
 ## CORS
 
@@ -102,9 +106,9 @@ Routes and middleware `match` path predicates see the decoded path (`/a:b`, not 
 - The gateway takes the service's name. Its `gateway` section takes the same keys as `encore.gateway.json` except `name`.
 - The service serves the gateway and nothing else, so it can't declare an `api`. Put endpoints in other services and route them here. It can use databases, Redis, secrets, config and Pub/Sub, and call services.
 - Middleware runs only on public requests the gateway routes. Calls between services, Pub/Sub deliveries, unexposed routes and CORS preflights skip it.
-- Hooks: on-request (inspect, edit headers, set Request Context, reject, or respond directly), the request and response body observers, on-response (in reverse order), and on-complete (off the request path, for logging and metering). Each middleware can declare a **match** (path, prefix, glob, route, method, service, header, query, cookie) so that unmatched requests skip it at no cost.
+- Hooks: on-request (inspect, edit headers, set Request Context, reject, or respond directly), the request and response body observers, on-response (in reverse order), and on-complete (off the request path, for logging and metering). Each middleware can declare a **match** (path, prefix, glob, route, method, service, header, query, cookie) so that unmatched requests skip it at no cost. A match on `GET` also takes `HEAD`, because the gateway routes `HEAD` wherever it routes `GET` and services answer it with the `GET` handler.
 - On-request and on-response time out after 5 seconds by default. The error policy decides what a timeout, overload or crash does: **fail closed** (the default: 503 or 500) for auth, and **fail open** for optional middleware such as a rate limiter.
-- Encore hides `x-encore-*` headers from middleware, and refuses edits to trace, CORS and HTTP framing headers.
+- Encore hides `x-encore-*` headers (spelled with `-` or `_`) from middleware, and refuses edits to trace, CORS and HTTP framing headers.
 
 ## Request Context: passing the user downstream
 
@@ -126,4 +130,4 @@ To authenticate users, verify their tokens or sessions in this middleware and pa
 encore check 'curl /api/orders/1 -i'
 ```
 
-The request goes through the gateway and reaches the service, with any headers the middleware sets in on-response. With several gateways, `encore check` picks one, so run the same request with `curl -i http://edge.localhost:<port>/api/orders/1` under `encore run`. The service proxy at `http://localhost:4000/<service>/<path>` skips gateway middleware: test middleware through the gateway. In `encore dashboard`, the trace shows the middleware span and, with `trace` on, Request Context fields on downstream spans.
+The request goes through the gateway and reaches the service, with any headers the middleware sets in on-response. With several gateways, `encore check` picks one, so run the same request with `curl -i http://edge.localhost:<port>/api/orders/1` under `encore run`. The service proxy at `http://localhost:4000/<service>/<path>` skips gateway middleware: test middleware through the gateway. `encore trace list`, then `encore trace get <id> --include-internal`, shows the middleware span (an Encore runtime span, hidden without the flag) and, with `trace` on, Request Context fields on downstream spans.

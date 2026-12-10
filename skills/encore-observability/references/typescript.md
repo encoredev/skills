@@ -74,7 +74,7 @@ Recording is synchronous; there is nothing to await. Keep label cardinality to t
 
 ## Tracing
 
-Database, Redis, bucket, Pub/Sub and `@encore.dev/sdk/services` calls are traced automatically. Incoming requests join the trace when the app is served with `run(app)`, or through `instrumentHTTP` on your own server (see `encore-service`).
+Database, Redis, bucket, Pub/Sub and `@encore.dev/sdk/clients` calls are traced automatically. Incoming requests join the trace when the app is served with `run(app)`, or through `instrumentHTTP` on your own server (see `encore-service`).
 
 Custom spans:
 

@@ -49,6 +49,7 @@ Any credential field takes a string or `{"$env": "NAME"}`, read from the contain
 - Exactly one entry per database the app declares, on any number of servers. `name` defaults to the name in code.
 - `host` is `host[:port]`, without a scheme.
 - Without `tls_config`, TLS is tried first and falls back to plain. Setting `ca` requires TLS. `client_cert` (`cert`, `key`), `disabled`, `disable_tls_hostname_verification` and `disable_ca_validation` are also accepted, on the server or per database (`client_cert`).
+- On Cloud SQL, `"auth_method": "gcp_iam"` logs in with the Google Cloud identity the container runs as, instead of a password. `username` is that identity's IAM database user (a service account's email without `.gserviceaccount.com`), `password` is left out, and the server must use TLS.
 
 ## ClickHouse
 
@@ -120,13 +121,14 @@ Keys under `topics` and `subscriptions` are the names in code.
 ```json
 "pubsub": [{
   "type": "nsq",
-  "hosts": "nsqd.internal:4150",
+  "hosts": ["nsqd-1.internal:4150", "nsqd-2.internal:4150"],
   "topics": {
     "order-created": { "name": "order-created", "subscriptions": { "send-receipt": { "name": "send-receipt" } } }
   }
 }]
 ```
 
+- NSQ `hosts` is one address or a list. An address is an nsqd's `host:port`, or an nsqlookupd's `http://host:port`, which stands for every nsqd it knows. A topic publishes to any connected nsqd, and a subscription receives from all of them.
 - Create the topics, subscriptions and queues yourself, with the delivery settings the code declares (`encore-pubsub`). AWS needs each SQS queue subscribed to its SNS topic.
 - GCP push subscriptions take `push_config` with `id`, `service_account` and `jwt_audience`, all required. The push path is `/__encore/pubsub/push/<id>`.
 - The AWS and GCP providers take no credentials in the config: they use the workload's default credential chain (instance role, workload identity, environment variables).
@@ -147,6 +149,7 @@ Keys under `topics` and `subscriptions` are the names in code.
 ```
 
 - `s3` requires `region`. Leave out `endpoint` and the keys for AWS S3 with the default credential chain; set them for an S3-compatible store (R2, MinIO). `access_key_id` is plain text only; `secret_access_key` takes `$env`.
+- `"force_path_style": true` addresses buckets by path (`http://minio:9000/<bucket>`) instead of by host name. Set it for MinIO and other S3-compatible servers whose endpoint is a host name, such as a Compose service's.
 - `gcs` takes `buckets` and an optional `endpoint`.
 - `public_base_url` is required for a public bucket. Public URLs are that URL plus the object key, without `key_prefix`.
 

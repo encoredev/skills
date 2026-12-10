@@ -1,6 +1,6 @@
 ---
 name: encore-service
-description: Encore Cloud SDK services in TypeScript, Go, Python or Rust - the `encore.service.json` manifest, how a service starts, builds and tests, serving Express, Hono, net/http, FastAPI, Django or Axum with the SDK's `run`, trace propagation, graceful shutdown, and calls between services with generated typed clients. Use to add a service, fix one that won't start, or call another service.
+description: Encore Cloud SDK services in TypeScript, Go, Python or Rust - the `encore.service.json` manifest, how a service starts, builds and tests, serving Express, Hono, net/http, FastAPI, Django or Axum with the SDK's `run`, trace propagation, graceful shutdown, and calls between services with generated typed clients. Use when adding a service, fixing one that won't start, or calling another service.
 ---
 
 # Services
@@ -37,8 +37,8 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 | `dev` | How `encore run` starts it, when the language default doesn't fit. Takes `before` and `after` shell hooks. |
 | `build`, `start` | How `encore build` builds it, and the command a release starts it with. A custom build command needs a `start`. `build.docker.base_image` sets the image base. |
 | `test` | How `encore test` runs its tests. |
-| `api` | `specs` (what it serves) and `expose` (what gateways route to it): see `encore-api`. Set `"api": false` for a service with no HTTP or gRPC server. |
-| `clients` | Services it calls. Encore generates typed clients for them into the service's `encore_gen/` directory. |
+| `api` | `specs` (what it serves) and `expose` (what gateways route to it): see `encore-api`. Set `"api": false` for a service with no HTTP or gRPC server; it then needs at least one worker. |
+| `clients` | Services it calls. Encore generates typed clients, for those with an API spec or `encore-api` endpoints, into the service's `encore_gen/` directory. |
 | `workers` | Background processes (`encore-worker`). |
 | `gateway` | Makes the service host a gateway with its own middleware (`encore-gateway`). |
 | `frontend` | Makes the service host a frontend, such as Next.js (`encore-frontend`). |
@@ -67,8 +67,8 @@ The service receives the full request path, prefix included. `encore run`, `enco
 
 Use the SDK, not a plain HTTP client, so traces and Request Context propagate:
 
-- **Generated clients:** list the callee in `"clients"`. Encore generates a typed client per API spec of the callee (OpenAPI, gRPC, GraphQL) into the caller's `encore_gen/clients/` (in Rust, `src/encore_gen/`). `encore gen clients` regenerates them, and `encore run` keeps them current. Don't edit `encore_gen/` or `.encore/` by hand.
-- **Service client by name:** the SDK's `services` module makes HTTP requests to a service by name, for routes without a typed spec. For another HTTP library, wrap its transport with the SDK's helper or build URLs from the SDK's base-URL lookup.
+- **Generated clients:** list the callee in `"clients"`. Encore generates a typed client per API spec of the callee (OpenAPI, gRPC, GraphQL), or for an `encore-api` service's endpoints, into the caller's `encore_gen/clients/` (in Rust, `src/encore_gen/`). `encore gen clients` regenerates them, and `encore run` keeps them current. Don't edit `encore_gen/` or `.encore/` by hand.
+- **Service client by name:** the SDK's `clients` module makes HTTP requests to a service by name, for routes without a typed spec. For another HTTP library, wrap its transport with the SDK's helper or build URLs from the SDK's base-URL lookup.
 
 Pass the service name as a string literal, directly to the SDK function, from code inside a service (ENC0038). Encore reads these calls into the app model, where policies see them as `service_link`s (`encore-policy`).
 
@@ -78,7 +78,7 @@ A service reaches another service's routes whether or not they are exposed. Call
 
 When the caller doesn't need the answer, publish an event instead of calling (`encore-pubsub`). Work that outlives the request must keep the request's context, or its calls lose the trace and Request Context: the language reference shows how.
 
-To build external links in code, such as webhook callbacks and password-reset links, use the SDK's gateway and frontend URL lookups, never a hardcoded host.
+To build external links in code, such as webhook callbacks and password-reset links, use the SDK's gateway and frontend lookups in its `env` module, never a hardcoded host.
 
 ## Verify
 

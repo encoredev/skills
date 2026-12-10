@@ -107,7 +107,7 @@ No config file sets a secret field. A secret field can't sit inside a list, map 
 ```rust
 use encore::env::{CloudProvider, EnvironmentType};
 
-let md = encore::app_meta(); // &'static AppMeta, computed once
+let md = encore::env::app_meta(); // &'static AppMeta, computed once
 let prod = matches!(md.environment.r#type, EnvironmentType::Production);
 let local = matches!(md.environment.cloud, CloudProvider::Local);
 let worker: Option<&String> = md.deploy.worker.as_ref();
@@ -116,7 +116,7 @@ println!("{} {} {}", md.app_id, md.environment.name, md.build.revision);
 
 - `EnvironmentType`: `Production`, `Development` (also `encore run`), `Ephemeral` (previews), `Test`. `CloudProvider`: `AWS`, `GCP`, `Azure`, `Encore`, `Local`.
 - These enums don't implement `PartialEq`: compare with `matches!`, not `==`.
-- `md.gateway("api")` and `md.frontend("web")` return metadata with `url` and `origins`.
+- `encore::env::gateway("api")` and `encore::env::frontend("web")` return metadata with `url` and `origins`. Pass the name as a string literal, in a direct call inside a service.
 
 ## Tests
 

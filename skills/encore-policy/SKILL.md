@@ -1,6 +1,6 @@
 ---
 name: encore-policy
-description: Encore Cloud SDK policies - rules written in CEL over the app model (services, resources, endpoints, calls, domains, tags) that Encore checks against the code on every parse and in CI with `encore policy check`. Use to enforce who may write a database, which domain may call which, what may be exposed, or to add domains and tags.
+description: Encore Cloud SDK policies - rules written in CEL over the app model (services, resources, endpoints, calls, domains, tags) that Encore checks against the code on every parse and in CI with `encore policy check`. Use when enforcing who may write a database, which domain may call which, or what may be exposed, or when adding domains and tags.
 ---
 
 # Policies
@@ -10,9 +10,9 @@ A policy is a rule about the app that Encore checks every time it reads the code
 ## Domains and tags
 
 - **Domain:** a directory with `encore.domain.json` (`name`, optional `description`, `tags`, `policies`). Everything declared below it belongs to it. Domains nest, and their ids are the names joined by `/`: `billing/payments`. The app is the root domain, with id `""`. A domain can't sit inside a service's directory. Domains don't change how the app builds or runs.
-- **Tags:** string key/value pairs on domains (`encore.domain.json`), services and frontends (their manifest's `tags`), and resources (the `tags` option of every resource declaration, written as literals). Keys and values use lowercase letters, digits, `_` and `-`, at most 63 characters; keys start with a letter and values may be empty. At most 32 tags per declaration, and keys starting with `encore` are reserved. Tag the declaration, not a `named` reference.
+- **Tags:** string key/value pairs on domains (`encore.domain.json`), services and frontends (their manifest's `tags`), resources (the `tags` option of every resource declaration, written as literals), and endpoints written with Encore's API framework (`encore-api`). Keys and values use lowercase letters, digits, `_` and `-`, at most 63 characters; keys start with a letter and values may be empty. At most 32 tags per declaration, and keys starting with `encore` are reserved. Tag the declaration, not a `named` reference.
 - For the tag syntax on resource declarations in the app's language, read `references/<lang>.md` (`typescript`, `go`, `python`, `rust`).
-- `tags` is what something declares itself. `effective_tags` merges its domains' tags, outermost first, then its own. Policies usually read `effective_tags`. A missing tag reads as `""`, and `has(self.tags.x)` tests whether it is set.
+- `tags` is what something declares itself. `effective_tags` merges its domains' tags, outermost first, then its own (an endpoint's also takes its service's, and in Go its groups'). Policies usually read `effective_tags`. A missing tag reads as `""`, and `has(self.tags.x)` tests whether it is set.
 
 ## Writing a policy
 
@@ -52,6 +52,8 @@ Each line is one entry of a `policies` list:
   "require": "!self.bucket.public" }
 { "name": "owned", "subjects": ["service"], "require": "has(self.effective_tags.team)", "effect": "warn" }
 { "name": "no-admin", "subjects": ["resource_link"], "require": "self.access < Access.ADMIN" }
+{ "name": "admin-endpoints-internal", "subjects": ["endpoint"],
+  "match": "self.effective_tags.access == 'admin'", "require": "!('api' in self.gateways)" }
 { "name": "no-calls-out", "subjects": ["service_link"],
   "match": "within(domain.id, self.caller.domain)", "require": "within(domain.id, self.callee.domain)" }
 ```

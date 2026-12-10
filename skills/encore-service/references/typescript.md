@@ -22,7 +22,7 @@ Keep the project's package manager, lockfile and scripts. The SDK runs on Node.j
 
 Without `entry` or `dev`, `encore run` starts a stand-in that answers `200 OK` to everything. Set one of them.
 
-With `runtime: "node"`, a `.ts` entry runs on Node's built-in type stripping, so it needs a Node version that strips types by default (22.18+) and erasable TypeScript only (no `enum`, `namespace`, or constructor parameter properties). Otherwise compile first with `dev.before` and run the output, or use Bun.
+With `runtime: "node"`, a `.ts` entry runs on Node's built-in type stripping, so it needs a Node version that strips types by default (22.18+) and erasable TypeScript only (no `enum`, `namespace`, or constructor parameter properties). Relative imports name the `.ts` file (`./auth.ts`). Otherwise compile first with `dev.before` and run the output, or use Bun.
 
 ## Serve the app
 
@@ -41,7 +41,7 @@ await run(app);
 
 - `run` takes a Node listener (Express, a `node:http` handler, Koa's `app.callback()`, Connect's `connectNodeAdapter(...)`), an object with a `fetch` method (Hono, Elysia: `run(app)`), or `{ fetch: handler }` for a bare fetch function. A bare function is always served as a Node listener.
 - Options: `{ tracing: false }` (no request spans, no OTel globals), `{ signals: false }` (stop it with `begin()` from `@encore.dev/sdk/shutdown`), `{ subscriptions: false }`.
-- `await run()` without an app serves no HTTP: a Pub/Sub-only worker (see `encore-worker`).
+- `await run()` without an app serves no HTTP, for a Pub/Sub-only worker's entry (`encore-worker`). A service's main entry must serve HTTP; a service without one sets `"api": false` and needs a worker.
 
 ## Your own server
 
@@ -65,7 +65,7 @@ await app.listen({ host: addr.slice(0, sep).replace(/^\[|\]$/g, ""), port: Numbe
 onShutdown(() => app.close());
 ```
 
-- Node listeners use `instrumentHTTP` from `@encore.dev/sdk/tracing/node`; fetch handlers use the one from `@encore.dev/sdk/tracing`: `Bun.serve({ hostname, port, fetch: instrumentHTTP(app.fetch) })`, then `onShutdown(() => server.stop())`.
+- Node listeners use `instrumentHTTP` from `@encore.dev/sdk/tracing/node`; fetch handlers use the one from `@encore.dev/sdk/tracing`. For `Bun.serve`, wrap the whole options object with `instrument` from `@encore.dev/sdk/tracing/bun`, which traces `fetch` and every callable route: `const server = Bun.serve(instrument({ hostname, port, routes, fetch }))`, then `onShutdown(() => server.stop())`.
 - NestJS: call `app.close()` in `onShutdown` instead of `enableShutdownHooks()`.
 
 ## Graceful shutdown
@@ -82,12 +82,12 @@ Close your own pools (for example a `pg` pool built from `db.connectionString`) 
 
 ## Call other services
 
-Use `@encore.dev/sdk/services`, not the global `fetch`, so trace context and Request Context travel with the call:
+Use `@encore.dev/sdk/clients`, not the global `fetch`, so trace context and Request Context travel with the call:
 
 ```ts
-import { client } from "@encore.dev/sdk/services";
+import { serviceClient } from "@encore.dev/sdk/clients";
 
-const billing = client("billing");
+const billing = serviceClient("billing");
 
 export async function listInvoices(): Promise<unknown[]> {
   const res = await billing.fetch("/invoices?limit=10");
@@ -96,9 +96,9 @@ export async function listInvoices(): Promise<unknown[]> {
 }
 ```
 
-`baseUrl("billing")` returns the URL without a trailing slash; pair it with `fetch` from the same module when a library wants a fetch function, or wrap the library's own fetch with `wrapFetch(theirFetch)`. `url("api")` from `@encore.dev/sdk/gateways` (or `@encore.dev/sdk/frontends`) builds public links such as webhook callbacks.
+`billing.baseUrl` (or `service("billing").url` from `@encore.dev/sdk/env`) is the URL without a trailing slash; pair it with `fetch` from `@encore.dev/sdk/clients` when a library wants a fetch function, or wrap the library's own fetch with `wrapFetch(theirFetch)`. `gateway("api").url` and `frontend("web").url` from `@encore.dev/sdk/env` build public links such as webhook callbacks.
 
-Encore reads these lookups statically (ENC0038): pass a string literal, call `client`/`baseUrl`/`url` directly rather than through a variable, and call them from a file inside a service directory.
+Encore reads these lookups statically (ENC0038): pass a string literal, call `serviceClient`/`service`/`gateway`/`frontend` directly rather than through a variable, and call them from a file inside a service directory.
 
 ## Generated typed clients
 
@@ -106,7 +106,7 @@ List callees in `"clients": ["catalog"]`. Encore writes clients from the callee'
 
 ```ts
 import { catalog } from "./encore_gen/clients/index.js";
-import { CallError, unlessNotFound } from "@encore.dev/sdk/services";
+import { CallError, unlessNotFound } from "@encore.dev/sdk/clients";
 
 const product = await unlessNotFound(catalog.openapi.getProduct("xyz")); // undefined on not_found
 
@@ -125,7 +125,7 @@ try {
 - Each module exports a `Client` class taking `ClientOptions` (`baseUrl`, `timeout`, `headers`, `fetch`) for defaults or a mock server.
 - `CallError` has `code`, `status`, `graphqlErrors` and `grpcDetails`.
 - gRPC clients need `@bufbuild/protobuf`, `@connectrpc/connect` and `@connectrpc/connect-node` in the caller's dependencies. Messages are generated under `encore_gen/protos/`.
-- Import `encore_gen` modules with the `.js` extension, as above.
+- Import `encore_gen` modules with the `.js` extension, as above. The generated files import each other the same way, which a `.ts` entry run on Node's type stripping can't resolve (`ERR_MODULE_NOT_FOUND` for `encore_gen/clients/index.js`). A service that uses generated clients runs on Bun (`"runtime": "bun"`) or compiles first.
 
 ## Gotchas
 

@@ -83,7 +83,7 @@ Overrides last for the one test. Shared test values go in `secrets.test.toml` an
 
 ## Other services, HTTP handlers, cron
 
-- No other service runs. Calls through `encore::services` or generated clients return `501 Not Implemented`. Put the call behind a trait you can fake, or write a system test.
+- No other service runs. Calls through `encore::clients` or generated clients return `501 Not Implemented`. Put the call behind a trait you can fake, or write a system test.
 - Test HTTP handlers in-process: call the handler function, or send a request to the router with `tower::ServiceExt::oneshot`.
 - Cron jobs never run; call the handler. Metrics recording is a no-op. Awaiting `encore::shutdown::signal()` hangs.
 

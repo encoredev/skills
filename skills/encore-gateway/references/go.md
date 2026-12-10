@@ -110,7 +110,7 @@ var meter = &gateway.Middleware{
 
 - Hooks: `OnRequest`, `OnRequestBody`, `OnResponse`, `OnResponseBody`, `OnComplete`. Set only the ones you need.
 - `Name`: kebab-case, unique in the gateway. `Timeout`: bounds `OnRequest` and `OnResponse` (default 5s).
-- `Match` builders: `Path`, `PathPrefix`, `PathGlob`, `Route(method, template)`, `Method`, `Service`, `Header`/`Query`/`Cookie` with `Present`, `Absent`, `Equals`, `Prefix`, `OneOf`, `Regexp`; combine with `All`, `AnyOf`, `Not`. The zero `Matcher` matches everything.
+- `Match` builders: `Path`, `PathPrefix`, `PathGlob`, `Route(method, template)`, `Method` (`"GET"` also matches HEAD), `Service`, `Header`/`Query`/`Cookie` with `Present`, `Absent`, `Equals`, `Prefix`, `OneOf`, `Regexp`; combine with `All`, `AnyOf`, `Not`. The zero `Matcher` matches everything.
 - `*gateway.Request`: `Method`, `Host`, `Path`, `Service`, `Route`, `Header`, `HeaderValues`, `Query`, `Cookie`, `PathParam`, `ClientIP`, `SetHeader`/`AddHeader`/`DelHeader`, `SetAttributes`, `Skip(hooks)`, `SetState`/`State`.
 - Mutations (headers, `gateway.Set`, attributes, `Skip`) work only in `OnRequest`. Setting `x-encore-*`, trace, CORS or framing headers panics.
 
@@ -134,7 +134,7 @@ Import the declaring package and use `auth.CurrentUser`, or reference the field 
 
 Set or clear a field for the calls a service makes: `ctx = tenant.With(ctx, "acme")`, `ctx = currentUser.Without(ctx)`. `With` panics past the size limits.
 
-Fields reach `r.Context()` when the handler runs under `encore.Run` or `tracing.Middleware`, or under `otelhttp` with `tracing.Propagator()`. Otherwise wrap the handler with `reqctx.Handler(h)` or call `reqctx.Extract(ctx, r.Header)`. Outgoing calls carry them through `services.NewClient`, generated clients and `services.Transport`.
+Fields reach `r.Context()` when the handler runs under `encore.Run` or `tracing.Middleware`, or under `otelhttp` with `tracing.Propagator()`. Otherwise wrap the handler with `reqctx.Handler(h)` or call `reqctx.Extract(ctx, r.Header)`. Outgoing calls carry them through `clients.NewServiceClient`, generated clients and `clients.Transport` (`sdk.encore.dev/v2/clients`).
 
 ## Gotchas
 

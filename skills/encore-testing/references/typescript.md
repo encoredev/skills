@@ -25,7 +25,9 @@ export default defineConfig({
 { "scripts": { "test": "vitest run" } }
 ```
 
-`encore test` runs each service's `test` script (or the manifest's `test.script`/`test.cmd`). Running the runner directly (`npx vitest`, an editor's test button) also works: the adapter finds the app and the daemon. `ENCORE_TEST=0` turns test mode off.
+`encore test` runs each service's `test` script (or the manifest's `test.script`/`test.cmd`). The script runs the runner itself (`vitest run`, `jest`): a script that runs a bare `encore test` would run itself, so Encore fails that service. When the service has no `node_modules`, as in a fresh checkout, `encore test` installs its packages first. Running the runner directly (`npx vitest`, an editor's test button) also works: the adapter finds the app and the daemon. `ENCORE_TEST=0` turns test mode off.
+
+Jest loads the SDK, an ES module, only with Node's VM modules. `encore test` adds `--experimental-vm-modules` to `NODE_OPTIONS` when the test script runs `jest`; set `NODE_OPTIONS=--experimental-vm-modules` yourself to run Jest directly.
 
 ### Reports for CI
 
@@ -59,7 +61,7 @@ Each test gets its own database (cloned from a migrated template), bucket, Redis
 
 - Seed data in the test, in `beforeEach`, or with a fixture. Resources used at module load or in `beforeAll` throw, because no test would see the writes.
 - Keep resource declarations and the app (`app.ts` exporting the Express or Hono app) in their own modules, so tests import them without the entry: its `await run(app)` starts a server and returns only at shutdown.
-- `appMeta().environment.type` is `"test"`.
+- `appMeta().environment.type` (from `@encore.dev/sdk/env`) is `"test"`.
 
 Concurrent tests (or a runner without hooks) need their own scope:
 
@@ -138,12 +140,12 @@ In a service test, other services aren't running and answer `501`. Mock the call
 A directory with `encore.systest.json` (`{}` is enough) and the same runner adapter runs tests against the whole app. Services start on first call, subscriptions deliver, and each test still has isolated data:
 
 ```ts
-import { client } from "@encore.dev/sdk/services";
+import { serviceClient } from "@encore.dev/sdk/clients";
 import { Database } from "@encore.dev/sdk/storage/postgres";
 import { system } from "@encore.dev/sdk/testing";
 import { expect, test } from "vitest";
 
-const orders = client("orders");
+const orders = serviceClient("orders");
 const billing = Database.named("billing");
 
 test("placing an order charges the card", async () => {

@@ -31,7 +31,7 @@ encore migrate pause                         # then: encore migrate resume
 encore migrate complete                      # between phases; unmoved services stay as they are
 ```
 
-- The record is in `.encore/migration/` (`journal.jsonl`, `notes/`). Only Encore writes it. It is meant to be committed, but `encore app init` ignores `/.encore`: to commit it, replace that `.gitignore` line with `/.encore/*` and `!/.encore/migration/`.
+- The record is in `.encore/migration/` (`journal.jsonl`, `notes/`). Only Encore writes it, and it is meant to be committed: `encore app init` and `encore app new` ignore `/.encore/*` and keep `!/.encore/migration/`. If the `.gitignore` ignores `/.encore` as a whole, as older apps' did (`encore app init` warns), replace that line with those two.
 - If the daemon restarts, the migration stops. Run `encore migrate` and continue from the dashboard. There's no discard command: pause it, or complete it between phases, and revert merged changes with git.
 - An agent outside the ACP registry, or one started differently, goes in the user settings (`encore settings edit --user`) as `[migrate.agents.<id>]` with `name`, `command` and `args`.
 
@@ -70,7 +70,7 @@ Notes:
 
 ## C. Encore v1 to the Cloud SDK
 
-The Encore CLI still runs a v1 app as it is, so the app keeps working while it migrates (`encore-install` covers `encore v1`). The assistant (`encore migrate`, above) also moves v1 apps, but needs `encore.app.json`: do step 1 first.
+The Encore CLI still runs a v1 app as it is, so the app keeps working while it migrates (`encore-install` covers `encore v1`). It picks v1 or the Cloud SDK by the app manifest, `encore.app` or `encore.app.json`, so one app can't run v1 and Cloud SDK services at once. Migrate on a branch of its own. To move a large app over time instead, create a separate Cloud SDK app, move services into it one by one, and have the v1 app call them over HTTP. The assistant (`encore migrate`, above) also moves v1 apps, but needs `encore.app.json`: do step 1 first.
 
 1. **App manifest:** rename `encore.app` to `encore.app.json` (still HuJSON). Remove `global_cors`: CORS moves to the gateway.
 2. **Gateway:** v1 had an implicit gateway. Create `gateway/encore.gateway.json` with `{"name": "api"}` and the old `global_cors` settings in its `cors` object, in `snake_case`. The gateway now refuses untrusted cross-origin browser writes and unusual paths (`%2F`, `//`): list callbacks other sites post to in `csrf.insecure_bypass_patterns` and set `paths` if clients rely on them (`encore-gateway`).
@@ -79,7 +79,7 @@ The Encore CLI still runs a v1 app as it is, so the app keeps working while it m
 5. **Service calls:** replace `~encore/clients` and cross-service Go calls with generated clients (`"clients": ["billing"]`) or the SDK's service client.
 6. **Auth handlers and middleware:** they move to a service-hosted gateway (`encore-auth`). Auth data passes to services as Request Context.
 7. **Resources:** new import paths and constructors. Migrations stay where they are. Pub/Sub handlers receive a message wrapper. Cache clusters and keyspaces become Redis databases. The v1 `secrets` struct becomes explicit declarations. CUE config becomes `<name>.config.toml`.
-8. **CLI:** `encore app create` → `encore app new` or `encore app init`; `encore app link` → `encore platform link`; `encore db` → `encore postgres`; `encore gen client` → `encore gen clients`, driven by `clients`; `encore mcp start` or `encore mcp run` → `encore mcp`, one user-scope stdio server; `encore mcp login` signs in to its Platform tools (`encore-mcp`).
+8. **CLI:** `encore app create` → `encore app new` or `encore app init`; `encore app link` → `encore platform link`; `encore db` → `encore postgres`; `encore gen client` → `encore gen clients`, driven by `clients`, and `encore gen client --lang=openapi` → `encore gen openapi`; `encore mcp start` or `mcp run` → `encore mcp`, one user-scope stdio server; `encore mcp login` signs in to its Platform tools (`encore-mcp`).
 
 For the construct-by-construct mapping, read `references/from-v1-<lang>.md` for the app's language (`typescript` or `go`; v1 had no Python or Rust).
 

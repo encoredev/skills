@@ -56,7 +56,7 @@ func main() {
 - Wraps the handler in `tracing.Middleware`: one server span per request, named after the route it matched (through a gateway, the gateway's route, such as `POST /orders/{*rest}`), with trace and Request Context in `r.Context()`.
 - On SIGTERM or SIGINT, drains in-flight requests, lets Encore close the infrastructure, and returns `nil`, `shutdown.ErrTimeout` or `shutdown.ErrFailed`. Deferred calls and code after it in `main` then run.
 
-Options: `encore.WithServer(fn)` configures the `http.Server` (Encore sets `Addr` and `Handler` after `fn`). `encore.WithoutTracing()` registers no OpenTelemetry globals and adds no server span, for a handler that traces itself. `encore.WithoutLogging()` keeps `slog`'s default. `encore.WithoutSignals()` leaves signals to the app, which calls `shutdown.Begin(err)`. `encore.WithoutSubscriptions()` defers subscriptions to a later `encore.Start()`. `encore.Run(nil)` runs a service with no HTTP server, such as one that only handles Pub/Sub messages.
+Options: `encore.WithServer(fn)` configures the `http.Server` (Encore sets `Addr` and `Handler` after `fn`). `encore.WithoutTracing()` registers no OpenTelemetry globals and adds no server span, for a handler that traces itself. `encore.WithoutLogging()` keeps `slog`'s default. `encore.WithoutSignals()` leaves signals to the app, which calls `shutdown.Begin(err)`. `encore.WithoutSubscriptions()` defers subscriptions to a later `encore.Start()`. `encore.Run(nil)` serves no HTTP, for a worker's `main` that only handles Pub/Sub messages (`encore-worker`). A service's main process serves HTTP; a service without one sets `"api": false` and needs a worker.
 
 ## Other routers
 
@@ -98,7 +98,7 @@ e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
 e.GET("/orders/:id", getOrder)
 ```
 
-With `otelhttp`, turn off the built-in wrapper so each request gets one server span. `WithoutTracing` also skips the OpenTelemetry globals, so pass Encore's providers:
+With `otelhttp`, turn off the built-in wrapper so each request gets one server span. Pin `otelhttp` at v0.72.0 or older (`go get go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.72.0`): v0.73.0 removed `otelhttp.Transport`, and the SDK then fails to build. `WithoutTracing` also skips the OpenTelemetry globals, so pass Encore's providers:
 
 ```go
 h := otelhttp.NewHandler(mux, "server",
@@ -133,10 +133,10 @@ func main() {
 
 ## Call other services
 
-Use `sdk.encore.dev/v2/services`. It resolves the address in every environment and forwards the trace and Request Context.
+Use `sdk.encore.dev/v2/clients`. It resolves the address in every environment and forwards the trace and Request Context.
 
 ```go
-var billing = services.NewClient("billing")
+var billing = clients.NewServiceClient("billing")
 
 func createInvoice(ctx context.Context, orderID string) error {
 	body, err := json.Marshal(map[string]string{"order_id": orderID})
@@ -155,23 +155,55 @@ func createInvoice(ctx context.Context, orderID string) error {
 }
 ```
 
-A `*services.Client` has `Get`, `Post`, `Put`, `Patch`, `Delete`, `Head`, `NewRequest` and `Do`. For a library that wants an `*http.Client`, pass `billing.BaseURL()` and `billing.HTTPClient()`. For your own client, wrap its transport:
+A `*clients.ServiceClient` has `Get`, `Post`, `Put`, `Patch`, `Delete`, `Head`, `NewRequest` and `Do`. For a library that wants an `*http.Client`, pass `billing.BaseURL()` and `billing.HTTPClient()`. For your own client, wrap its transport:
 
 ```go
-var httpClient = &http.Client{Transport: services.Transport(nil)}
+var httpClient = &http.Client{Transport: clients.Transport(nil)}
 
-req, err := http.NewRequestWithContext(ctx, "GET", services.BaseURL("users")+"/users/"+id, nil)
+req, err := http.NewRequestWithContext(ctx, "GET", env.Service("users").URL.JoinPath("users", id).String(), nil)
 ```
 
-`services.Transport` adds Request Context headers only on calls to the app's services and strips them from calls to other hosts.
+`clients.Transport` adds Request Context headers only on calls to the app's services and strips them from calls to other hosts. `env.Service` (from `sdk.encore.dev/v2/env`) returns the service's base URL as a `*url.URL`.
 
-When the target serves an OpenAPI, gRPC or GraphQL spec, list it in `"clients"` and call the generated package instead. See `encore-api`.
+Look up frontend and gateway URLs with `env.Frontend("web").URL` and `env.Gateway("api").URL`.
 
-Look up frontend and gateway URLs with `frontends.URL("web")` and `gateways.URL("api")`.
+### Generated clients
+
+When the target serves an OpenAPI, gRPC or GraphQL spec, or is an `encore-api` service, list it in `"clients"`. Encore writes one package per API to `<service dir>/encore_gen/clients/<service><api>` (for example `catalogopenapi`, `cataloggrpc`, or `usersapi` for a framework service). Import it by module path. Each operation is a package-level function taking `ctx`, an input pointer and `clients.CallOption`s:
+
+```go
+import (
+	"example.com/shop/orders/encore_gen/clients/catalogopenapi"
+	"sdk.encore.dev/v2/clients"
+)
+
+func loadUser(ctx context.Context, id int64) (*catalogopenapi.User, error) {
+	user, err := catalogopenapi.GetUser(ctx, &catalogopenapi.GetUserInput{ID: id},
+		clients.WithTimeout(2*time.Second))
+	switch clients.Code(err) {
+	case clients.OK:
+		return user, nil
+	case clients.NotFound:
+		return nil, ErrNoUser
+	default:
+		return nil, err
+	}
+}
+```
+
+- Failed calls return `*clients.CallError` (`Code`, `Message`, `Status`, `Err`; `GraphQLErrors` and gRPC `Details`). Read the code with `clients.Code(err)`.
+- `clients.UnlessNotFound(catalogopenapi.GetUser(ctx, in))` turns a NotFound into a zero value and `nil` error.
+- Per-call options: `clients.WithHeader(name, value)`, `clients.WithTimeout(d)`, and `clients.WithResponseInfo(&info)`, which fills a `clients.ResponseInfo` with the response's `Status`, `Header` and `Trailer`, error responses included.
+- Shared settings: `&catalogopenapi.Client{Timeout: 10 * time.Second}` (fields `BaseURL`, `Timeout`, `Header`, `Transport`) and call its methods. Setting `BaseURL` skips discovery, which helps mocks in tests.
+- A framework stream's function connects and returns a `streamclient.Stream`, `Receiver`, `Sender` or `Caller` (`Send`, `Recv`, `All`, `Close`), from `sdk.encore.dev/v2/clients/streamclient`.
+- gRPC clients are values per gRPC service: `cataloggrpc.ProductService.GetProduct(ctx, &shopv1.GetProductRequest{...})`. Messages are protobuf-go types under `encore_gen/protos/<proto package path>`.
+- Regenerate with `encore gen clients`. Don't edit `encore_gen/`.
+
+Translate a `CallError` before returning it to your own caller. Its code describes the upstream call, not your endpoint.
 
 ## Gotchas
 
-- Pass the name to `services.NewClient`, `services.BaseURL`, `frontends.URL` and `gateways.URL` as a string literal, in a direct call inside the service directory (ENC0038).
+- Pass the name to `clients.NewServiceClient`, `env.Service`, `env.Frontend` and `env.Gateway` as a string literal, in a direct call inside the service directory (ENC0038).
 - Make sure `main` imports every package that declares a subscription. Declared but unimported subscriptions get no handler.
 - A `main` that serves without `encore.Run` and never calls `encore.Start()` receives no Pub/Sub messages, and its `slog` lines carry no trace IDs. Databases and buckets still work, because they connect on first use.
 - Wrap the handler once. Don't combine `tracing.Middleware` with `otelhttp.NewHandler` on the same handler.

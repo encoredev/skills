@@ -123,7 +123,7 @@ DATABASES = {"default": database(db.admin(), CONN_MAX_AGE=0)}
 
 Use `db.admin()` when Django's migrations create tables, `db.write()` otherwise. Run management commands through Encore: `encore exec -- uv run python manage.py migrate`.
 
-SQLAlchemy (psycopg 3): read the connection string when each connection opens, not at import, so the engine follows each test's database:
+SQLAlchemy (psycopg 3; add `sqlalchemy[asyncio]` and `psycopg[binary]` to the dependencies, since `create_async_engine` needs `greenlet`): read the connection string when each connection opens, not at import, so the engine follows each test's database:
 
 ```python
 import psycopg
