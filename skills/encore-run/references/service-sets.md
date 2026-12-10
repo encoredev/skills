@@ -45,7 +45,7 @@ encore build docker -s 'all() ~ lang(python)' --tag 'my-app-{name}:latest'
 
 ## Aliases
 
-Name common expressions in `[svcset-aliases]` in the app's `.encore/settings.toml` (shared with the team) or the user settings, and use them like service names:
+Name common expressions in `[svcset-aliases]` in the settings (`encore settings edit --app` for this checkout, `--user` for every app), and use them like service names:
 
 ```toml
 [svcset-aliases]
