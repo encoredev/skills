@@ -24,7 +24,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 | --- | --- | --- |
 | Delivery guarantee (topic) | at-least-once | `exactly-once` reduces redelivery. AWS caps such a topic at 300 msg/s. It doesn't dedupe publishes: publishing twice delivers twice. |
 | Ordered topic | off | A separate constructor. Messages with the same non-empty ordering key arrive in order. A failing head blocks its key until it is retried or dead-lettered. AWS caps it at 300 msg/s per topic, and GCP at 1 MBps per key. |
-| Max concurrency | 100 | Messages processed at once per instance. |
+| Max concurrency | 100 | Messages processed at once per instance. When set, at least 1. |
 | Ack deadline | 30s | Time before an unacknowledged message is redelivered. |
 | Message retention | 7d | Time before undelivered messages are purged. |
 | Retry policy | 10s to 10m backoff, 100 attempts | Max attempts (1 to 100) counts the first delivery, so 1 means no retries. GCP treats anything below 5 as 5. After the last attempt, the message goes to the subscription's dead-letter queue. |
@@ -32,7 +32,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 | Worker | none | Consume the subscription in a named worker process instead of the main process (`encore-worker`). |
 | Tags | none | For policies. |
 
-Attributes are string key/value pairs passed at publish. Request Context fields declared with Pub/Sub propagation travel with the message, and the handler sees them (`encore-gateway`). Batch publishing (up to 1000 messages) is not atomic: check each result.
+Attributes are string key/value pairs passed at publish. Each message also carries `encore_content_type`, the payload's media type (`application/json`, `application/protobuf` or `application/octet-stream`), unless the publisher sets its own. A subscriber that reads the raw bytes, in another language for example, decodes by it. Request Context fields declared with Pub/Sub propagation travel as reserved `encore_ctx_<field>` attributes, and the handler sees them in its context (`encore-gateway`). Batch publishing (up to 1000 messages) is not atomic: check each result.
 
 ## Across services and languages
 
@@ -40,7 +40,7 @@ Declare a topic once, in the service that owns the events. Elsewhere, reference 
 
 ## Local tools
 
-`encore pubsub` lists topics (`list`), published messages (`history`, `show`), pending and dead messages (`queue`), publishes test messages (`publish`), redelivers (`release`), and pauses, resumes or discards delivery. Run `encore pubsub <command> --help` for arguments.
+`encore pubsub` lists topics (`list`), published messages (`history`, `show`), pending and dead messages (`queue`), publishes test messages (`publish`), redelivers (`release`), pauses, resumes or discards delivery, and removes finished history (`purge`). Run `encore pubsub <command> --help` for arguments.
 
 ## Verify
 
