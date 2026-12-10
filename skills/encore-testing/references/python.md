@@ -1,6 +1,6 @@
 # Testing in Python
 
-`encore test` runs `pytest` in each Python service's directory through its package manager (`uv run pytest` with a `uv.lock`, `python3 -m pytest` without a lockfile). So every Python service needs `pytest` in its dev dependencies, even one without tests such as a gateway service, unless its manifest sets its own `test.cmd`. Encore's pytest plugin ships with `encore-dev` and loads itself, so `pytest` run directly from an editor also works: it finds the app and starts the daemon with `encore` on `PATH`.
+`encore test` runs `pytest` in each Python service's directory through its package manager (`uv run pytest` with a `uv.lock`, `python3 -m pytest` without a lockfile). A service with test files or pytest configuration needs `pytest` in its dev dependencies, unless its manifest sets its own `test.cmd`; one with neither passes without it. `--coverage` also needs `coverage` in the service's dev dependencies: without it the service gets no coverage, and the tests' result stands. Encore's pytest plugin ships with `encore-dev` and loads itself, so `pytest` run directly from an editor also works: it finds the app and starts the daemon with `encore` on `PATH`.
 
 ```python
 from encore import testing

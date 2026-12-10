@@ -21,7 +21,7 @@ encore test --report-dir ./test-results --coverage   # JUnit XML, manifest.json 
 
 Without a command, each target runs its `test` strategy from `encore.service.json`, `encore.frontend.json` or `encore.systest.json`. The default is the language's runner: the `package.json` `test` script, `go test ./...`, `pytest` or `cargo test`. `encore test` sets `ENCORE_TEST`. In TypeScript, runners started directly (an editor's test button) also work once the runner adapter is configured.
 
-With `--report-dir`, Encore makes `go test` and pytest write JUnit and coverage. A `package.json` script's runner writes its own: configure it to write JUnit (and `lcov.info` when `ENCORE_TEST_COVERAGE` is `1`) into `$ENCORE_TEST_REPORT_DIR` (`references/typescript.md`).
+With `--report-dir`, Encore makes `go test` and pytest write JUnit and coverage (pytest coverage needs `coverage` in the service's dev dependencies). A `package.json` script's runner writes its own: configure it to write JUnit (and `lcov.info` when `ENCORE_TEST_COVERAGE` is `1`) into `$ENCORE_TEST_REPORT_DIR` (`references/typescript.md`).
 
 ## Service tests
 
@@ -30,7 +30,7 @@ A test inside a service runs that service alone:
 - **Resources** are created on first use in a test, and released when it ends. Using a resource outside a test (at module load or in a before-all hook) fails. Put setup in a per-test hook, or in a fixture.
 - **Calls to other services** answer `501 Not Implemented`. Mock them, or write a system test.
 - **Pub/Sub** publishes are recorded, not delivered. The SDK's helpers list what a test published and deliver it to a subscription's handler on demand, applying filters and Request Context.
-- **Secrets and config:** shared placeholders go in `secrets.test.toml` and `<name>.test.config.toml`. The SDK's helpers override a value for one test.
+- **Secrets and config:** shared placeholders go in `secrets.test.toml` and `<name>.test.config.toml`. In `secrets.test.toml`, put a service's secrets under `[<service>]` and app-wide ones under `[shared]`; a key outside a table is refused. The SDK's helpers override a value for one test.
 - **Fixtures** run a setup once per test run and give each test its own copy of the resulting database, bucket and Redis state.
 - **Concurrent tests** in one file need the SDK's scoping helper, so each gets its own resources.
 - The environment type reads `test` in the metadata API.
