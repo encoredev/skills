@@ -18,7 +18,7 @@ Check each item against the diff. Run `encore check`, `encore test` and the proj
 - [ ] Type hints for handles use the protocol types: `postgres.Queryable`, `redis.ReadOnlyDatabaseRef`, `objects.Uploader`, `pubsub.Publisher[T]`.
 - [ ] SQL uses `$1`, `$2` placeholders with arguments. No f-strings or `%` with user input. ClickHouse uses `{name:Type}` and a params dict.
 - [ ] Redis scripts pass every key with `.key()`; `command("...")` takes a literal name.
-- [ ] `encore.services` adapters and generated clients take the service name as a literal (ENC0038).
+- [ ] `encore.clients` adapters (`service_client("billing")`), `encore.env.service`/`gateway`/`frontend` and generated clients take the name as a literal (ENC0038).
 
 ## Async
 

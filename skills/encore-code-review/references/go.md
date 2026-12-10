@@ -13,7 +13,7 @@ Parse the app first (`encore debug meta --format json`): the parser rejects most
 - [ ] Names are string literals, and config structs use inline constants: `Every: 6 * cron.Hour`, not a named constant (ENC0007).
 - [ ] Service-scoped secrets and configs sit inside a service directory (ENC0031, ENC0039).
 - [ ] Each resource is used inside a service directory (ENC0035).
-- [ ] `services.NewClient`, `services.BaseURL`, `frontends.URL` and `gateways.URL` get a literal name in a direct call (ENC0038).
+- [ ] `clients.NewServiceClient`, `env.Service`, `env.Frontend` and `env.Gateway` get a literal name in a direct call (ENC0038).
 
 ## Passing resources around
 
@@ -60,7 +60,7 @@ Parse the app first (`encore debug meta --format json`): the parser rejects most
 - [ ] Every secret has a doc comment: what it is, who issues it, how to rotate it. No secret values in code, `secrets.test.toml` or logs.
 - [ ] `secret.Value()` and `config.Get()` are called where used, not cached in package-level variables.
 - [ ] HTTP error responses don't leak internal error text or SQL.
-- [ ] `*services.CallError` from another service is translated, not passed through as the caller's status.
+- [ ] `*clients.CallError` from another service is translated, not passed through as the caller's status.
 
 ## Tests
 

@@ -12,7 +12,7 @@ Check each item against the diff. Most of these compile fine and fail only when 
 - [ ] Resources are used by calling methods on the `static`. Code that needs a resource elsewhere takes a handle: `DB.read()`/`write()`/`admin()`, `BUCKET.reference::<perms::...>()`, `TOPIC.reference::<perms::Publisher>()`, `REDIS.read()`/`write()`. No `&DB` passed to your own functions, no group stored in a variable (`let s = CACHE.string();`).
 - [ ] Each handle asks for the least access the code needs (a read-only report takes `DB.read()`).
 - [ ] Service-scoped secrets, configs and metrics, cron jobs and subscriptions are declared inside the service that owns them.
-- [ ] `services::client`, `services::base_url`, `gateways::url` and `frontends::url` get a string literal and are called directly.
+- [ ] `clients::ServiceClient::new`, `env::service`, `env::gateway` and `env::frontend` get a string literal and are called directly (ENC0038).
 
 ## Start-up and shutdown
 
