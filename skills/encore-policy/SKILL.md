@@ -1,6 +1,6 @@
 ---
 name: encore-policy
-description: Encore Cloud SDK policies - rules written in CEL over the app model (services, resources, endpoints, calls, domains, tags) that Encore checks against the code on every parse and in CI with `encore policy check`. Use to enforce who may write a database, which domain may call which, what may be exposed, or to add domains and tags.
+description: Encore Cloud SDK policies - rules written in CEL over the app model (services, resources, endpoints, calls, domains, tags) that Encore checks against the code on every parse and in CI with `encore policy check`. Use when enforcing who may write a database, which domain may call which, or what may be exposed, or when adding domains and tags.
 ---
 
 # Policies
