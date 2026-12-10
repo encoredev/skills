@@ -125,7 +125,7 @@ try {
 - Each module exports a `Client` class taking `ClientOptions` (`baseUrl`, `timeout`, `headers`, `fetch`) for defaults or a mock server.
 - `CallError` has `code`, `status`, `graphqlErrors` and `grpcDetails`.
 - gRPC clients need `@bufbuild/protobuf`, `@connectrpc/connect` and `@connectrpc/connect-node` in the caller's dependencies. Messages are generated under `encore_gen/protos/`.
-- Import `encore_gen` modules with the `.js` extension, as above.
+- Import `encore_gen` modules with the `.js` extension, as above. The generated files import each other the same way, which a `.ts` entry run on Node's type stripping can't resolve (`ERR_MODULE_NOT_FOUND` for `encore_gen/clients/index.js`). A service that uses generated clients runs on Bun (`"runtime": "bun"`) or compiles first.
 
 ## Gotchas
 
