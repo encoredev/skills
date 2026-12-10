@@ -4,7 +4,7 @@
 import encore "sdk.encore.dev/v2"
 ```
 
-A Go service serves its API with `net/http` or the app's router, passed to `encore.Run` (see `encore-service`). The specs in `encore.service.json` describe what that router serves. With `"type": "encore-api"`, an `api.Service` tree declares the endpoints instead (see "Encore's API framework" below).
+A Go service serves its API with `net/http` or the app's router, passed to `encore.Run` (see `encore-service`). The specs in `encore.service.json` describe what that router serves. A service moved from Encore v1 with `"type": "encore-api"` declares its endpoints in an `api.Service` tree instead (see "Encore's API framework" below).
 
 ## HTTP passthrough
 

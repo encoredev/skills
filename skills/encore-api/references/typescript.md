@@ -1,6 +1,6 @@
 # APIs in TypeScript
 
-A TypeScript service serves its API with its own framework (Express, Fastify, Hono, NestJS, `node:http`), usually through `await run(app)` from `@encore.dev/sdk` (see `encore-service`). The `api.specs` entry describes what that server answers; nothing in the TypeScript code declares routes to Encore. A service with `"type": "encore-api"` declares its endpoints with `api()` instead (see "Encore's API framework" below).
+A TypeScript service serves its API with its own framework (Express, Fastify, Hono, NestJS, `node:http`), usually through `await run(app)` from `@encore.dev/sdk` (see `encore-service`). The `api.specs` entry describes what that server answers; nothing in the TypeScript code declares routes to Encore. A service moved from Encore v1 with `"type": "encore-api"` declares its endpoints with `api()` instead (see "Encore's API framework" below).
 
 ## HTTP passthrough
 

@@ -70,7 +70,7 @@ Notes:
 
 ## C. Encore v1 to the Cloud SDK
 
-The Encore CLI still runs a v1 app as it is, so the app keeps working while it migrates (`encore-install` covers `encore v1`). The assistant (`encore migrate`, above) also moves v1 apps, but needs `encore.app.json`: do step 1 first.
+The Encore CLI still runs a v1 app as it is, so the app keeps working while it migrates (`encore-install` covers `encore v1`). It picks v1 or the Cloud SDK by the app manifest, `encore.app` or `encore.app.json`, so one app can't run v1 and Cloud SDK services at once. Migrate on a branch of its own. To move a large app over time instead, create a separate Cloud SDK app, move services into it one by one, and have the v1 app call them over HTTP. The assistant (`encore migrate`, above) also moves v1 apps, but needs `encore.app.json`: do step 1 first.
 
 1. **App manifest:** rename `encore.app` to `encore.app.json` (still HuJSON). Remove `global_cors`: CORS moves to the gateway.
 2. **Gateway:** v1 had an implicit gateway. Create `gateway/encore.gateway.json` with `{"name": "api"}` and the old `global_cors` settings in its `cors` object, in `snake_case`. The gateway now refuses untrusted cross-origin browser writes and unusual paths (`%2F`, `//`): list callbacks other sites post to in `csrf.insecure_bypass_patterns` and set `paths` if clients rely on them (`encore-gateway`).

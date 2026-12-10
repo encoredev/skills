@@ -5,7 +5,7 @@ description: Expose an Encore Cloud SDK service's API - `api.specs` (HTTP, OpenA
 
 # Expose APIs
 
-A service serves its routes with its own web framework, or in Go and TypeScript with Encore's API framework (below). `encore.service.json` tells Encore what the service serves (`api.specs`) and where it is reachable from outside (`api.expose`). For framework code, validation and webhooks in the app's language, read `references/<lang>.md` (`typescript`, `go`, `python`, `rust`).
+A service serves its routes with its own web framework. Go and TypeScript endpoints moved from Encore v1 can instead keep Encore's API framework (below). `encore.service.json` tells Encore what the service serves (`api.specs`) and where it is reachable from outside (`api.expose`). For framework code, validation and webhooks in the app's language, read `references/<lang>.md` (`typescript`, `go`, `python`, `rust`).
 
 ## Specs: what the service serves
 
@@ -60,7 +60,7 @@ To redact single values: `x-encore: { sensitive: true }` on an OpenAPI schema, p
 
 ## Encore's API framework (Go and TypeScript)
 
-A Go or TypeScript service can set `"type": "encore-api"` in `encore.service.json` and declare its endpoints in code instead of a spec: Go in one `api.Service` tree from `framework.encore.dev/v2/api`, TypeScript as exported `api()` constants from `@encore.dev/framework`. Encore reads the endpoints from the code.
+A Go or TypeScript service can set `"type": "encore-api"` in `encore.service.json` and declare its endpoints in code instead of a spec: Go in one `api.Service` tree from `framework.encore.dev/v2/api`, TypeScript as exported `api()` constants from `@encore.dev/framework`. Encore reads the endpoints from the code. It exists for endpoints moved from Encore v1 (`encore-migrate`) and for services that already use it. Build a new service, or new endpoints outside such a service, on a web framework.
 
 - Request fields come from the path, query, headers, cookies or JSON body, by struct tag (Go) or type marker (TypeScript). Invalid input answers 400 `invalid_argument` before the handler runs.
 - Request bodies are limited to 2 MiB by default, raw endpoints included. A larger body answers 413. Raise or lift the limit per endpoint (Go `BodyLimit` or `api.NoBodyLimit`, TypeScript `bodyLimit` or `null`).
