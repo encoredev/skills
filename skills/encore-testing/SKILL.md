@@ -1,6 +1,6 @@
 ---
 name: encore-testing
-description: Test Encore Cloud SDK apps - `encore test` with Vitest, Jest, Bun, node:test, go test, pytest or cargo test, isolated per-test databases, buckets, Redis and Pub/Sub, overriding secrets and config, fixtures, system tests across services, browser tests, and CI reports and coverage. Use to write or run tests, debug a failing test, or set up CI.
+description: Test Encore Cloud SDK apps - `encore test` with Vitest, Jest, Bun, node:test, go test, pytest or cargo test, isolated per-test databases, buckets, Redis and Pub/Sub, overriding secrets and config, fixtures, system tests across services, browser tests, and CI reports and coverage. Use when writing or running tests, debugging a failing test, or setting up CI.
 ---
 
 # Testing

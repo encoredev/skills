@@ -1,6 +1,6 @@
 ---
 name: encore-service
-description: Encore Cloud SDK services in TypeScript, Go, Python or Rust - the `encore.service.json` manifest, how a service starts, builds and tests, serving Express, Hono, net/http, FastAPI, Django or Axum with the SDK's `run`, trace propagation, graceful shutdown, and calls between services with generated typed clients. Use to add a service, fix one that won't start, or call another service.
+description: Encore Cloud SDK services in TypeScript, Go, Python or Rust - the `encore.service.json` manifest, how a service starts, builds and tests, serving Express, Hono, net/http, FastAPI, Django or Axum with the SDK's `run`, trace propagation, graceful shutdown, and calls between services with generated typed clients. Use when adding a service, fixing one that won't start, or calling another service.
 ---
 
 # Services

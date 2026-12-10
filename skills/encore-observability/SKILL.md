@@ -1,6 +1,6 @@
 ---
 name: encore-observability
-description: Logging, metrics and tracing in Encore Cloud SDK apps - structured logs, levels, counters, gauges, histograms, custom spans, what Encore traces on its own, OpenTelemetry interop, reading telemetry locally and deployed, and exporting it to Datadog, Grafana or any OTLP tool, in TypeScript, Go, Python or Rust. Use to add logs or metrics, fix noisy logs, trace a slow request, or export telemetry.
+description: Logging, metrics and tracing in Encore Cloud SDK apps - structured logs, levels, counters, gauges, histograms, custom spans, what Encore traces on its own, OpenTelemetry interop, reading telemetry locally and deployed, and exporting it to Datadog, Grafana or any OTLP tool, in TypeScript, Go, Python or Rust. Use for adding logs or metrics, noisy logs, slow requests, or exporting telemetry.
 ---
 
 # Logs, metrics and traces
