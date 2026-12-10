@@ -1,6 +1,6 @@
 ---
 name: encore-mcp
-description: Connect a coding agent to Encore's MCP server - one `encore mcp` stdio server, added at user scope, serves the local tools (services, endpoints, traces, logs, databases, Pub/Sub, buckets, Redis, cron, config) and, after `encore mcp login`, the Encore Platform tools for deployed environments. Use to set up MCP in an agent, sign in to the Platform tools, or inspect an app through MCP.
+description: Connect a coding agent to Encore's MCP server - one `encore mcp` stdio server, added at user scope, serves the local tools (services, endpoints, traces, logs, databases, Pub/Sub, buckets, Redis, cron, config) and, after `encore mcp login`, the Encore Platform tools for deployed environments. Use when setting up MCP in an agent, signing in to the Platform tools, or inspecting an app through MCP.
 ---
 
 # Encore MCP server

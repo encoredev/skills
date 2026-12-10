@@ -1,6 +1,6 @@
 ---
 name: encore-run
-description: Run and verify an Encore Cloud SDK app locally - `encore run` sessions, service-set expressions for `--services`, `encore check`, local URLs, parallel worktrees, the development dashboard, logs, traces, scripts with `encore exec`, error codes and infra namespaces. Use to start, restart or stop the app, check a change end to end, or debug a startup failure.
+description: Run and verify an Encore Cloud SDK app locally - `encore run` sessions, service-set expressions for `--services`, `encore check`, local URLs, parallel worktrees, the development dashboard, logs, traces, scripts with `encore exec`, error codes and infra namespaces. Use when starting, restarting or stopping the app, checking a change end to end, or debugging a startup failure.
 ---
 
 # Run an app locally
