@@ -117,7 +117,7 @@ async fn verify_token(token: &str) -> anyhow::Result<Option<User>> {
 }
 ```
 
-The provider rotates keys: refetch the set when a `kid` is missing, at most once a minute, rather than caching it forever.
+The `OnceCell` keeps the first key set for the life of the process, so after the provider rotates its keys, new tokens fail until the gateway restarts. For production, refetch the set when a `kid` is missing, at most once a minute.
 
 **Clerk and Firebase** tokens are JWTs too. Verify them with the same recipe, using the issuer, audience and key URL from the provider's documentation. For Clerk, also check the `azp` claim against your frontend origins.
 

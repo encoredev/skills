@@ -114,8 +114,9 @@ def _app() -> firebase_admin.App:  # initialized on first use, after encore.star
 
 
 def _verify(token: str) -> User | None:
+    app = _app()  # outside the try: a missing or bad secret raises, not a silent 401
     try:
-        decoded = auth.verify_id_token(token, app=_app())
+        decoded = auth.verify_id_token(token, app=app)
     except (ValueError, auth.InvalidIdTokenError, auth.ExpiredIdTokenError):
         return None
     return User(id=decoded["uid"], email=decoded.get("email", ""))
@@ -195,14 +196,14 @@ billing = clients.service_client("billing")
 
 
 async def test_rejects_requests_without_a_token() -> None:
-    async with httpx.AsyncClient() as http:
+    async with httpx.AsyncClient(timeout=None) as http:
         res = await http.get(f"{system.url('edge')}/orders", headers=system.headers())
     assert res.status_code == 401
 
 
 async def test_accepts_a_valid_token() -> None:
     headers = {**system.headers(), "authorization": f"Bearer {TEST_TOKEN}"}
-    async with httpx.AsyncClient() as http:
+    async with httpx.AsyncClient(timeout=None) as http:
         res = await http.get(f"{system.url('edge')}/orders", headers=headers)
     assert res.status_code == 200
 
@@ -221,3 +222,4 @@ In a service's own tests, wrap the code under test in `with current_user.set(use
 - `reject` and `respond` are raised, not returned.
 - `req.set`, `req.unset` and `req.del_header` work only in `on_request`.
 - Never set `trace=True` on a field that holds a token.
+- Give a plain `httpx.AsyncClient` in a system test `timeout=None`. It keeps httpx's 5 s default, which a service's cold start can exceed; the SDK's `service_client` has no timeout there.
