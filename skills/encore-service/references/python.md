@@ -53,7 +53,7 @@ if __name__ == "__main__":
 
 - Flask (WSGI): `encore.run(a2wsgi.WSGIMiddleware(app))`. Install `a2wsgi`, and `flask[async]` for `async def` views.
 - Django: pass the ASGI application from `config.asgi` to `encore.run(...)`. Set `DJANGO_SETTINGS_MODULE` before importing it.
-- No HTTP (a Pub/Sub consumer): `encore.run()` with no app.
+- No HTTP (a Pub/Sub consumer): `encore.run()` with no app, in a worker's module (`encore-worker`). A service's main process must serve HTTP; a service without one sets `"api": false` and needs a worker.
 - Options: `max_concurrency=`, `read_timeout=` (seconds, default 30), `threads=N` (free-threaded Python only), and `logging=`, `tracing=`, `server_spans=`, `signals=`, `subscriptions=` (all default `True`). With `signals=False`, call `encore.shutdown.begin()` to stop.
 - The service receives the full request path, prefix included. Mount routes under the `http` spec's prefix.
 - WebSockets are not supported by `encore.run` yet.

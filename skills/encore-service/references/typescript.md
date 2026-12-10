@@ -41,7 +41,7 @@ await run(app);
 
 - `run` takes a Node listener (Express, a `node:http` handler, Koa's `app.callback()`, Connect's `connectNodeAdapter(...)`), an object with a `fetch` method (Hono, Elysia: `run(app)`), or `{ fetch: handler }` for a bare fetch function. A bare function is always served as a Node listener.
 - Options: `{ tracing: false }` (no request spans, no OTel globals), `{ signals: false }` (stop it with `begin()` from `@encore.dev/sdk/shutdown`), `{ subscriptions: false }`.
-- `await run()` without an app serves no HTTP: a Pub/Sub-only worker (see `encore-worker`).
+- `await run()` without an app serves no HTTP, for a Pub/Sub-only worker's entry (`encore-worker`). A service's main entry must serve HTTP; a service without one sets `"api": false` and needs a worker.
 
 ## Your own server
 

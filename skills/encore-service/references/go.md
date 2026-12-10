@@ -56,7 +56,7 @@ func main() {
 - Wraps the handler in `tracing.Middleware`: one server span per request, named after the route it matched (through a gateway, the gateway's route, such as `POST /orders/{*rest}`), with trace and Request Context in `r.Context()`.
 - On SIGTERM or SIGINT, drains in-flight requests, lets Encore close the infrastructure, and returns `nil`, `shutdown.ErrTimeout` or `shutdown.ErrFailed`. Deferred calls and code after it in `main` then run.
 
-Options: `encore.WithServer(fn)` configures the `http.Server` (Encore sets `Addr` and `Handler` after `fn`). `encore.WithoutTracing()` registers no OpenTelemetry globals and adds no server span, for a handler that traces itself. `encore.WithoutLogging()` keeps `slog`'s default. `encore.WithoutSignals()` leaves signals to the app, which calls `shutdown.Begin(err)`. `encore.WithoutSubscriptions()` defers subscriptions to a later `encore.Start()`. `encore.Run(nil)` runs a service with no HTTP server, such as one that only handles Pub/Sub messages.
+Options: `encore.WithServer(fn)` configures the `http.Server` (Encore sets `Addr` and `Handler` after `fn`). `encore.WithoutTracing()` registers no OpenTelemetry globals and adds no server span, for a handler that traces itself. `encore.WithoutLogging()` keeps `slog`'s default. `encore.WithoutSignals()` leaves signals to the app, which calls `shutdown.Begin(err)`. `encore.WithoutSubscriptions()` defers subscriptions to a later `encore.Start()`. `encore.Run(nil)` serves no HTTP, for a worker's `main` that only handles Pub/Sub messages (`encore-worker`). A service's main process serves HTTP; a service without one sets `"api": false` and needs a worker.
 
 ## Other routers
 
@@ -98,7 +98,7 @@ e.Use(func(next echo.HandlerFunc) echo.HandlerFunc {
 e.GET("/orders/:id", getOrder)
 ```
 
-With `otelhttp`, turn off the built-in wrapper so each request gets one server span. `WithoutTracing` also skips the OpenTelemetry globals, so pass Encore's providers:
+With `otelhttp`, turn off the built-in wrapper so each request gets one server span. Pin `otelhttp` at v0.72.0 or older (`go get go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.72.0`): v0.73.0 removed `otelhttp.Transport`, and the SDK then fails to build. `WithoutTracing` also skips the OpenTelemetry globals, so pass Encore's providers:
 
 ```go
 h := otelhttp.NewHandler(mux, "server",

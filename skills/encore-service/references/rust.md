@@ -69,7 +69,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 - `encore::shutdown::begin(true)` starts a cooperative shutdown from code; finish with `drained()`.
 - Under `encore test` no signal handling is installed: a test that awaits `signal()` hangs.
 
-A service with no HTTP server (only subscriptions):
+A service's main process listens on `encore::listen_addr()`. A service with no HTTP server sets `"api": false` and runs its subscriptions from a worker's binary (`encore-worker`):
 
 ```rust
 #[tokio::main]

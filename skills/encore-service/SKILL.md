@@ -37,7 +37,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 | `dev` | How `encore run` starts it, when the language default doesn't fit. Takes `before` and `after` shell hooks. |
 | `build`, `start` | How `encore build` builds it, and the command a release starts it with. A custom build command needs a `start`. `build.docker.base_image` sets the image base. |
 | `test` | How `encore test` runs its tests. |
-| `api` | `specs` (what it serves) and `expose` (what gateways route to it): see `encore-api`. Set `"api": false` for a service with no HTTP or gRPC server. |
+| `api` | `specs` (what it serves) and `expose` (what gateways route to it): see `encore-api`. Set `"api": false` for a service with no HTTP or gRPC server; it then needs at least one worker. |
 | `clients` | Services it calls. Encore generates typed clients for them into the service's `encore_gen/` directory. |
 | `workers` | Background processes (`encore-worker`). |
 | `gateway` | Makes the service host a gateway with its own middleware (`encore-gateway`). |
