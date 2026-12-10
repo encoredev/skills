@@ -37,8 +37,10 @@ export const get = api({ expose: true, auth: true, method: "GET", path: "/users/
 
 // after
 import { api, APIError, type Header } from "@encore.dev/framework";
-export const get = api({ method: "GET", path: "/users/:id" }, handler);
+export const get = api<GetParams, User>({ method: "GET", path: "/users/:id" }, handler);
 ```
+
+- Encore reads an endpoint's request and response types from an inline handler. A handler passed by name, as here, needs them as type arguments, `api<Req, Resp>(...)`; without them a path parameter fails with ENC0045.
 
 - `expose: true` is refused (ENC0028). Add an `api.expose` rule per public path instead, naming the gateway.
 - `auth: true` doesn't exist. Authenticate in gateway middleware and read a Request Context field (below).
