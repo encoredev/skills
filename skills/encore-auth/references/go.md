@@ -19,7 +19,6 @@ package main
 import (
 	"context"
 	"log"
-	"net/http"
 	"strings"
 
 	"sdk.encore.dev/v2/gateway"

@@ -86,7 +86,10 @@ var seeded = encoretest.NewFixture("orders.seeded", func(ctx context.Context) er
 func TestWithFixture(t *testing.T) {
 	t.Parallel()
 	ctx := encoretest.Begin(t, encoretest.WithFixture(seeded))
-	// both orders exist in this test's own copy
+	var n int
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM orders").Scan(&n); err != nil || n != 2 {
+		t.Fatalf("orders = %d, %v", n, err) // both exist in this test's own copy
+	}
 }
 ```
 
