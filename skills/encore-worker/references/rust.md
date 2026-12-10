@@ -84,7 +84,7 @@ async fn main() -> Result<(), encore::Error> {
 ```
 
 - On the signal, finish the current unit of work within the worker's `shutdown_timeout`, then exit with `drained().await.code()`. Infrastructure stays open until `drained()` is called.
-- `encore::app_meta().deploy.worker` is `Some("reconciler")` in the worker process and `None` in the main process.
+- `encore::env::app_meta().deploy.worker` is `Some("reconciler")` in the worker process and `None` in the main process.
 - `instances: "one"` is best effort. Take a lock (a Postgres advisory lock or a Redis `SET NX` key) where running twice would be wrong.
 
 ## Gotchas

@@ -65,7 +65,7 @@ await app.listen({ host: addr.slice(0, sep).replace(/^\[|\]$/g, ""), port: Numbe
 onShutdown(() => app.close());
 ```
 
-- Node listeners use `instrumentHTTP` from `@encore.dev/sdk/tracing/node`; fetch handlers use the one from `@encore.dev/sdk/tracing`: `Bun.serve({ hostname, port, fetch: instrumentHTTP(app.fetch) })`, then `onShutdown(() => server.stop())`.
+- Node listeners use `instrumentHTTP` from `@encore.dev/sdk/tracing/node`; fetch handlers use the one from `@encore.dev/sdk/tracing`. For `Bun.serve`, wrap the whole options object with `instrument` from `@encore.dev/sdk/tracing/bun`, which traces `fetch` and every callable route: `const server = Bun.serve(instrument({ hostname, port, routes, fetch }))`, then `onShutdown(() => server.stop())`.
 - NestJS: call `app.close()` in `onShutdown` instead of `enableShutdownHooks()`.
 
 ## Graceful shutdown
@@ -82,12 +82,12 @@ Close your own pools (for example a `pg` pool built from `db.connectionString`) 
 
 ## Call other services
 
-Use `@encore.dev/sdk/services`, not the global `fetch`, so trace context and Request Context travel with the call:
+Use `@encore.dev/sdk/clients`, not the global `fetch`, so trace context and Request Context travel with the call:
 
 ```ts
-import { client } from "@encore.dev/sdk/services";
+import { serviceClient } from "@encore.dev/sdk/clients";
 
-const billing = client("billing");
+const billing = serviceClient("billing");
 
 export async function listInvoices(): Promise<unknown[]> {
   const res = await billing.fetch("/invoices?limit=10");
@@ -96,9 +96,9 @@ export async function listInvoices(): Promise<unknown[]> {
 }
 ```
 
-`baseUrl("billing")` returns the URL without a trailing slash; pair it with `fetch` from the same module when a library wants a fetch function, or wrap the library's own fetch with `wrapFetch(theirFetch)`. `url("api")` from `@encore.dev/sdk/gateways` (or `@encore.dev/sdk/frontends`) builds public links such as webhook callbacks.
+`billing.baseUrl` (or `service("billing").url` from `@encore.dev/sdk/env`) is the URL without a trailing slash; pair it with `fetch` from `@encore.dev/sdk/clients` when a library wants a fetch function, or wrap the library's own fetch with `wrapFetch(theirFetch)`. `gateway("api").url` and `frontend("web").url` from `@encore.dev/sdk/env` build public links such as webhook callbacks.
 
-Encore reads these lookups statically (ENC0038): pass a string literal, call `client`/`baseUrl`/`url` directly rather than through a variable, and call them from a file inside a service directory.
+Encore reads these lookups statically (ENC0038): pass a string literal, call `serviceClient`/`service`/`gateway`/`frontend` directly rather than through a variable, and call them from a file inside a service directory.
 
 ## Generated typed clients
 
@@ -106,7 +106,7 @@ List callees in `"clients": ["catalog"]`. Encore writes clients from the callee'
 
 ```ts
 import { catalog } from "./encore_gen/clients/index.js";
-import { CallError, unlessNotFound } from "@encore.dev/sdk/services";
+import { CallError, unlessNotFound } from "@encore.dev/sdk/clients";
 
 const product = await unlessNotFound(catalog.openapi.getProduct("xyz")); // undefined on not_found
 

@@ -67,20 +67,20 @@ func init() {
 
 ## App metadata
 
-`env.Meta()` returns `*env.AppMetadata` and never `nil`:
+`env.AppMeta()` returns `*env.AppMetadata` and never `nil`:
 
 ```go
 func local() bool {
-	e := env.Meta().Environment
+	e := env.AppMeta().Environment
 	return e.Type == env.EnvDevelopment && e.Cloud == env.CloudLocal
 }
 
-func prod() bool { return env.Meta().Environment.Type == env.EnvProduction }
+func prod() bool { return env.AppMeta().Environment.Type == env.EnvProduction }
 ```
 
 - `Environment`: `Name` (`"local"` locally), `Type` (`env.EnvProduction`, `EnvDevelopment`, `EnvEphemeral`, `EnvTest`), `Cloud` (`env.CloudAWS`, `CloudGCP`, `CloudAzure`, `EncoreCloud`, `CloudLocal`).
 - `AppID` (empty when not linked), `Build.Revision`, `Deploy.ID`, `Deploy.Time`, `Deploy.HostedServices`, `Deploy.Worker` (empty in the main process).
-- `Gateways` and `Frontends`: maps by name with `URL` and `Origins`, for the ones this service hosts or looks up.
+- `env.Gateway("api")` and `env.Frontend("web")` return a gateway's or frontend's `URL` (a `*url.URL`) and `Origins`. Pass the name as a string literal, in a direct call inside a service.
 
 Locally, `Type` is `EnvDevelopment` with `Cloud` `CloudLocal`. `env.EnvLocal` is deprecated and never returned. Under `encore test`, `Type` is `EnvTest`.
 
@@ -89,5 +89,5 @@ Locally, `Type` is `EnvDevelopment` with `Cloud` `CloudLocal`. `env.EnvLocal` is
 - Declare configs in a package-level `var` with a literal name; `config.Options` must be a literal (ENC0039 for a service config outside a service, ENC0040 for an unsupported field type).
 - Treat `Get()`'s result as read-only: snapshots share slices and maps.
 - Don't copy `Get()` into a package-level `var`. It misses live updates and `encoretest.SetConfig` overrides.
-- Prefer config overlays over branching on `env.Meta()` for values. Use `env.Meta()` for behavior that truly differs per cloud or environment type.
+- Prefer config overlays over branching on `env.AppMeta()` for values. Use `env.AppMeta()` for behavior that truly differs per cloud or environment type.
 - `time.Duration` has no JSON form in `encoding/json/v2`. Use `config.Duration`.

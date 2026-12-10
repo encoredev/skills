@@ -97,12 +97,12 @@ if __name__ == "__main__":
 
 ## Calling other services
 
-Use an `encore.services` adapter. It resolves the base URL and propagates trace and Request Context:
+Use an `encore.clients` adapter. It resolves the base URL and propagates trace and Request Context:
 
 ```python
-from encore.services import httpx as services
+from encore.clients import httpx as clients
 
-billing = services.client("billing")   # module scope, string literal
+billing = clients.service_client("billing")   # module scope, string literal
 
 
 async def invoices() -> list:
@@ -111,16 +111,16 @@ async def invoices() -> list:
     return response.json()
 ```
 
-| Adapter | Extra | `client()` | `sync_client()` |
+| Adapter | Extra | `service_client()` | `sync_service_client()` |
 |---|---|---|---|
-| `encore.services.httpx` | `encore-dev[httpx]` | `httpx.AsyncClient` | `httpx.Client` |
-| `encore.services.requests` | `encore-dev[requests]` | `requests.Session` | |
-| `encore.services.aiohttp` | `encore-dev[aiohttp]` | `aiohttp.ClientSession` | |
-| `encore.services.niquests` | `encore-dev[niquests]` | `niquests.AsyncSession` | `niquests.Session` |
+| `encore.clients.httpx` | `encore-dev[httpx]` | `httpx.AsyncClient` | `httpx.Client` |
+| `encore.clients.requests` | `encore-dev[requests]` | `requests.Session` | |
+| `encore.clients.aiohttp` | `encore-dev[aiohttp]` | `aiohttp.ClientSession` | |
+| `encore.clients.niquests` | `encore-dev[niquests]` | `niquests.AsyncSession` | `niquests.Session` |
 
-- `client()` forwards keyword arguments to the client's constructor.
+- `service_client()` forwards keyword arguments to the client's constructor.
 - `aiohttp` needs a running loop: create its client inside a coroutine, and drop the leading slash (`get("invoices")`).
-- With any other client, build URLs from `encore.services.base_url("billing")` (no trailing slash).
+- With any other client, build URLs from `encore.env.service("billing").url` (no trailing slash). Gateway and frontend URLs come from `encore.env.gateway("api").url` and `encore.env.frontend("web").url`.
 - Pass the service name as a string literal and call the helper directly (ENC0038).
 
 ### Generated clients
@@ -128,7 +128,7 @@ async def invoices() -> list:
 List the target in `"clients": ["catalog"]`, run `encore gen clients`, and import from `encore_gen`:
 
 ```python
-from encore.services import CallError, unless_not_found
+from encore.clients import CallError, unless_not_found
 from encore_gen.clients import catalog
 
 

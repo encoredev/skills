@@ -38,7 +38,8 @@ Call `start()` and `watchSignals()`, stop taking new work when shutdown starts, 
 ```ts
 // orders/reconciler.ts
 import * as shutdown from "@encore.dev/sdk/shutdown";
-import { appMeta, start } from "@encore.dev/sdk";
+import { start } from "@encore.dev/sdk";
+import { appMeta } from "@encore.dev/sdk/env";
 import log from "@encore.dev/sdk/log";
 
 function sleep(ms: number, signal: AbortSignal) {

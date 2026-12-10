@@ -75,7 +75,7 @@ The service that receives the variable must have access to the secret: its own, 
 
 ## App metadata
 
-The SDK's metadata API returns the app id and slug (empty when the app isn't linked), the environment's name (`local` locally), type (`production`, `development`, `ephemeral` or `test`; `development` under `encore run`) and cloud (`aws`, `gcp`, `azure`, `encore`, `local`), the build revision, deploy details, and the URLs of gateways and frontends the service looks up. Branch on the environment **type**, never on its name, and prefer a config overlay over code that branches on the environment.
+The SDK's metadata API returns the app id and slug (empty when the app isn't linked), the environment's name (`local` locally), type (`production`, `development`, `ephemeral` or `test`; `development` under `encore run`) and cloud (`aws`, `gcp`, `azure`, `encore`, `local`), the build revision and deploy details. The same `env` module looks up the URL of a gateway or frontend by name (`encore-service`). Branch on the environment **type**, never on its name, and prefer a config overlay over code that branches on the environment.
 
 ## Verify
 

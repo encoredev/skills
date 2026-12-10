@@ -43,7 +43,7 @@ A system test runs against the whole app. It lives in a directory with `encore.s
 - Each test still gets isolated data: a test id travels with calls and messages. Background loops outside requests see shared data unless the suite sets `"data": "shared"`.
 - The SDK's system helpers wait for in-flight requests and deliveries to settle, give gateway and frontend URLs and the headers for your own HTTP client, and return the test's recorded spans and logs for assertions.
 - Browser tests use a headless Chromium that Encore manages, with Playwright or Puppeteer adapters. A failing test saves an HTML replay.
-- To debug a failing system test from the terminal, `encore traces list --test` and `encore traces get --test <trace-id>` read the system test session's traces.
+- To debug a failing system test from the terminal, `encore trace list --test` and `encore trace get --test <trace-id>` read the system test session's traces.
 
 ## What to test
 

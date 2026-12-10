@@ -13,7 +13,7 @@ Read `references/<lang>.md` for the app's language (`typescript`, `go`, `python`
 
 Requests through the gateway, Postgres and ClickHouse queries and transactions, Redis commands, object storage operations, calls between services through the SDK, Pub/Sub publishes, and deliveries linked to their publish. Each is a child of the span active when the call was made. Logs written during a request are attached to its trace. Traces use OpenTelemetry and W3C Trace Context, so they join traces from other OpenTelemetry-instrumented systems.
 
-Deployed traces record request and response payloads. Mark sensitive endpoints and fields in the API spec so the gateway redacts them (`encore-api`); `encore run --redact` and `encore test --redact` apply the same redaction locally.
+Deployed traces record request and response payloads. Mark sensitive endpoints and fields in the API spec, or on an API Framework endpoint's types, so the gateway redacts them (`encore-api`); `encore run --redact` and `encore test --redact` apply the same redaction locally.
 
 Don't log what the trace already shows: queries, calls, function entry and exit, or every successful step.
 
@@ -43,7 +43,7 @@ The SDK's `run` and `start` register Encore's tracer provider and propagator as 
 
 | Where | How |
 | --- | --- |
-| Locally | `encore logs`, `encore traces`, `encore metrics`, or `encore dashboard` (`encore-run`, "Inspect") |
+| Locally | `encore logs`, `encore trace`, `encore metrics`, or `encore dashboard` (`encore-run`, "Inspect") |
 | Deployed | `encore logs --env <env>` streams logs. Traces and metrics are in the Platform Dashboard and the Encore MCP server's Platform tools (`encore-mcp`). |
 | Self-hosted | Wherever the infra config's OTLP destinations point (`encore-self-host`) |
 
@@ -51,8 +51,8 @@ The SDK's `run` and `start` register Encore's tracer provider and propagator as 
 
 These are the person's settings in the Platform Dashboard. The app needs no exporter code.
 
-- **Export:** add a destination once per app under **Settings → Integrations → OpenTelemetry**: Datadog, Grafana, ClickHouse Observability, Dash0, Axiom, or **Custom OTLP** (HTTP or gRPC, for Honeycomb, New Relic or a collector), or the cloud's own (CloudWatch and X-Ray, or Cloud Monitoring, Logging and Trace). Then, per environment, **Configuration → Observability** picks which signals (traces, logs, metrics) go to each destination. It applies on the next deploy. Datadog needs **Delta** metrics temporality.
-- **Sampling and budgets** (**Settings → Telemetry**): head sampling decides which traces are recorded, per environment and endpoint, and applies to exports too. Tail sampling decides which recorded traces Encore stores (a random share, every error, everything slower than a threshold). Daily and monthly ingestion budgets stop ingestion when reached. Tail sampling and budgets don't affect exports.
+- **Export:** add a destination once per app under **Settings → Integrations → OpenTelemetry**: Datadog, Grafana, ClickHouse Observability, Dash0, Axiom, or **Custom OTLP** (HTTP or gRPC, for Honeycomb, New Relic or a collector), or the cloud's own (CloudWatch and X-Ray, or Cloud Monitoring, Logging and Trace). Then, per environment, **Configuration → Observability** picks which signals (traces, logs, metrics) go to each destination. It applies on the next deploy. Datadog needs **Delta** metrics temporality. Per-provider steps: https://encore.dev/docs/platform/integrations/opentelemetry
+- **Sampling and budgets** (**Settings → Telemetry**): head sampling decides which traces are recorded, per environment and endpoint, and applies to exports too. Tail sampling decides which recorded traces Encore stores (a random share, every error, everything slower than a threshold). Daily and monthly ingestion budgets stop ingestion when reached. Tail sampling and budgets don't affect exports. Details: https://encore.dev/docs/platform/observability/tracing
 
 ## Verify
 

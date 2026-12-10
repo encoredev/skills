@@ -104,10 +104,10 @@ placeLatency.With(Outcome{Method: "POST", Status: 201}).Record(ctx, time.Since(s
 
 `encore.Run` and `encore.Start()` register `tracing.TracerProvider()` and `tracing.Propagator()` as OpenTelemetry's globals, each only if the app registered none first, so libraries that read the globals (`otelhttp`, database drivers) record into Encore's traces. `encore.WithoutTracing()` skips this; then pass the providers explicitly. The meter provider is never global: pass `metrics.MeterProvider()`, or call `otel.SetMeterProvider(metrics.MeterProvider())` yourself.
 
-For an instrumented HTTP client, wrap the OTel transport inside `services.Transport` so Request Context still reaches the app's services:
+For an instrumented HTTP client, wrap the OTel transport inside `clients.Transport` (`sdk.encore.dev/v2/clients`) so Request Context still reaches the app's services:
 
 ```go
-var client = &http.Client{Transport: services.Transport(otelhttp.NewTransport(http.DefaultTransport))}
+var client = &http.Client{Transport: clients.Transport(otelhttp.NewTransport(http.DefaultTransport))}
 ```
 
 Native and OTel spans nest in either direction.

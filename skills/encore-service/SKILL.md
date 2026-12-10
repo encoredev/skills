@@ -68,7 +68,7 @@ The service receives the full request path, prefix included. `encore run`, `enco
 Use the SDK, not a plain HTTP client, so traces and Request Context propagate:
 
 - **Generated clients:** list the callee in `"clients"`. Encore generates a typed client per API spec of the callee (OpenAPI, gRPC, GraphQL) into the caller's `encore_gen/clients/` (in Rust, `src/encore_gen/`). `encore gen clients` regenerates them, and `encore run` keeps them current. Don't edit `encore_gen/` or `.encore/` by hand.
-- **Service client by name:** the SDK's `services` module makes HTTP requests to a service by name, for routes without a typed spec. For another HTTP library, wrap its transport with the SDK's helper or build URLs from the SDK's base-URL lookup.
+- **Service client by name:** the SDK's `clients` module makes HTTP requests to a service by name, for routes without a typed spec. For another HTTP library, wrap its transport with the SDK's helper or build URLs from the SDK's base-URL lookup.
 
 Pass the service name as a string literal, directly to the SDK function, from code inside a service (ENC0038). Encore reads these calls into the app model, where policies see them as `service_link`s (`encore-policy`).
 
@@ -78,7 +78,7 @@ A service reaches another service's routes whether or not they are exposed. Call
 
 When the caller doesn't need the answer, publish an event instead of calling (`encore-pubsub`). Work that outlives the request must keep the request's context, or its calls lose the trace and Request Context: the language reference shows how.
 
-To build external links in code, such as webhook callbacks and password-reset links, use the SDK's gateway and frontend URL lookups, never a hardcoded host.
+To build external links in code, such as webhook callbacks and password-reset links, use the SDK's gateway and frontend lookups in its `env` module, never a hardcoded host.
 
 ## Verify
 

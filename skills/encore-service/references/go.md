@@ -133,10 +133,10 @@ func main() {
 
 ## Call other services
 
-Use `sdk.encore.dev/v2/services`. It resolves the address in every environment and forwards the trace and Request Context.
+Use `sdk.encore.dev/v2/clients`. It resolves the address in every environment and forwards the trace and Request Context.
 
 ```go
-var billing = services.NewClient("billing")
+var billing = clients.NewServiceClient("billing")
 
 func createInvoice(ctx context.Context, orderID string) error {
 	body, err := json.Marshal(map[string]string{"order_id": orderID})
@@ -155,23 +155,23 @@ func createInvoice(ctx context.Context, orderID string) error {
 }
 ```
 
-A `*services.Client` has `Get`, `Post`, `Put`, `Patch`, `Delete`, `Head`, `NewRequest` and `Do`. For a library that wants an `*http.Client`, pass `billing.BaseURL()` and `billing.HTTPClient()`. For your own client, wrap its transport:
+A `*clients.ServiceClient` has `Get`, `Post`, `Put`, `Patch`, `Delete`, `Head`, `NewRequest` and `Do`. For a library that wants an `*http.Client`, pass `billing.BaseURL()` and `billing.HTTPClient()`. For your own client, wrap its transport:
 
 ```go
-var httpClient = &http.Client{Transport: services.Transport(nil)}
+var httpClient = &http.Client{Transport: clients.Transport(nil)}
 
-req, err := http.NewRequestWithContext(ctx, "GET", services.BaseURL("users")+"/users/"+id, nil)
+req, err := http.NewRequestWithContext(ctx, "GET", env.Service("users").URL.JoinPath("users", id).String(), nil)
 ```
 
-`services.Transport` adds Request Context headers only on calls to the app's services and strips them from calls to other hosts.
+`clients.Transport` adds Request Context headers only on calls to the app's services and strips them from calls to other hosts. `env.Service` (from `sdk.encore.dev/v2/env`) returns the service's base URL as a `*url.URL`.
 
 When the target serves an OpenAPI, gRPC or GraphQL spec, list it in `"clients"` and call the generated package instead. See `encore-api`.
 
-Look up frontend and gateway URLs with `frontends.URL("web")` and `gateways.URL("api")`.
+Look up frontend and gateway URLs with `env.Frontend("web").URL` and `env.Gateway("api").URL`.
 
 ## Gotchas
 
-- Pass the name to `services.NewClient`, `services.BaseURL`, `frontends.URL` and `gateways.URL` as a string literal, in a direct call inside the service directory (ENC0038).
+- Pass the name to `clients.NewServiceClient`, `env.Service`, `env.Frontend` and `env.Gateway` as a string literal, in a direct call inside the service directory (ENC0038).
 - Make sure `main` imports every package that declares a subscription. Declared but unimported subscriptions get no handler.
 - A `main` that serves without `encore.Run` and never calls `encore.Start()` receives no Pub/Sub messages, and its `slog` lines carry no trace IDs. Databases and buckets still work, because they connect on first use.
 - Wrap the handler once. Don't combine `tracing.Middleware` with `otelhttp.NewHandler` on the same handler.

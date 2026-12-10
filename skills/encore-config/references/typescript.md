@@ -101,7 +101,7 @@ setConfig(checkout, { maxItems: 5, paymentTimeout: Duration.parse("10s") });
 ## App metadata
 
 ```ts
-import { appMeta } from "@encore.dev/sdk";
+import { appMeta } from "@encore.dev/sdk/env";
 
 const { environment, build, deploy } = appMeta();
 environment.type;  // "production" | "development" | "ephemeral" | "test"
@@ -111,7 +111,7 @@ build.revision;
 deploy.worker;     // worker name in a worker process, else undefined
 ```
 
-`appMeta().gateways` and `.frontends` hold `{ name, url, origins }` for components this service looks up or hosts. Don't mutate the returned object.
+`gateway("api")` and `frontend("web")` from `@encore.dev/sdk/env` return `{ name, url, origins }`. Pass the name as a string literal, in a direct call inside a service. Don't mutate the returned objects.
 
 ## Gotchas
 

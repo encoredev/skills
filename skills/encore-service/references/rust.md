@@ -81,10 +81,10 @@ async fn main() -> Result<(), encore::Error> {
 ## Calling another service
 
 ```rust
-use encore::services;
+use encore::clients::{self, ServiceClient};
 use serde::{Deserialize, Serialize};
 
-static BILLING: services::Client = services::client("billing");
+static BILLING: ServiceClient = ServiceClient::new("billing");
 
 #[derive(Serialize)]
 struct NewInvoice<'a> { order_id: &'a str, cents: i64 }
@@ -92,7 +92,7 @@ struct NewInvoice<'a> { order_id: &'a str, cents: i64 }
 #[derive(Deserialize)]
 struct Invoice { id: String }
 
-async fn create_invoice(order_id: &str, cents: i64) -> Result<Invoice, services::reqwest::Error> {
+async fn create_invoice(order_id: &str, cents: i64) -> Result<Invoice, clients::reqwest::Error> {
     BILLING
         .post("/invoices")
         .json(&NewInvoice { order_id, cents })
@@ -104,9 +104,9 @@ async fn create_invoice(order_id: &str, cents: i64) -> Result<Invoice, services:
 }
 ```
 
-`Client` has `get`, `post`, `put`, `patch`, `delete`, `head` and `request(method, path)`. The builder takes `header`, `query`, `json`, `form`, `body`, `timeout`, `bearer_auth`, and `map(|rb| ...)` for anything else on `reqwest::RequestBuilder`. `send()` returns a `reqwest::Response`. All clients share one connection pool.
+`ServiceClient` has `get`, `post`, `put`, `patch`, `delete`, `head` and `request(method, path)`. The builder takes `header`, `query`, `json`, `form`, `body`, `timeout`, `bearer_auth`, and `map(|rb| ...)` for anything else on `reqwest::RequestBuilder`. `send()` returns a `reqwest::Response`. All clients share one connection pool.
 
-For your own HTTP or gRPC client, use `encore::services::base_url("billing")` and add `encore::services::PropagateLayer` (a Tower layer) so trace and Request Context propagate.
+For your own HTTP or gRPC client, use `encore::env::service("billing").url` and add `encore::clients::PropagateLayer` (a Tower layer) so trace and Request Context propagate.
 
 ### Generated clients
 
@@ -114,7 +114,7 @@ With `"clients": ["catalog"]` in the manifest, Encore writes typed clients to `s
 
 ```rust
 mod encore_gen;
-use encore::services::UnlessNotFound;
+use encore::clients::UnlessNotFound;
 use encore_gen::clients::catalog;
 
 async fn product(id: &str) -> Result<Option<catalog::openapi::Product>, encore::Error> {
@@ -123,7 +123,7 @@ async fn product(id: &str) -> Result<Option<catalog::openapi::Product>, encore::
 }
 ```
 
-A call is a builder: chain optional arguments and `.timeout(...)`/`.header(...)`, then `.await`. It fails with `encore::services::CallError` (`code`, `message`, `status`, `graphql_errors`, `grpc_details`), which `?` converts into `encore::Error` with the same code. Pass `.into_future()` where a plain `Future` is needed, such as `tokio::spawn`.
+A call is a builder: chain optional arguments and `.timeout(...)`/`.header(...)`, then `.await`. It fails with `encore::clients::CallError` (`code`, `message`, `status`, `graphql_errors`, `grpc_details`), which `?` converts into `encore::Error` with the same code. Pass `.into_future()` where a plain `Future` is needed, such as `tokio::spawn`.
 
 ## Context in spawned tasks
 
@@ -137,7 +137,7 @@ tokio::spawn(send_receipt(order_id).with_current_context());
 
 ## Gotchas
 
-- Pass service, gateway and frontend names as string literals, directly to `services::client`, `services::base_url`, `encore::gateways::url` and `encore::frontends::url`, inside a service. Encore reads these calls to record dependencies (ENC0038).
-- `base_url`, `gateways::url` and `frontends::url` panic for an unknown name.
+- Pass service, gateway and frontend names as string literals, directly to `ServiceClient::new`, `encore::env::service`, `encore::env::gateway` and `encore::env::frontend`, inside a service. Encore reads these calls to record dependencies (ENC0038).
+- `env::service`, `env::gateway` and `env::frontend` panic for an unknown name; a `ServiceClient` panics on first use.
 - In a Cargo workspace, each service is still its own package. A path dependency on a shared library crate is part of that service's build.
 - Don't hold a `tracing` span guard or OpenTelemetry `ContextGuard` across `.await`. Use `Instrument` or `with_context`.

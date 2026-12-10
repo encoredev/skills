@@ -187,11 +187,11 @@ In a system test suite (a directory with `encore.systest.json`):
 ```python
 import httpx
 from encore import reqctx
-from encore.services import httpx as services
+from encore.clients import httpx as clients
 from encore.testing import system
 
 current_user = reqctx.Field[User].named("user")
-billing = services.client("billing")
+billing = clients.service_client("billing")
 
 
 async def test_rejects_requests_without_a_token() -> None:
