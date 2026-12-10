@@ -16,7 +16,7 @@ import * as gateway from "@encore.dev/sdk/gateway";
 import { ErrCode, match } from "@encore.dev/sdk/gateway";
 import { secret } from "@encore.dev/sdk/config";
 import log from "@encore.dev/sdk/log";
-import { currentUser, type User } from "./context";
+import { currentUser, type User } from "./context.ts"; // Node's type stripping needs the extension
 
 /** HMAC key for session tokens. Issued by us; rotate by deploying a new value. */
 const jwtKey = secret("JwtSigningKey");
