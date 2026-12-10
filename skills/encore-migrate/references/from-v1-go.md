@@ -13,7 +13,7 @@ A v1 Go app has `encore.app` (no `.json`), imports `encore.dev/...`, and declare
 | `//encore:service` struct + `initService` | Build dependencies in `main` |
 | `//encore:authhandler`, `auth.UserID()`, `auth.Data()` | Service-hosted gateway middleware + `reqctx` field (`encore-auth`) |
 | `//encore:middleware` | `net/http` middleware around the mux, or gateway middleware |
-| Calling `users.Get(ctx, p)` across services | `services.NewClient("users")`, or generated clients via `"clients"` |
+| Calling `users.Get(ctx, p)` across services | `clients.NewServiceClient("users")`, or generated clients via `"clients"` |
 | `encore.dev/beta/errs` | Status codes written by your handlers |
 | `encore.dev/storage/sqldb` | `sdk.encore.dev/v2/storage/postgres` |
 | `encore.dev/pubsub` | `sdk.encore.dev/v2/pubsub` |
@@ -24,7 +24,7 @@ A v1 Go app has `encore.app` (no `.json`), imports `encore.dev/...`, and declare
 | `encore.dev/config` (CUE, `config.Load`) | `config.New[T]("name")` with TOML or JSON files |
 | `encore.dev/rlog` | `log/slog` |
 | `encore.dev/metrics` | `sdk.encore.dev/v2/metrics` |
-| `encore.Meta()` | `env.Meta()` from `sdk.encore.dev/v2/env` |
+| `encore.Meta()` | `env.AppMeta()` from `sdk.encore.dev/v2/env` |
 | `encore.dev/et` | `sdk.encore.dev/v2/encoretest` |
 
 ## Endpoints
@@ -83,7 +83,7 @@ Only for an existing v1 app, to keep its endpoints with the smallest diff; new s
 - `public` → `Expose: []string{"api"}` (name the gateway); `private` is the default; `auth` doesn't exist: authenticate in gateway middleware. v1 `tag:name` → a key-value entry in `Tags: api.Tags{...}`.
 - `//encore:service` and `initService` → build the value in `main` and serve it with `encore.Run(API.Bind(svc))`.
 - Errors come from `framework.encore.dev/v2/errs` (`&errs.Error{Code: errs.NotFound, Message: "..."}`). `//encore:middleware` → `Use` on the tree or `srv.UseFor(api.Tag(...), mw)`.
-- Callers list the service in `"clients"` and use its generated `api` client (Go package `<service>api`), or call it with `services.NewClient`.
+- Callers list the service in `"clients"` and use its generated `api` client (Go package `<service>api`), or call it with `clients.NewServiceClient`.
 
 ```go
 var API = api.Service[*Service]{
@@ -122,6 +122,6 @@ See `encore-gateway` for the full middleware.
 ## Gotchas
 
 - The Encore CLI delegates to v1 while `encore.app` exists without `encore.app.json`. Create `encore.app.json` to switch.
-- v1 services could import each other's packages and call functions; Cloud SDK services are separate programs. Replace each cross-service call with an HTTP call and handle `*services.CallError`.
+- v1 services could import each other's packages and call functions; Cloud SDK services are separate programs. Replace each cross-service call with an HTTP call and handle `*clients.CallError`.
 - Nothing is public until a gateway exists and an `api.expose` rule names it.
 - v1 traced every endpoint automatically. Keep tracing by serving through `encore.Run`, or `tracing.Middleware`.

@@ -10,25 +10,26 @@ An app is a directory with `encore.app.json`. Everything else stays ordinary cod
 ## A new app
 
 ```bash
-encore app new my-app --llm-rules claudecode   # creates ./my-app (the directory must not exist or be empty)
+encore app new my-app --template hello-world-typescript --llm-rules claudecode   # creates ./my-app (the directory must not exist or be empty)
 cd my-app
-encore service new --ui plain --lang typescript   # lists templates: go, typescript, python, rust
-encore service new hello --template typescript-hello-world --ui plain
+encore service new --ui plain --lang typescript   # lists service templates: go, typescript, python, rust
+encore service new billing --template typescript-hello-world --ui plain
 ```
 
+- `--template` starts the app from an app template, with a service and a gateway: `hello-world-go`, `hello-world-typescript`, `hello-world-python` or `hello-world-rust`. Without it, a terminal asks which template to start from, and anything else gets an empty app.
 - `--llm-rules` writes the rules file for your agent: `claudecode` (`.claude/CLAUDE.md`), `cursor`, `vscode`, `zed` or `agentsmd` (`AGENTS.md`). Read the file it writes before writing code.
-- Start from `<lang>-hello-world` unless a template already does what the person asked for. `--describe "stripe checkout"` matches templates to a description.
+- For each further service, start from the service template `<lang>-hello-world` unless one already does what the person asked for. `--describe "stripe checkout"` matches service templates to a description.
 - `encore app new` inside an existing git repository adds the app as a subdirectory.
 - To link the app to an app that already exists on the Encore Platform, pass `--attach <app-id-or-slug>` to `encore app new` or `encore app init`.
 
-Templates add a service with no gateway. Until you add one (below), call the service directly on the local app port: `http://localhost:4000/<service>/<route>`.
+Service templates add a service with no gateway. Until a service is exposed on one (below), call it directly on the local app port: `http://localhost:4000/<service>/<route>`.
 
 ## An existing project
 
 The goal is only to get the project starting under `encore run`, with as few changes as possible. Keep its framework, routes, dependencies, scripts and infrastructure as they are. Moving its database or queues to Encore comes later, and only if the person wants it (`encore-migrate`).
 
 1. `git status`. If there are uncommitted changes, ask the person what to do with them. Then branch: `git switch -c encore`.
-2. At the repository root, or at the backend's own directory in a larger monorepo (such as `apps/backend/`): `encore app init --llm-rules <tool>`. It writes `encore.app.json`, adds `/.encore`, `/dist`, `secrets.user.toml`, `secrets.test.user.toml` and `*.user.config.*` to `.gitignore`, runs `git init` if needed, and leaves the code alone.
+2. At the repository root, or at the backend's own directory in a larger monorepo (such as `apps/backend/`): `encore app init --llm-rules <tool>`. It writes `encore.app.json`, adds `/.encore/*` (keeping `.encore/migration/`, the `encore migrate` record), `/dist`, `secrets.user.toml`, `secrets.test.user.toml` and `*.user.config.*` to `.gitignore`, runs `git init` if needed, and leaves the code alone.
 3. Find each backend that runs on its own: how it starts, and which port it listens on. Each becomes a service. Tell the person in a few lines what you found.
 4. Add `encore.service.json` to each service's directory, and serve the app through the SDK's `run`, which listens on `ENCORE_LISTEN_ADDR` (`encore-service`). Name it with a DNS label (`encore-service`), and keep the project's package manager and workspace files (`encore-architecture`). To see a working manifest for the language, create a template service in a scratch app and read it.
 5. Add the gateway and expose the routes that were public before (below).

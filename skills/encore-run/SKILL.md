@@ -20,7 +20,7 @@ description: Run and verify an Encore Cloud SDK app locally - `encore run` sessi
 
 - Run `encore run` in the background: it keeps running and streams activity. Add `--ui plain` (or `--json`) for output a program can read.
 - The session serves requests whether or not `encore run` is attached. A service starts when a request, a call, a Pub/Sub delivery or a cron trigger first reaches it, and stops after 15 idle minutes. An idle session with no clients closes after 30 minutes.
-- `--services` (`-s`) takes a service-set expression, such as `'users | billing'` or `'orders::'` (orders and everything it calls). Those start right away and stay up; the rest start on demand. Read `references/service-sets.md` for the syntax. The same expressions work with `encore test`, `encore build` and `encore gen clients`.
+- `--services` (`-s`) takes a service-set expression, such as `'users | billing'` or `'orders::'` (orders and everything it calls). Those start right away and stay up; the rest start on demand. Read `references/service-sets.md` for the syntax. The same expressions work with `encore test`, `encore build`, `encore gen clients` and `encore gen openapi`.
 - Files are watched, and a save rebuilds and restarts only the affected services. Editing a `.env` file restarts the services it applies to. `--watch=false` turns this off. Files in `.gitignore` or `.encoreignore` never trigger a reload.
 - A session keeps the environment of the client that opened it. After changing environment variables in the shell, or when a change doesn't take effect, run `encore run new`.
 - When you are done, run `encore run stop`, unless the person wants the app kept running. Say what is still running.
@@ -56,11 +56,11 @@ Then run `encore test` (`encore-testing`).
 | --- | --- |
 | What Encore parsed: services, routes, resources | `encore debug meta --format json` |
 | Logs (no running app needed) | `encore logs --errors`, `encore logs --svc orders --since 5m`, `encore logs req/4f2a91c0` |
-| Traces | `encore traces list`, `encore traces get <id>` (`--include-internal` adds Encore's own spans) |
+| Traces | `encore trace list`, `encore trace get <id>` (`--include-internal` adds Encore's own spans) |
 | Metrics | `encore metrics get <service>.<metric> --since 5m` |
 | Dashboard: API explorer, traces, architecture, database explorer | `encore dashboard` (prints its URL) |
 | An error code | `encore explain ENC0020` |
-| Postgres, Pub/Sub, buckets, cron | The resource's skill, or `encore postgres --help`, `encore pubsub --help`, `encore objects --help`, `encore cron --help` |
+| Postgres, Pub/Sub, buckets, cron | The resource's skill, or `encore postgres --help`, `encore pubsub --help`, `encore object --help`, `encore cron --help` |
 
 Poll asynchronous effects, such as a subscriber writing a row, with a bounded retry rather than a single sleep.
 
@@ -82,6 +82,8 @@ cd "$(encore worktree resolve 'my-app#checkout-redesign' --root)"
 ```
 
 Manage namespaces with `encore namespace list`, `encore namespace fork <parent> <name>` and `encore namespace empty <name>`. `encore postgres reset --database <db>` (or `--all`) resets local databases.
+
+To back one resource with something Encore doesn't run, such as a shared Postgres, an S3 or GCS bucket, or an NSQ that other programs publish to, map it by its Encore name in the settings (`encore settings edit --app` for this checkout, `--user` for every app): `[resources.postgres]` (`postgres://host:5432/db?user=app&password=$DB_PASS`), `[resources.objects]` (`s3://bucket?region=...`, `gs://bucket`) or `[resources.pubsub]` (`nsq://host:4150`, `nsqlookupd://host:4161`). Secret options must be `$ENV` references. The run prints where each mapped resource is; `encore pubsub` and the dashboard refuse a mapped topic.
 
 ## When it won't start
 

@@ -79,7 +79,7 @@ v1 validated parameters from their types; the framework doesn't. Add explicit va
 |---|---|
 | `encore.app` (with `global_cors`) | `encore.app.json`; CORS moves to the gateway's `cors` in `encore.gateway.json`. Declare a gateway named `api`: there is no implicit one. |
 | `encore.service.ts` | `encore.service.json` (`name`, `lang: "typescript"`, `entry`/`dev` or `type: "encore-api"`, `api`) |
-| `import { x } from "~encore/clients"; await x.get({ id })` | `client("x").fetch("/users/1")` from `@encore.dev/sdk/services`, or `"clients": ["x"]` for generated clients from the callee's OpenAPI/gRPC/GraphQL spec. An `encore-api` endpoint without a `path` lives at `/<service>.<endpoint>`. |
+| `import { x } from "~encore/clients"; await x.get({ id })` | `serviceClient("x").fetch("/users/1")` from `@encore.dev/sdk/clients`, or `"clients": ["x"]` for generated clients from the callee's OpenAPI/gRPC/GraphQL spec. An `encore-api` endpoint without a `path` lives at `/<service>.<endpoint>`. |
 | `authHandler` + `new Gateway({ authHandler })` | Service-hosted gateway: `"gateway": {}` in a service manifest and `gateway.serve(new Auth())` from `@encore.dev/sdk/gateway` |
 | `getAuthData()` from `~encore/auth` | `new Field<AuthData>("user")` set by the gateway with `req.set(field, data)`; read with `field.get()` (or `Field.named<AuthData>("user")` in other services) |
 | `middleware` from `encore.dev/api` | Framework middleware; `middleware` from `@encore.dev/framework` for `encore-api` services; edge concerns move to gateway middleware |
@@ -96,7 +96,7 @@ v1 validated parameters from their types; the framework doesn't. Add explicit va
 | Settings read from `process.env` or hardcoded per environment | Optional upgrade: typed `config<T>("name")` from `@encore.dev/sdk/config` with `<name>.config.toml` (see `encore-config`) |
 | `log` from `encore.dev/log` | `log` from `@encore.dev/sdk/log` (same call shapes) |
 | `Counter`, `Gauge`, `CounterGroup` from `encore.dev/metrics` | Same names from `@encore.dev/sdk/metrics` |
-| `appMeta()` from `encore.dev` | `appMeta()` from `@encore.dev/sdk` |
+| `appMeta()` from `encore.dev` | `appMeta()` from `@encore.dev/sdk/env` |
 | `currentRequest()` from `encore.dev` | `currentRequest()` from `@encore.dev/framework` (`encore-api` services); otherwise the framework's request object |
 | v1 test setup | Add `@encore.dev/sdk/testing/vitest` (or `/jest`, `/bun`, `/node`) to the runner config |
 

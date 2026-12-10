@@ -30,6 +30,8 @@ The link decides how the app deploys:
 - **From GitHub:** `encore platform link --name <app-name> --github` uses the repository `origin` points at, or creates one. Confirm the repository with the person first: linking a repository that already has code can deploy its default branch straight away. The first time, the command stops with a URL where the person installs Encore's GitHub app. When they're done, run the command again, and run any `Next:` command it prints.
 - **An app that already exists on the Encore Platform** (created in the dashboard, or a fresh clone): `encore platform link --attach <app-id-or-slug>`.
 
+A new app goes to the person's personal account. To create it in a team's organization, ask which one and add `--org <org-id-or-slug>`; on a terminal, the command asks when the person can create apps in other organizations.
+
 `encore cloud` is an alias of `encore platform`.
 
 Linking records the app's `id` in `encore.app.json`. The name is permanent, and Encore appends four characters to make the slug. Commit `encore.app.json`.
@@ -42,13 +44,13 @@ encore deploy wait <deploy URL or ID> --logs             # follow until it finis
 encore deploy new --env <env> --branch <branch> --wait   # deploy a pushed branch on demand
 encore deploy new --env <env> --redeploy --wait          # same commit again, e.g. after setting a secret
 encore deploy list                                       # recent deploys
-encore env list                                          # environment names
+encore env list                                          # environment names and their gateway and frontend URLs
 ```
 
 - A push to `encore` that starts a deploy prints `remote: <branch>: triggered deploy https://app.encore.dev/...`. No such line means nothing deployed: see `references/troubleshooting.md`.
 - Use an environment's name exactly as `encore env list` or the person gives it. Never guess one: an app's primary environment is usually production.
 - Failing tests block the deploy. Run `encore test` before pushing.
-- After the deploy, call a route on the environment's URL (from its page in the Platform Dashboard) and compare it with the local result.
+- After the deploy, call a route on the environment's gateway URL and compare it with the local result. A successful `encore deploy wait` or `encore deploy new --wait` prints the environment's gateway and frontend URLs, and `encore env list` shows them too.
 - `encore logs --env <env>` streams the environment's logs.
 
 ## Secrets, env vars and config per environment
