@@ -42,7 +42,10 @@ top, err := cache.SortedSet.ZrangeWithscores(ctx, "leaderboard", 0, 9).ScoredMem
 n, err := cache.List.Rpush(ctx, "jobs", "a", "b")
 
 for key, err := range cache.Generic.Scan(ctx, redis.ScanOptions{Pattern: "user:*"}) {
-	// ...
+	if err != nil {
+		return err
+	}
+	slog.InfoContext(ctx, "cached user", "key", key)
 }
 ```
 
