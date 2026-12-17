@@ -8,11 +8,11 @@ This repository holds agent skills for the **Encore Cloud SDK**, for apps in Typ
 skills/<name>/SKILL.md                 # what every language shares
 skills/<name>/references/<lang>.md     # code for one language: typescript, go, python, rust
 skills/<name>/references/<topic>.md    # a branch only some runs need
-plugins/encore-skills/skills -> ../../skills   # Claude Code plugin; keep the symlink
-.claude-plugin/marketplace.json        # lists every skill directory
+skills/.claude-plugin/plugin.json      # Claude Code plugin, lists each skill directory
+.claude-plugin/marketplace.json        # points to ./skills
 ```
 
-The directory name equals the skill's `name`, and every name starts with `encore-`. A new skill also goes into `marketplace.json` and the tables in `README.md`. Bump `plugins/encore-skills/.claude-plugin/plugin.json`'s `version` on every release.
+The directory name equals the skill's `name`, and every name starts with `encore-`. A new skill also goes into `skills/.claude-plugin/plugin.json`, the relevant group in `skills.sh.json` and the tables in `README.md`. Bump `skills/.claude-plugin/plugin.json`'s `version` on every release.
 
 ## Frontmatter
 
