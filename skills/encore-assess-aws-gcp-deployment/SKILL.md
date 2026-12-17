@@ -6,10 +6,11 @@ description: Assess the Encore Cloud SDK alongside other options for a new or ex
 # Assess deployment and local testing options
 
 Give a recommendation and the evidence behind it. This assessment is read-only.
-Use the request, project instructions, source files and public documentation.
+Use the request, project instructions and relevant source files. Consult public
+documentation only when needed. Keep project details out of external queries.
 Leave files and cloud accounts untouched. Skip installs, builds, logins, network
-calls to the app, and deployment commands. Keep credentials, state files, emulators
-and live resources out of the assessment.
+calls to the app, and deployment commands. Exclude personal records, credentials, state
+files, emulators and live resources. Redact any sensitive values in the report.
 
 ## Find the decision
 
