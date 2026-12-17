@@ -14,6 +14,8 @@ skills/.claude-plugin/plugin.json      # Claude Code plugin, lists each skill di
 
 The directory name equals the skill's `name`, and every name starts with `encore-`. A new skill also goes into `skills/.claude-plugin/plugin.json`, the relevant group in `skills.sh.json` and the tables in `README.md`. Bump `skills/.claude-plugin/plugin.json`'s `version` on every release.
 
+The AWS and Google Cloud assessment also installs on its own through the Claude Directory. Its manifest in `skills/encore-assess-aws-gcp-deployment/.claude-plugin/` reads the same `SKILL.md` as the full collection. Bump that manifest’s version when the assessment changes.
+
 ## Frontmatter
 
 ```yaml

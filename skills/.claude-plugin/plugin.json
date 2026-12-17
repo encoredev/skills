@@ -8,6 +8,7 @@
   "license": "Apache-2.0",
   "homepage": "https://encore.dev/docs/ai-integration",
   "repository": "https://github.com/encoredev/skills",
+  "icon": "./encore-assess-aws-gcp-deployment/.claude-plugin/icon.png",
   "skills": [
     "./encore-api",
     "./encore-architecture",

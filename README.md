@@ -10,7 +10,7 @@ With the SDK, `encore run` starts the infrastructure you declare in code, such a
 
 ## Evaluate deployment options
 
-Install just the read-only assessment in your project.
+The [read-only assessment](skills/encore-assess-aws-gcp-deployment) is included in the full collection. If you only need help choosing a deployment approach, install it on its own.
 
 ```bash
 npx skills add encoredev/skills --skill encore-assess-aws-gcp-deployment
@@ -117,14 +117,6 @@ If you are comparing options, start with `encore-assess-aws-gcp-deployment`. For
 | `encore-policy` | Rules over the app model, checked against the code |
 | `encore-code-review` | Review an Encore change before merging |
 
-## Contributing
-
-See [AGENTS.md](AGENTS.md) for the layout, the frontmatter rules and how to check each skill against the SDK.
-
-## License
-
-Apache-2.0
-
 ## Tools and data
 
 The plugin contains instructions and examples. It includes no executable hooks, embedded credentials or bundled MCP server. The assessment is read-only. Further work depends on your requests, the client’s permissions and the tools you enable.
@@ -134,4 +126,10 @@ The plugin contains instructions and examples. It includes no executable hooks, 
 - You can optionally [connect Encore tools](https://encore.dev/docs/mcp) through the CLI. Local tools can inspect and change local data, invoke endpoints, and return traces, logs and query results to Claude. Check the target and use isolated test data.
 - Linking a repository, pushing code, or using authorized Platform tools can send source code, build inputs, configuration or requests to Encore, your connected Git provider and the configured cloud. Linking an existing repository can trigger a deployment. Platform tools may read telemetry and change resources within their authorization. Check the account, environment, approval policy and costs before deploying. Sign in through the provided authorization flows and enter secrets directly in the appropriate tool.
 
-See [Encore documentation](https://encore.dev/docs), [source and issues](https://github.com/encoredev/skills), and the [Apache 2.0 license](LICENSE).
+## Contributing
+
+See [AGENTS.md](AGENTS.md) for the layout, the frontmatter rules and how to check each skill against the SDK.
+
+## License
+
+[Apache 2.0](LICENSE)
