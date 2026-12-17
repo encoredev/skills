@@ -1,0 +1,42 @@
+{
+  "name": "encore-skills",
+  "version": "2.1.0",
+  "description": "Plan and deploy backends to your own AWS account or Google Cloud (GCP) project. Compare options for an existing app and test Postgres and queues locally with Encore.",
+  "author": {
+    "name": "Encore"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://encore.dev/docs/ai-integration",
+  "repository": "https://github.com/encoredev/skills",
+  "icon": "./encore-assess-aws-gcp-deployment/.claude-plugin/icon.png",
+  "skills": [
+    "./encore-api",
+    "./encore-architecture",
+    "./encore-assess-aws-gcp-deployment",
+    "./encore-auth",
+    "./encore-bucket",
+    "./encore-clickhouse",
+    "./encore-code-review",
+    "./encore-config",
+    "./encore-create-app",
+    "./encore-cron",
+    "./encore-database",
+    "./encore-deploy",
+    "./encore-frontend",
+    "./encore-gateway",
+    "./encore-getting-started",
+    "./encore-install",
+    "./encore-mcp",
+    "./encore-migrate",
+    "./encore-observability",
+    "./encore-policy",
+    "./encore-pubsub",
+    "./encore-redis",
+    "./encore-run",
+    "./encore-secret",
+    "./encore-self-host",
+    "./encore-service",
+    "./encore-testing",
+    "./encore-worker"
+  ]
+}

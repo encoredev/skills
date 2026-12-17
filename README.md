@@ -1,14 +1,29 @@
 # Encore Skills
 
-Agent skills for building backends with the [Encore Cloud SDK](https://encore.dev/docs), in TypeScript, Go, Python and Rust.
+Evaluate how to deploy a TypeScript, Go, Python or Rust backend to **your own AWS or Google Cloud (GCP) account**. Try the [Encore Cloud SDK](https://encore.dev/docs) locally with your existing framework, or start a new service.
 
-Encore runs the infrastructure your code declares. Your app keeps its own web framework (Express, Hono, Fastify, `net/http`, Chi, FastAPI, Django, Axum, ...), and the SDK adds Postgres, Pub/Sub, object storage, Redis, cron jobs, secrets and config. `encore run` starts all of it locally, and the Encore Platform deploys it to Encore Cloud or to your own AWS or GCP account.
+Already on AWS or GCP? The assessment compares your current workflow with a small local trial. It flags which resources your team already manages and what would change in your code. It leaves infrastructure, data and deployment pipelines untouched.
 
-These skills teach a coding agent to set up Encore, build with each primitive in your language, verify changes end to end, and deploy. An agent with them installed can take an empty folder, or an existing backend, all the way to production.
+With the SDK, `encore run` starts the infrastructure you declare in code, such as Postgres and Pub/Sub. Local development is free. Automated deployment to [your own cloud](https://encore.dev/docs/platform/deploy/own-cloud) requires a [paid Encore Platform plan](https://encore.dev/pricing) after any trial, plus your cloud bill. You can also build images and operate them yourself.
 
 > **On Encore v1?** If your app has an `encore.app` file (no `.json`), or uses `encore.dev/api` or `//encore:api`, it is an Encore v1 app. Install the [Encore v1 skills](https://github.com/encoredev/skills-v1) instead, or move to the Cloud SDK with the `encore-migrate` skill.
 
-## Install
+## Evaluate deployment options
+
+The [read-only assessment](skills/encore-assess-aws-gcp-deployment) is included in the full collection. If you only need help choosing a deployment approach, install it on its own.
+
+```bash
+npx skills add encoredev/skills --skill encore-assess-aws-gcp-deployment
+```
+
+Try either request in your agent.
+
+- “Compare ways to deploy a new FastAPI service with Postgres and a background worker to our AWS account.”
+- “We deploy this API to Cloud Run. How could we test a new queue consumer locally while keeping Terraform in charge of production?”
+
+The agent should explain which option fits, cite relevant files when available, and outline a reversible test. The assessment needs no cloud credentials and makes no changes. Installing the skill itself adds files to your project.
+
+## Choose skills or install the full collection
 
 ```bash
 npx skills add encoredev/skills
@@ -55,7 +70,7 @@ With the Claude Code plugin, run `claude plugin update encore-skills@encore-skil
 
 There is one skill per topic, not one per language. Each `SKILL.md` covers what every language shares: the concept, the manifest fields, the CLI and the rules. Code for each language lives in `references/typescript.md`, `go.md`, `python.md` and `rust.md`, and the agent reads only the file for your app's language.
 
-Start with `encore-getting-started`: it checks which Encore version the app uses, and explains the app model and the work loop.
+If you are comparing options, start with `encore-assess-aws-gcp-deployment`. For work on an Encore app, `encore-getting-started` checks the version and explains how to build and test changes.
 
 ## Skills
 
@@ -63,6 +78,7 @@ Start with `encore-getting-started`: it checks which Encore version the app uses
 
 | Skill | What it does |
 | --- | --- |
+| `encore-assess-aws-gcp-deployment` | Compare deployment and local testing options for AWS or Google Cloud before changing an app |
 | `encore-getting-started` | Read first: the app model, the version check, the work loop, and the path from an empty folder to your own cloud |
 | `encore-install` | Install or upgrade the CLI |
 | `encore-create-app` | Create an app, or add Encore to an existing project without rewriting it |
@@ -101,10 +117,19 @@ Start with `encore-getting-started`: it checks which Encore version the app uses
 | `encore-policy` | Rules over the app model, checked against the code |
 | `encore-code-review` | Review an Encore change before merging |
 
+## Tools and data
+
+The plugin contains instructions and examples. It includes no executable hooks, embedded credentials or bundled MCP server. The assessment is read-only. Further work depends on your requests, the client’s permissions and the tools you enable.
+
+- Claude can read source files, service definitions, tests and deployment configuration using the tools you provide. It can consult public documentation. Exclude secrets, production data and credentials from prompts and test inputs.
+- For implementation, Claude can edit files, use Git, run project commands and tests, install approved dependencies and start local services. [The Encore CLI](https://encore.dev/docs/installation) can fetch runtimes, local infrastructure and emulators. Running project code can contact any external services the project is configured to use.
+- You can optionally [connect Encore tools](https://encore.dev/docs/mcp) through the CLI. Local tools can inspect and change local data, invoke endpoints, and return traces, logs and query results to Claude. Check the target and use isolated test data.
+- Linking a repository, pushing code, or using authorized Platform tools can send source code, build inputs, configuration or requests to Encore, your connected Git provider and the configured cloud. Linking an existing repository can trigger a deployment. Platform tools may read telemetry and change resources within their authorization. Check the account, environment, approval policy and costs before deploying. Sign in through the provided authorization flows and enter secrets directly in the appropriate tool.
+
 ## Contributing
 
 See [AGENTS.md](AGENTS.md) for the layout, the frontmatter rules and how to check each skill against the SDK.
 
 ## License
 
-Apache-2.0
+[Apache 2.0](LICENSE)

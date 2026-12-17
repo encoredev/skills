@@ -1,0 +1,64 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "AWS and GCP",
+      "description": "Compare deployment options, adopt Encore incrementally or deploy to your own cloud.",
+      "skills": [
+        "encore-assess-aws-gcp-deployment",
+        "encore-migrate",
+        "encore-deploy",
+        "encore-self-host"
+      ]
+    },
+    {
+      "title": "Local development",
+      "description": "Start a project, connect your agent and verify changes locally.",
+      "skills": [
+        "encore-getting-started",
+        "encore-install",
+        "encore-create-app",
+        "encore-mcp",
+        "encore-run",
+        "encore-testing",
+        "encore-observability"
+      ]
+    },
+    {
+      "title": "Services and APIs",
+      "description": "Build services, gateways and frontends.",
+      "skills": [
+        "encore-service",
+        "encore-api",
+        "encore-gateway",
+        "encore-auth",
+        "encore-frontend"
+      ]
+    },
+    {
+      "title": "Infrastructure",
+      "description": "Work with data, events and background jobs.",
+      "skills": [
+        "encore-database",
+        "encore-clickhouse",
+        "encore-bucket",
+        "encore-redis",
+        "encore-pubsub",
+        "encore-worker",
+        "encore-cron",
+        "encore-secret",
+        "encore-config"
+      ]
+    },
+    {
+      "title": "Design and review",
+      "description": "Set service boundaries, check policies and review changes.",
+      "skills": [
+        "encore-architecture",
+        "encore-policy",
+        "encore-code-review"
+      ]
+    }
+  ]
+}

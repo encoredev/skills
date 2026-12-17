@@ -1,0 +1,28 @@
+{
+  "name": "encore-aws-gcp",
+  "displayName": "Encore for AWS and Google Cloud",
+  "version": "1.0.0",
+  "description": "Compare deployment options for new or existing backends on AWS and Google Cloud. See where Encore fits and how to test it locally without changing your project.",
+  "author": {
+    "name": "Encore"
+  },
+  "license": "Apache-2.0",
+  "homepage": "https://encore.dev",
+  "repository": "https://github.com/encoredev/skills",
+  "keywords": [
+    "aws",
+    "gcp",
+    "google-cloud",
+    "deployment",
+    "local-testing",
+    "infrastructure",
+    "terraform"
+  ],
+  "privacyPolicyUrl": "https://encore.dev/legal/privacy",
+  "termsOfServiceUrl": "https://encore.dev/legal/terms",
+  "supportUrl": "https://github.com/encoredev/skills/issues",
+  "documentationUrl": "https://encore.dev/docs",
+  "skills": [
+    "./"
+  ]
+}

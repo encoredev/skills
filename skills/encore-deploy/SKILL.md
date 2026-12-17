@@ -11,6 +11,8 @@ To run the app without the Encore Platform (Docker images on Kubernetes, Compose
 
 Signing up, logging in, choosing an organization, connecting GitHub and connecting a cloud account are the person's steps. Give them the URL and what to do there, then wait. Never ask them to paste a credential or secret value into the chat.
 
+For an AWS or GCP request, read `references/own-cloud.md` before linking or pushing. Confirm the provider, account or project, region and environment. Linking a new app can create Encore-hosted staging and connecting a repository can deploy immediately. Check that the person accepts those settings.
+
 ## 1. Log in
 
 ```bash
