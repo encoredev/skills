@@ -96,7 +96,9 @@ export async function listInvoices(): Promise<unknown[]> {
 }
 ```
 
-`billing.baseUrl` (or `service("billing").url` from `@encore.dev/sdk/env`) is the URL without a trailing slash; pair it with `fetch` from `@encore.dev/sdk/clients` when a library wants a fetch function, or wrap the library's own fetch with `wrapFetch(theirFetch)`. `gateway("api").url` and `frontend("web").url` from `@encore.dev/sdk/env` build public links such as webhook callbacks.
+For a proxy or custom client, append the path to `billing.baseUrl` (equivalently, `service("billing").url` from `@encore.dev/sdk/env`). The base can include a service path and has no trailing slash. Use `new URL(billing.baseUrl + "/invoices")`. Resolving `new URL("/invoices", billing.baseUrl)` drops the service path and can route the request to another service.
+
+When a library wants a fetch function, pass `fetch` from `@encore.dev/sdk/clients` or wrap the library's own fetch with `wrapFetch(theirFetch)`. `gateway("api").url` and `frontend("web").url` from `@encore.dev/sdk/env` build public links such as webhook callbacks.
 
 Encore reads these lookups statically (ENC0038): pass a string literal, call `serviceClient`/`service`/`gateway`/`frontend` directly rather than through a variable, and call them from a file inside a service directory.
 

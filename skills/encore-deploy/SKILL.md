@@ -28,7 +28,7 @@ CI and machines without a browser use an auth key, created in the Platform Dashb
 
 The link decides how the app deploys:
 
-- **Push to Encore** (default): `encore platform link --name <app-name>`. Adds an `encore` git remote, and a push to it deploys.
+- **Push to Encore** (default): `encore platform link --name <app-name>`. Adds an `encore` Git remote.
 - **From GitHub:** `encore platform link --name <app-name> --github` uses the repository `origin` points at, or creates one. Confirm the repository with the person first: linking a repository that already has code can deploy its default branch straight away. The first time, the command stops with a URL where the person installs Encore's GitHub app. When they're done, run the command again, and run any `Next:` command it prints.
 - **An app that already exists on the Encore Platform** (created in the dashboard, or a fresh clone): `encore platform link --attach <app-id-or-slug>`.
 
@@ -39,6 +39,8 @@ A new app goes to the person's personal account. To create it in a team's organi
 Linking records the app's `id` in `encore.app.json`. The name is permanent, and Encore appends four characters to make the slug. Commit `encore.app.json`.
 
 ## 3. Deploy and follow it
+
+For a new app, the first branch you push to the `encore` remote becomes the app's main branch, even if it's a feature branch. By default, that push deploys to `staging`. If the person wants to deploy only to another environment, have them select **staging → Settings → Deployment → Manual deployment** in the Platform Dashboard before the first push.
 
 ```bash
 git push encore <branch>                                 # or: git push origin <branch> with GitHub
