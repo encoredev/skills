@@ -2,9 +2,13 @@
 
 The SDK is the `encore-dev` package, imported as `encore`. It needs Python 3.9 or later. Keep FastAPI, Django, Flask or whatever the service already uses.
 
+Pin the SDK to the runtime version reported by `encore version`. A newer SDK can prevent `encore run` from starting.
+
 ```shell
-uv add encore-dev            # or: uv add 'encore-dev[httpx]' for service calls
+uv add "encore-dev==$(encore version)"
 ```
+
+For service calls with HTTPX, use `uv add "encore-dev[httpx]==$(encore version)"` instead.
 
 ## How Encore starts the service
 
